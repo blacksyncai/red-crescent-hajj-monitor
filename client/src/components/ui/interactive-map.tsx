@@ -162,6 +162,7 @@ export interface MapMarker {
     title: string;
     content: string;
     image?: string;
+    richHtml?: string;
   };
 }
 
@@ -199,12 +200,11 @@ function ClusterLayer({ markers, onMarkerClick }: { markers: MapMarker[]; onMark
       });
       m.on('click', () => onMarkerClick?.(marker));
       if (marker.popup) {
-        m.bindPopup(
-          `<div style="font-family:'Share Tech Mono',monospace;">
+        const popupContent = marker.popup.richHtml || `<div style="font-family:'Share Tech Mono',monospace;">
             <h3 style="margin:0 0 4px;font-size:13px;font-weight:700;color:#e8f4ff">${marker.popup.title}</h3>
             <p style="margin:0;font-size:11px;color:#c8d8e8">${marker.popup.content}</p>
-          </div>`
-        );
+          </div>`;
+        m.bindPopup(popupContent, { maxWidth: 380, minWidth: 320, className: 'action-terminal-popup' });
         m.bindTooltip(
           `<div style="font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:0.5px">
             <strong>${marker.popup.title}</strong>

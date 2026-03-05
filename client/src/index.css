@@ -290,15 +290,47 @@
   box-shadow: 0 4px 20px rgba(0,0,0,0.5) !important;
 }
 
+.action-terminal-popup .leaflet-popup-content-wrapper {
+  background: rgba(10,14,20,0.97) !important;
+  border: 1px solid #14b8a630 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.7), 0 0 0 1px rgba(20,184,166,0.08) !important;
+  backdrop-filter: blur(12px);
+}
+
+.action-terminal-popup .leaflet-popup-content {
+  margin: 14px 16px !important;
+}
+
+.action-terminal-popup .leaflet-popup-content::-webkit-scrollbar {
+  width: 4px;
+}
+
+.action-terminal-popup .leaflet-popup-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.action-terminal-popup .leaflet-popup-content::-webkit-scrollbar-thumb {
+  background: #1c2a3a;
+  border-radius: 4px;
+}
+
 .leaflet-popup-tip {
   background: rgba(12,17,24,0.95) !important;
   border: 1px solid #1c2a3a !important;
 }
 
+.action-terminal-popup .leaflet-popup-tip {
+  background: rgba(10,14,20,0.97) !important;
+  border: 1px solid #14b8a630 !important;
+}
+
 .leaflet-popup-close-button {
   color: #5a7a9a !important;
+  font-size: 18px !important;
+  padding: 6px 8px !important;
 }
 
 .leaflet-popup-close-button:hover {
-  color: #c8d8e8 !important;
+  color: #14b8a6 !important;
 }

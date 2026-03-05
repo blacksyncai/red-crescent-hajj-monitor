@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 import type { Personnel } from "@shared/schema";
 import { Hexagon } from "lucide-react";
 import { AdvancedMap, type MapCircle } from "@/components/ui/interactive-map";
+import { useToast } from "@/hooks/use-toast";
 
 interface MapViewProps {
   personnel: Personnel[];
@@ -30,6 +31,97 @@ function FlyToSelected({ personnel, selectedId }: { personnel: Personnel[]; sele
   return null;
 }
 
+function buildActionTerminalPopup(p: Personnel): string {
+  const statusColor = p.status === "critical" ? "#f43f5e" : p.status === "warning" ? "#f59e0b" : "#10b981";
+  const statusLabel = p.status.toUpperCase();
+  const riskLevel = p.riskScore >= 70 ? "HIGH" : p.riskScore >= 40 ? "MODERATE" : "LOW";
+  const riskColor = p.riskScore >= 70 ? "#f43f5e" : p.riskScore >= 40 ? "#f59e0b" : "#10b981";
+
+  const actions = [
+    { id: "dispatch-paramedic", label: "Dispatch Nearest Paramedic", icon: "+", color: "#f43f5e", desc: "Alert and route closest available unit" },
+    { id: "send-aed", label: "Send Automated AED Drone", icon: "^", color: "#f59e0b", desc: "Deploy defibrillator drone to location" },
+    { id: "emergency-contact", label: "Notify Emergency Contact", icon: "!", color: "#a855f7", desc: "Send automated alert to next of kin" },
+    { id: "request-evac", label: "Request Medical Evacuation", icon: "#", color: "#ef4444", desc: "Initiate ground/air medical transport" },
+    { id: "share-vitals", label: "Share Live Vitals with Doctor", icon: ">", color: "#0ea5e9", desc: "Stream real-time data to physician" },
+    { id: "increase-monitoring", label: "Increase Monitoring Frequency", icon: "~", color: "#14b8a6", desc: "Boost sensor polling to every 5 sec" },
+    { id: "wellness-check", label: "Send Wellness Check", icon: "?", color: "#06b6d4", desc: "Trigger device vibration and response prompt" },
+    { id: "flag-review", label: "Flag for Priority Review", icon: "*", color: "#f59e0b", desc: "Escalate to supervising physician" },
+    { id: "lock-zone", label: "Activate Zone Lockdown", icon: "X", color: "#ef4444", desc: "Restrict zone access and alert security" },
+    { id: "gps-track", label: "Enable Live GPS Tracking", icon: "@", color: "#10b981", desc: "Activate real-time location streaming" },
+  ];
+
+  const actionButtonsHtml = actions.map(a =>
+    `<button
+      class="action-terminal-btn"
+      data-action="${a.id}"
+      data-person-id="${p.id}"
+      data-person-name="${p.name}"
+      style="display:flex;align-items:flex-start;gap:8px;width:100%;padding:7px 10px;border:1px solid #1c2a3a;border-radius:6px;cursor:pointer;background:rgba(17,24,32,0.6);color:#c8d8e8;font-family:'Share Tech Mono',monospace;font-size:10px;text-align:left;transition:all 0.15s;line-height:1.3;"
+      onmouseover="this.style.background='rgba(${a.color === '#f43f5e' ? '244,63,94' : a.color === '#f59e0b' ? '245,158,11' : a.color === '#a855f7' ? '168,85,247' : a.color === '#ef4444' ? '239,68,68' : a.color === '#0ea5e9' ? '14,165,233' : a.color === '#14b8a6' ? '20,184,166' : a.color === '#06b6d4' ? '6,182,212' : '16,185,129'},0.12)';this.style.borderColor='${a.color}40'"
+      onmouseout="this.style.background='rgba(17,24,32,0.6)';this.style.borderColor='#1c2a3a'"
+    >
+      <span style="color:${a.color};font-weight:700;font-size:12px;min-width:14px;text-align:center;line-height:1.2;">${a.icon}</span>
+      <span style="flex:1;">
+        <span style="color:#e8f4ff;font-size:10px;letter-spacing:0.5px;display:block;">${a.label}</span>
+        <span style="color:#5a7a9a;font-size:9px;display:block;margin-top:1px;">${a.desc}</span>
+      </span>
+    </button>`
+  ).join("");
+
+  return `
+    <div style="font-family:'Share Tech Mono',monospace;min-width:310px;max-width:370px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #1c2a3a;">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#e8f4ff;letter-spacing:0.5px;">${p.name}</div>
+          <div style="font-size:10px;color:#5a7a9a;margin-top:2px;letter-spacing:1px;">${p.externalId} | ${p.zone || "N/A"} | ${p.age}${p.gender === "M" ? "M" : "F"} | ${p.bloodType}</div>
+        </div>
+        <div style="padding:3px 8px;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:1px;border:1px solid ${statusColor}40;color:${statusColor};background:${statusColor}15;">${statusLabel}</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+        <div style="text-align:center;padding:5px 2px;border-radius:5px;background:rgba(17,24,32,0.8);border:1px solid #1c2a3a;">
+          <div style="font-size:13px;font-weight:700;color:${p.hr > 120 ? '#f43f5e' : p.hr > 100 ? '#f59e0b' : '#10b981'};">${p.hr}</div>
+          <div style="font-size:8px;color:#5a7a9a;letter-spacing:1px;">HR BPM</div>
+        </div>
+        <div style="text-align:center;padding:5px 2px;border-radius:5px;background:rgba(17,24,32,0.8);border:1px solid #1c2a3a;">
+          <div style="font-size:13px;font-weight:700;color:${p.spo2 < 92 ? '#f43f5e' : p.spo2 < 95 ? '#f59e0b' : '#10b981'};">${p.spo2}%</div>
+          <div style="font-size:8px;color:#5a7a9a;letter-spacing:1px;">SpO2</div>
+        </div>
+        <div style="text-align:center;padding:5px 2px;border-radius:5px;background:rgba(17,24,32,0.8);border:1px solid #1c2a3a;">
+          <div style="font-size:13px;font-weight:700;color:${p.temp > 38.0 ? '#f43f5e' : p.temp > 37.5 ? '#f59e0b' : '#10b981'};">${p.temp}</div>
+          <div style="font-size:8px;color:#5a7a9a;letter-spacing:1px;">TEMP C</div>
+        </div>
+        <div style="text-align:center;padding:5px 2px;border-radius:5px;background:rgba(17,24,32,0.8);border:1px solid #1c2a3a;">
+          <div style="font-size:13px;font-weight:700;color:${riskColor};">${p.riskScore}</div>
+          <div style="font-size:8px;color:#5a7a9a;letter-spacing:1px;">RISK</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;padding:4px 0;">
+        <div style="font-size:9px;color:#5a7a9a;letter-spacing:1px;">BP: <span style="color:#c8d8e8;">${p.bp}</span></div>
+        <div style="width:1px;height:10px;background:#1c2a3a;"></div>
+        <div style="font-size:9px;color:#5a7a9a;letter-spacing:1px;">STEPS: <span style="color:#c8d8e8;">${(p.steps || 0).toLocaleString()}</span></div>
+        <div style="width:1px;height:10px;background:#1c2a3a;"></div>
+        <div style="font-size:9px;color:#5a7a9a;letter-spacing:1px;">BAT: <span style="color:${p.battery < 20 ? '#f43f5e' : p.battery < 40 ? '#f59e0b' : '#10b981'};">${p.battery}%</span></div>
+        ${p.fallDetected ? '<div style="width:1px;height:10px;background:#1c2a3a;"></div><div style="font-size:9px;color:#f43f5e;font-weight:700;letter-spacing:1px;">FALL DETECTED</div>' : ''}
+      </div>
+
+      <div style="border-top:1px solid #1c2a3a;padding-top:8px;margin-top:4px;">
+        <div style="font-size:9px;color:#14b8a6;letter-spacing:2px;margin-bottom:6px;font-weight:700;">RESPONSE ACTIONS</div>
+        <div style="display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto;padding-right:4px;">
+          ${actionButtonsHtml}
+        </div>
+      </div>
+
+      <div style="border-top:1px solid #1c2a3a;padding-top:6px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:8px;color:#3a5a7a;letter-spacing:1px;">RISK: <span style="color:${riskColor};font-weight:700;">${riskLevel}</span></div>
+        <div style="font-size:8px;color:#3a5a7a;letter-spacing:1px;">SHIFT: ${p.shiftHours}h</div>
+        <div style="font-size:8px;color:#3a5a7a;letter-spacing:1px;">LAT ${p.lat?.toFixed(4)} LNG ${p.lng?.toFixed(4)}</div>
+      </div>
+    </div>
+  `;
+}
+
 function createStatusIcon(p: Personnel, isSelected: boolean) {
   const colorClass = p.status === "critical" ? "marker-red" : p.status === "warning" ? "marker-amber" : "marker-green";
   const shortId = p.externalId?.replace("HC-", "") || "";
@@ -47,6 +139,37 @@ export function MapView({ personnel, selectedId, onSelect, stats }: MapViewProps
   const [showZones, setShowZones] = useState(false);
   const [useSatellite, setUseSatellite] = useState(false);
   const controls = ["Live Track", "Heatmap", "Zones", "Satellite"];
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const actionMessages: Record<string, (name: string) => { title: string; description: string }> = {
+      "dispatch-paramedic": (n) => ({ title: "Paramedic Dispatched", description: `Nearest available paramedic unit routed to ${n}'s location. ETA calculating...` }),
+      "send-aed": (n) => ({ title: "AED Drone Deployed", description: `Automated External Defibrillator drone launched toward ${n}. Arrival in ~3 min.` }),
+      "emergency-contact": (n) => ({ title: "Emergency Contact Notified", description: `Automated alert sent to ${n}'s registered emergency contact via SMS and call.` }),
+      "request-evac": (n) => ({ title: "Medical Evacuation Requested", description: `Ground transport team dispatched to ${n}'s coordinates. Command notified.` }),
+      "share-vitals": (n) => ({ title: "Live Vitals Streaming", description: `Real-time vitals feed for ${n} now streaming to on-call physician dashboard.` }),
+      "increase-monitoring": (n) => ({ title: "Monitoring Frequency Increased", description: `Sensor polling for ${n} boosted to every 5 seconds. Data rate elevated.` }),
+      "wellness-check": (n) => ({ title: "Wellness Check Sent", description: `Device vibration triggered for ${n}. Awaiting acknowledgment response...` }),
+      "flag-review": (n) => ({ title: "Flagged for Priority Review", description: `${n} escalated to supervising physician queue. Review priority: URGENT.` }),
+      "lock-zone": (n) => ({ title: "Zone Lockdown Activated", description: `Restricting access to ${n}'s zone. Security personnel and barriers alerted.` }),
+      "gps-track": (n) => ({ title: "Live GPS Tracking Enabled", description: `Real-time location streaming activated for ${n}. Position updating every 2s.` }),
+    };
+
+    const handler = (e: Event) => {
+      const target = e.target as HTMLElement;
+      const btn = target.closest('.action-terminal-btn') as HTMLElement | null;
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const personName = btn.dataset.personName || "Unknown";
+      if (action && actionMessages[action]) {
+        const msg = actionMessages[action](personName);
+        toast({ title: msg.title, description: msg.description });
+      }
+    };
+
+    document.addEventListener('click', handler);
+    return () => document.removeEventListener('click', handler);
+  }, [toast]);
 
   const markers = useMemo(() => {
     return personnel
@@ -58,6 +181,7 @@ export function MapView({ personnel, selectedId, onSelect, stats }: MapViewProps
         popup: {
           title: `${p.name} (${p.externalId})`,
           content: `Zone: ${p.zone || "N/A"} · HR: ${p.hr} BPM · SpO2: ${p.spo2}% · Status: ${p.status.toUpperCase()}`,
+          richHtml: buildActionTerminalPopup(p),
         },
       }));
   }, [personnel, selectedId]);
