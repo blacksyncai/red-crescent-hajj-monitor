@@ -102,7 +102,7 @@ export async function seedDatabase() {
   const personnelData = [];
   let idx = 1;
   for (const group of createdGroups) {
-    const count = rand(5, 10);
+    const count = rand(15, 25);
     for (let i = 0; i < count; i++) {
       personnelData.push(generatePersonnel(idx++, group.id, group.region || "Riyadh"));
     }

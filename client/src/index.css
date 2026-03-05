@@ -168,28 +168,31 @@
 }
 
 .custom-marker {
-  width: 28px;
-  height: 28px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  border: 2px solid;
+  border: 1.5px solid;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 6px;
   font-family: 'Share Tech Mono', monospace;
   font-weight: 700;
   backdrop-filter: blur(4px);
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: all 0.2s;
 }
 
 .custom-marker:hover {
   opacity: 0.85;
+  transform: scale(1.1);
 }
 
 .custom-marker.marker-selected {
   z-index: 1000 !important;
+  transform: scale(1.4);
   filter: brightness(1.3);
+  border-width: 2px;
 }
 
 .marker-green {

@@ -129,8 +129,8 @@ function createStatusIcon(p: Personnel, isSelected: boolean) {
   return L.divIcon({
     className: "custom-marker-container",
     html: `<div class="custom-marker ${colorClass} ${isSelected ? "marker-selected" : ""}">${shortId}</div>`,
-    iconSize: [28, 28],
-    iconAnchor: [14, 14],
+    iconSize: [16, 16],
+    iconAnchor: [8, 8],
   });
 }
 
