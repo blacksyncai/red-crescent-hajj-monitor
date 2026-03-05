@@ -49,7 +49,7 @@ export async function registerRoutes(
       groupId: groupId ? parseInt(groupId as string) : undefined,
       status: status as string | undefined,
       search: search as string | undefined,
-      limit: limit ? parseInt(limit as string) : 50,
+      limit: limit ? parseInt(limit as string) : 1000,
       offset: offset ? parseInt(offset as string) : 0,
     });
     res.json(result);

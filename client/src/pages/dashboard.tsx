@@ -20,7 +20,7 @@ export default function Dashboard() {
   }>({ queryKey: ["/api/stats"] });
 
   const personnelParams = new URLSearchParams();
-  personnelParams.set("limit", "100");
+  personnelParams.set("limit", "1000");
   if (selectedGroupId) personnelParams.set("groupId", String(selectedGroupId));
   if (searchQuery) personnelParams.set("search", searchQuery);
   const personnelUrl = `/api/personnel?${personnelParams}`;
