@@ -31,92 +31,59 @@ function FlyToSelected({ personnel, selectedId }: { personnel: Personnel[]; sele
   return null;
 }
 
-function buildActionTerminalPopup(p: Personnel): string {
-  const statusColor = p.status === "critical" ? "#f43f5e" : p.status === "warning" ? "#f59e0b" : "#10b981";
-  const statusLabel = p.status.toUpperCase();
-  const riskLevel = p.riskScore >= 70 ? "HIGH" : p.riskScore >= 40 ? "MODERATE" : "LOW";
-  const riskColor = p.riskScore >= 70 ? "#f43f5e" : p.riskScore >= 40 ? "#f59e0b" : "#10b981";
-
-  const actions = [
-    { id: "dispatch-paramedic", label: "Dispatch Nearest Paramedic", icon: "+", color: "#f43f5e", desc: "Alert and route closest available unit" },
-    { id: "send-aed", label: "Send Automated AED Drone", icon: "^", color: "#f59e0b", desc: "Deploy defibrillator drone to location" },
-    { id: "emergency-contact", label: "Notify Emergency Contact", icon: "!", color: "#a855f7", desc: "Send automated alert to next of kin" },
-    { id: "request-evac", label: "Request Medical Evacuation", icon: "#", color: "#ef4444", desc: "Initiate ground/air medical transport" },
-    { id: "share-vitals", label: "Share Live Vitals with Doctor", icon: ">", color: "#0ea5e9", desc: "Stream real-time data to physician" },
-    { id: "increase-monitoring", label: "Increase Monitoring Frequency", icon: "~", color: "#14b8a6", desc: "Boost sensor polling to every 5 sec" },
-    { id: "wellness-check", label: "Send Wellness Check", icon: "?", color: "#06b6d4", desc: "Trigger device vibration and response prompt" },
-    { id: "flag-review", label: "Flag for Priority Review", icon: "*", color: "#f59e0b", desc: "Escalate to supervising physician" },
-    { id: "lock-zone", label: "Activate Zone Lockdown", icon: "X", color: "#ef4444", desc: "Restrict zone access and alert security" },
-    { id: "gps-track", label: "Enable Live GPS Tracking", icon: "@", color: "#10b981", desc: "Activate real-time location streaming" },
-  ];
-
-  const actionButtonsHtml = actions.map(a =>
-    `<button
-      class="action-terminal-btn"
-      data-action="${a.id}"
-      data-person-id="${p.id}"
-      data-person-name="${p.name}"
-      style="display:flex;align-items:flex-start;gap:8px;width:100%;padding:7px 10px;border:1px solid #1c2a3a;border-radius:6px;cursor:pointer;background:rgba(17,24,32,0.6);color:#c8d8e8;font-family:'Share Tech Mono',monospace;font-size:10px;text-align:left;transition:all 0.15s;line-height:1.3;"
-      onmouseover="this.style.background='rgba(${a.color === '#f43f5e' ? '244,63,94' : a.color === '#f59e0b' ? '245,158,11' : a.color === '#a855f7' ? '168,85,247' : a.color === '#ef4444' ? '239,68,68' : a.color === '#0ea5e9' ? '14,165,233' : a.color === '#14b8a6' ? '20,184,166' : a.color === '#06b6d4' ? '6,182,212' : '16,185,129'},0.12)';this.style.borderColor='${a.color}40'"
-      onmouseout="this.style.background='rgba(17,24,32,0.6)';this.style.borderColor='#1c2a3a'"
-    >
-      <span style="color:${a.color};font-weight:700;font-size:12px;min-width:14px;text-align:center;line-height:1.2;">${a.icon}</span>
-      <span style="flex:1;">
-        <span style="color:#e8f4ff;font-size:10px;letter-spacing:0.5px;display:block;">${a.label}</span>
-        <span style="color:#5a7a9a;font-size:9px;display:block;margin-top:1px;">${a.desc}</span>
-      </span>
-    </button>`
-  ).join("");
+function buildActionTerminalPopup(p: Personnel) {
+  const statusColor = p.status === "critical" ? "text-red-600" : p.status === "warning" ? "text-amber-600" : "text-teal-600";
+  const statusBg = p.status === "critical" ? "bg-red-50" : p.status === "warning" ? "bg-amber-50" : "bg-teal-50";
 
   return `
-    <div style="font-family:'Share Tech Mono',monospace;min-width:310px;max-width:370px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #1c2a3a;">
+    <div class="font-mono text-[11px] leading-tight text-slate-800" style="min-width:280px;">
+      <div class="flex items-center justify-between mb-3 border-b border-slate-200 pb-2">
         <div>
-          <div style="font-size:13px;font-weight:700;color:#e8f4ff;letter-spacing:0.5px;">${p.name}</div>
-          <div style="font-size:10px;color:#5a7a9a;margin-top:2px;letter-spacing:1px;">${p.externalId} | ${p.zone || "N/A"} | ${p.age}${p.gender === "M" ? "M" : "F"} | ${p.bloodType}</div>
+          <div class="text-slate-400 uppercase tracking-tighter text-[9px]">Personnel ID</div>
+          <div class="font-bold text-slate-900">${p.externalId}</div>
         </div>
-        <div style="padding:3px 8px;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:1px;border:1px solid ${statusColor}40;color:${statusColor};background:${statusColor}15;">${statusLabel}</div>
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
-        <div style="text-align:center;padding:5px 2px;border-radius:5px;background:rgba(17,24,32,0.8);border:1px solid #1c2a3a;">
-          <div style="font-size:13px;font-weight:700;color:${p.hr > 120 ? '#f43f5e' : p.hr > 100 ? '#f59e0b' : '#10b981'};">${p.hr}</div>
-          <div style="font-size:8px;color:#5a7a9a;letter-spacing:1px;">HR BPM</div>
-        </div>
-        <div style="text-align:center;padding:5px 2px;border-radius:5px;background:rgba(17,24,32,0.8);border:1px solid #1c2a3a;">
-          <div style="font-size:13px;font-weight:700;color:${p.spo2 < 92 ? '#f43f5e' : p.spo2 < 95 ? '#f59e0b' : '#10b981'};">${p.spo2}%</div>
-          <div style="font-size:8px;color:#5a7a9a;letter-spacing:1px;">SpO2</div>
-        </div>
-        <div style="text-align:center;padding:5px 2px;border-radius:5px;background:rgba(17,24,32,0.8);border:1px solid #1c2a3a;">
-          <div style="font-size:13px;font-weight:700;color:${p.temp > 38.0 ? '#f43f5e' : p.temp > 37.5 ? '#f59e0b' : '#10b981'};">${p.temp}</div>
-          <div style="font-size:8px;color:#5a7a9a;letter-spacing:1px;">TEMP C</div>
-        </div>
-        <div style="text-align:center;padding:5px 2px;border-radius:5px;background:rgba(17,24,32,0.8);border:1px solid #1c2a3a;">
-          <div style="font-size:13px;font-weight:700;color:${riskColor};">${p.riskScore}</div>
-          <div style="font-size:8px;color:#5a7a9a;letter-spacing:1px;">RISK</div>
+        <div class="text-right">
+          <div class="${statusBg} ${statusColor} px-2 py-0.5 rounded border border-current/20 font-bold uppercase">
+            ${p.status}
+          </div>
         </div>
       </div>
 
-      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;padding:4px 0;">
-        <div style="font-size:9px;color:#5a7a9a;letter-spacing:1px;">BP: <span style="color:#c8d8e8;">${p.bp}</span></div>
-        <div style="width:1px;height:10px;background:#1c2a3a;"></div>
-        <div style="font-size:9px;color:#5a7a9a;letter-spacing:1px;">STEPS: <span style="color:#c8d8e8;">${(p.steps || 0).toLocaleString()}</span></div>
-        <div style="width:1px;height:10px;background:#1c2a3a;"></div>
-        <div style="font-size:9px;color:#5a7a9a;letter-spacing:1px;">BAT: <span style="color:${p.battery < 20 ? '#f43f5e' : p.battery < 40 ? '#f59e0b' : '#10b981'};">${p.battery}%</span></div>
-        ${p.fallDetected ? '<div style="width:1px;height:10px;background:#1c2a3a;"></div><div style="font-size:9px;color:#f43f5e;font-weight:700;letter-spacing:1px;">FALL DETECTED</div>' : ''}
-      </div>
-
-      <div style="border-top:1px solid #1c2a3a;padding-top:8px;margin-top:4px;">
-        <div style="font-size:9px;color:#14b8a6;letter-spacing:2px;margin-bottom:6px;font-weight:700;">RESPONSE ACTIONS</div>
-        <div style="display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto;padding-right:4px;">
-          ${actionButtonsHtml}
+      <div class="grid grid-cols-2 gap-2 mb-4">
+        <div class="bg-slate-50 p-2 rounded border border-slate-100">
+          <div class="text-slate-400 text-[9px] uppercase">Heart Rate</div>
+          <div class="text-lg font-bold ${p.hr > 100 ? "text-red-600" : "text-slate-900"}">${p.hr}<span class="text-[10px] font-normal ml-1">BPM</span></div>
+        </div>
+        <div class="bg-slate-50 p-2 rounded border border-slate-100">
+          <div class="text-slate-400 text-[9px] uppercase">SpO2 Level</div>
+          <div class="text-lg font-bold ${p.spo2 < 94 ? "text-red-600" : "text-slate-900"}">${p.spo2}<span class="text-[10px] font-normal ml-1">%</span></div>
+        </div>
+        <div class="bg-slate-50 p-2 rounded border border-slate-100">
+          <div class="text-slate-400 text-[9px] uppercase">Temperature</div>
+          <div class="text-lg font-bold ${p.temp > 37.5 ? "text-red-600" : "text-slate-900"}">${p.temp}<span class="text-[10px] font-normal ml-1">C</span></div>
+        </div>
+        <div class="bg-slate-50 p-2 rounded border border-slate-100">
+          <div class="text-slate-400 text-[9px] uppercase">Risk Score</div>
+          <div class="text-lg font-bold ${p.riskScore > 70 ? "text-red-600" : "text-slate-900"}">${p.riskScore}<span class="text-[10px] font-normal ml-1">/100</span></div>
         </div>
       </div>
 
-      <div style="border-top:1px solid #1c2a3a;padding-top:6px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
-        <div style="font-size:8px;color:#3a5a7a;letter-spacing:1px;">RISK: <span style="color:${riskColor};font-weight:700;">${riskLevel}</span></div>
-        <div style="font-size:8px;color:#3a5a7a;letter-spacing:1px;">SHIFT: ${p.shiftHours}h</div>
-        <div style="font-size:8px;color:#3a5a7a;letter-spacing:1px;">LAT ${p.lat?.toFixed(4)} LNG ${p.lng?.toFixed(4)}</div>
+      <div class="space-y-1 mb-4 text-slate-600">
+        <div class="flex justify-between"><span>Blood Pressure:</span> <span class="text-slate-900">${p.bp}</span></div>
+        <div class="flex justify-between"><span>Active Steps:</span> <span class="text-slate-900">${p.steps.toLocaleString()}</span></div>
+        <div class="flex justify-between"><span>Device Battery:</span> <span class="${p.battery < 20 ? "text-red-600 font-bold" : "text-slate-900"}">${p.battery}%</span></div>
+        <div class="flex justify-between"><span>Fall Detection:</span> <span class="${p.fallDetected ? "text-red-600 font-bold" : "text-slate-900"}">${p.fallDetected ? "[ TRIGGERED ]" : "[ STANDBY ]"}</span></div>
+        <div class="flex justify-between"><span>Zone:</span> <span class="text-slate-900">${p.zone}</span></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 border-t border-slate-200 pt-3">
+        <button class="action-terminal-btn bg-red-600 hover:bg-red-700 text-white p-1.5 rounded transition-colors text-center" data-action="dispatch-paramedic" data-person-id="${p.id}" data-person-name="${p.name}">Dispatch Paramedic</button>
+        <button class="action-terminal-btn bg-slate-800 hover:bg-slate-900 text-white p-1.5 rounded transition-colors text-center" data-action="send-aed" data-person-id="${p.id}" data-person-name="${p.name}">AED Drone</button>
+        <button class="action-terminal-btn bg-slate-100 hover:bg-slate-200 text-slate-900 p-1.5 rounded transition-colors text-center" data-action="emergency-contact" data-person-id="${p.id}" data-person-name="${p.name}">Emergency Contact</button>
+        <button class="action-terminal-btn bg-slate-100 hover:bg-slate-200 text-slate-900 p-1.5 rounded transition-colors text-center" data-action="request-evac" data-person-id="${p.id}" data-person-name="${p.name}">Med-Evac</button>
+        <button class="action-terminal-btn border border-teal-600 text-teal-600 hover:bg-teal-50 p-1.5 rounded transition-colors text-center" data-action="share-vitals" data-person-id="${p.id}" data-person-name="${p.name}">Share Vitals</button>
+        <button class="action-terminal-btn border border-teal-600 text-teal-600 hover:bg-teal-50 p-1.5 rounded transition-colors text-center" data-action="increase-monitoring" data-person-id="${p.id}" data-person-name="${p.name}">Boost Sensor</button>
+        <button class="action-terminal-btn bg-teal-600 hover:bg-teal-700 text-white p-1.5 rounded transition-colors text-center col-span-2" data-action="wellness-check" data-person-id="${p.id}" data-person-name="${p.name}">Request Wellness Check</button>
       </div>
     </div>
   `;
