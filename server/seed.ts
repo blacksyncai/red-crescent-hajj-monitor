@@ -1,7 +1,6 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import { groups, personnel, alerts } from "@shared/schema";
-import { count } from "drizzle-orm";
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const db = drizzle(pool);
@@ -67,7 +66,6 @@ function generatePersonnel(idx: number, groupId: number, region: string, center:
   const bpSys = status === "critical" ? rand(145, 180) : status === "warning" ? rand(130, 150) : rand(105, 130);
   const bpDia = status === "critical" ? rand(95, 110) : status === "warning" ? rand(85, 98) : rand(65, 85);
 
-  // Site-specific spread
   const latOffset = (Math.random() - 0.5) * 0.015;
   const lngOffset = (Math.random() - 0.5) * 0.02;
 
@@ -96,15 +94,8 @@ function generatePersonnel(idx: number, groupId: number, region: string, center:
 }
 
 export async function seedDatabase() {
-  const [existing] = await db.select({ count: count() }).from(personnel);
-  if (existing && existing.count > 500) { // Allow re-seeding if user wants more
-    console.log(`Database already has ${existing.count} personnel, skipping seed.`);
-    return;
-  }
-
   console.log("Seeding database with Hajj health monitoring data...");
 
-  // Use raw values for insert
   const groupsToInsert = GROUP_DATA.map(({ name, description, color, region }) => ({ name, description, color, region }));
   const createdGroups = await db.insert(groups).values(groupsToInsert).returning();
   console.log(`Created ${createdGroups.length} groups`);
