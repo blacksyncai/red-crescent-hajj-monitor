@@ -6,12 +6,11 @@ export default {
   theme: {
     extend: {
       borderRadius: {
-        lg: ".5625rem", /* 9px */
-        md: ".375rem", /* 6px */
-        sm: ".1875rem", /* 3px */
+        lg: ".5625rem",
+        md: ".375rem",
+        sm: ".1875rem",
       },
       colors: {
-        // Flat / base colors (regular buttons)
         background: "hsl(var(--background) / <alpha-value>)",
         foreground: "hsl(var(--foreground) / <alpha-value>)",
         border: "hsl(var(--border) / <alpha-value>)",
@@ -81,11 +80,31 @@ export default {
           busy: "rgb(239 68 68)",
           offline: "rgb(156 163 175)",
         },
+        cmd: {
+          bg: "#080c10",
+          surface: "#0d1117",
+          surface2: "#111820",
+          surface3: "#161e28",
+          border: "#1e2d3d",
+          border2: "#243040",
+          red: "#e8001a",
+          "red-dim": "#9c0010",
+          amber: "#f5a623",
+          "amber-dim": "#a06a10",
+          green: "#00d67a",
+          "green-dim": "#007a45",
+          blue: "#0094ff",
+          "blue-dim": "#004c8a",
+          text: "#c8d8e8",
+          "text-dim": "#5a7a9a",
+          "text-bright": "#e8f4ff",
+        },
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
+        sans: ["Barlow", "sans-serif"],
         serif: ["var(--font-serif)"],
-        mono: ["var(--font-mono)"],
+        mono: ["Share Tech Mono", "monospace"],
+        display: ["Barlow Condensed", "sans-serif"],
       },
       keyframes: {
         "accordion-down": {
@@ -96,10 +115,25 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        pulse: {
+          "0%, 100%": { opacity: "1", transform: "scale(1)" },
+          "50%": { opacity: "0.5", transform: "scale(0.8)" },
+        },
+        "alert-pulse": {
+          "0%, 100%": { boxShadow: "0 0 8px rgba(232,0,26,0.15)" },
+          "50%": { boxShadow: "0 0 20px rgba(232,0,26,0.5)" },
+        },
+        "marker-pulse": {
+          "0%, 100%": { boxShadow: "0 0 16px rgba(232,0,26,0.5)" },
+          "50%": { boxShadow: "0 0 28px rgba(232,0,26,0.8)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "live-pulse": "pulse 1.5s infinite",
+        "alert-pulse": "alert-pulse 2s infinite",
+        "marker-pulse": "marker-pulse 1.5s infinite",
       },
     },
   },
