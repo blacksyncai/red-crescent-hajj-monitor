@@ -20,7 +20,8 @@ A scalable health monitoring platform dashboard that tracks people organized in 
 - `client/src/pages/dashboard.tsx` - Main dashboard layout with tab navigation
 - `client/src/components/dashboard-header.tsx` - Top nav: logo, tabs, search, live indicator, clock
 - `client/src/components/paramedic-list.tsx` - Left sidebar: scrollable personnel list with mini vitals
-- `client/src/components/map-view.tsx` - Center: Leaflet map with color-coded markers, AI overlay
+- `client/src/components/map-view.tsx` - Center: Leaflet map with color-coded markers, AI overlay, action terminal popups
+- `client/src/components/ui/interactive-map.tsx` - AdvancedMap component with ClusterLayer, search, satellite toggle, zone circles
 - `client/src/components/alert-panel.tsx` - Alert list with acknowledge functionality
 - `client/src/components/detail-panel.tsx` - Full vitals grid, AI risk score, HR sparkline chart
 - `client/src/components/groups-panel.tsx` - Group CRUD management panel
@@ -42,6 +43,7 @@ A scalable health monitoring platform dashboard that tracks people organized in 
 - Surface layers: h-bg (#080c12), h-surface, h-surface2, h-surface3
 - Fonts: Share Tech Mono (mono), Barlow Condensed (display), Barlow (body)
 - Custom Leaflet dark map tiles with styled markers
+- Action Terminal popups on markers with 10 smart response actions (dispatch paramedic, AED drone, emergency contact, medical evacuation, live vitals streaming, monitoring frequency, wellness check, priority review, zone lockdown, GPS tracking)
 
 ## Dependencies
 - leaflet@1.9.4 + react-leaflet@4.2.1 (map, React 18 compatible)
