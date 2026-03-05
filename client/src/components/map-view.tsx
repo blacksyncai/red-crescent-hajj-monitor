@@ -237,6 +237,7 @@ export function MapView({ personnel, selectedId, onSelect, stats }: MapViewProps
           enableClustering={true}
           enableSearch={true}
           enableControls={true}
+          maxMarkers={2000}
           mapLayers={{ dark: !useSatellite, satellite: useSatellite }}
           style={{ height: '100%', width: '100%' }}
         >

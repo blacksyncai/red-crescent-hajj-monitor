@@ -188,13 +188,14 @@ export interface MapPolyline {
   popup?: string;
 }
 
-function ClusterLayer({ markers, onMarkerClick }: { markers: MapMarker[]; onMarkerClick?: (marker: MapMarker) => void }) {
+function ClusterLayer({ markers, onMarkerClick, maxMarkers = 2000 }: { markers: MapMarker[]; onMarkerClick?: (marker: MapMarker) => void; maxMarkers?: number }) {
   const map = useMap();
 
   useEffect(() => {
     const group = L.featureGroup();
+    const displayMarkers = markers.slice(0, maxMarkers);
 
-    markers.forEach((marker) => {
+    displayMarkers.forEach((marker) => {
       const m = L.marker(marker.position, {
         icon: marker.icon || createCustomIcon(marker.color, marker.size),
       });
@@ -235,6 +236,7 @@ interface AdvancedMapProps {
   enableSearch?: boolean;
   enableControls?: boolean;
   mapLayers?: { openstreetmap?: boolean; satellite?: boolean; dark?: boolean };
+  maxMarkers?: number;
   className?: string;
   style?: React.CSSProperties;
   children?: React.ReactNode;
@@ -253,6 +255,7 @@ export const AdvancedMap = ({
   enableSearch = true,
   enableControls = true,
   mapLayers = { dark: true },
+  maxMarkers = 1000,
   className = '',
   style = { height: '500px', width: '100%' },
   children
@@ -334,9 +337,9 @@ export const AdvancedMap = ({
         {enableControls && <CustomControls onLocate={handleLocate} onToggleLayer={handleToggleLayer} />}
 
         {enableClustering ? (
-          <ClusterLayer markers={markers} onMarkerClick={onMarkerClick} />
+          <ClusterLayer markers={markers} onMarkerClick={onMarkerClick} maxMarkers={maxMarkers} />
         ) : (
-          renderMarkers(markers)
+          renderMarkers(markers.slice(0, maxMarkers))
         )}
 
         {userLocation && (
