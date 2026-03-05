@@ -1,6 +1,7 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import { groups, personnel, alerts } from "@shared/schema";
+import { count } from "drizzle-orm";
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const db = drizzle(pool);
@@ -94,6 +95,12 @@ function generatePersonnel(idx: number, groupId: number, region: string, center:
 }
 
 export async function seedDatabase() {
+  const [existing] = await db.select({ count: count() }).from(personnel);
+  if (existing && existing.count > 0) {
+    console.log(`Database already has ${existing.count} personnel, skipping seed.`);
+    return;
+  }
+
   console.log("Seeding database with Hajj health monitoring data...");
 
   const groupsToInsert = GROUP_DATA.map(({ name, description, color, region }) => ({ name, description, color, region }));
