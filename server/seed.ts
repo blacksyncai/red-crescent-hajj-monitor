@@ -1,0 +1,159 @@
+import { drizzle } from "drizzle-orm/node-postgres";
+import pg from "pg";
+import { groups, personnel, alerts } from "@shared/schema";
+import { count } from "drizzle-orm";
+
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const db = drizzle(pool);
+
+const RIYADH_CENTER = { lat: 24.71, lng: 46.68 };
+
+const GROUP_DATA = [
+  { name: "Cardiac Care Unit", description: "Heart health monitoring and cardiac rehabilitation patients", color: "#ef4444", region: "Al-Malaz" },
+  { name: "Respiratory Wellness", description: "Respiratory therapy and lung health monitoring", color: "#0ea5e9", region: "Ad-Diriyah" },
+  { name: "Post-Surgical Recovery", description: "Post-operative recovery monitoring and follow-up", color: "#8b5cf6", region: "Qurtuba" },
+  { name: "Elderly Care Program", description: "Senior citizen health monitoring and wellness checks", color: "#f59e0b", region: "Al-Olaya" },
+  { name: "Diabetes Management", description: "Blood glucose monitoring and diabetes care coordination", color: "#10b981", region: "Al-Naseem" },
+  { name: "Maternal Health", description: "Prenatal and postnatal health monitoring program", color: "#ec4899", region: "Al-Wurud" },
+  { name: "Physical Rehab", description: "Physical rehabilitation and mobility recovery tracking", color: "#06b6d4", region: "Al-Rawdah" },
+  { name: "Mental Wellness", description: "Mental health and stress management monitoring", color: "#a855f7", region: "Al-Sulay" },
+];
+
+const FIRST_NAMES_M = ["Omar", "Khalid", "Yazeed", "Saleh", "Tariq", "Faisal", "Mohammed", "Abdullah", "Saud", "Nasser", "Badr", "Hamad", "Sultan", "Waleed", "Rashed", "Turki", "Majed", "Fahad", "Saad", "Nawaf", "Bandar", "Mishal", "Bader", "Abdulaziz"];
+const FIRST_NAMES_F = ["Fatima", "Nora", "Aisha", "Rana", "Hind", "Sara", "Nouf", "Lama", "Reema", "Dalal", "Maha", "Hessa", "Reem", "Abeer", "Wafa", "Mona", "Latifa", "Haifa", "Lamia", "Deema", "Arwa", "Ghada", "Jouri", "Asma"];
+const LAST_NAMES = ["Al-Rashid", "Al-Zahrani", "Al-Ghamdi", "Al-Otaibi", "Al-Harbi", "Al-Dosari", "Al-Mutairi", "Al-Shehri", "Al-Qahtani", "Al-Balawi", "Al-Malki", "Al-Shamrani", "Al-Yami", "Al-Shahrani", "Al-Subai", "Al-Jumaah", "Al-Dhaheri", "Al-Saud", "Al-Tamimi", "Al-Anazi"];
+const BLOOD_TYPES = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+function rand(min: number, max: number) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pick<T>(arr: T[]): T { return arr[Math.floor(Math.random() * arr.length)]; }
+function randFloat(min: number, max: number, dec = 1) { return parseFloat((min + Math.random() * (max - min)).toFixed(dec)); }
+
+function generatePersonnel(idx: number, groupId: number, region: string) {
+  const gender = Math.random() > 0.5 ? "M" : "F";
+  const firstName = gender === "M" ? pick(FIRST_NAMES_M) : pick(FIRST_NAMES_F);
+  const lastName = pick(LAST_NAMES);
+  const name = `${firstName} ${lastName}`;
+
+  const statusRoll = Math.random();
+  let status: string, hr: number, spo2: number, temp: number, riskScore: number;
+
+  if (statusRoll < 0.05) {
+    status = "critical";
+    hr = rand(130, 165);
+    spo2 = rand(85, 92);
+    temp = randFloat(38.2, 39.5, 1);
+    riskScore = rand(75, 98);
+  } else if (statusRoll < 0.18) {
+    status = "warning";
+    hr = rand(100, 130);
+    spo2 = rand(92, 95);
+    temp = randFloat(37.3, 38.2, 1);
+    riskScore = rand(40, 74);
+  } else {
+    status = "ok";
+    hr = rand(60, 95);
+    spo2 = rand(96, 100);
+    temp = randFloat(36.2, 37.2, 1);
+    riskScore = rand(2, 30);
+  }
+
+  const bpSys = status === "critical" ? rand(145, 180) : status === "warning" ? rand(130, 150) : rand(105, 130);
+  const bpDia = status === "critical" ? rand(95, 110) : status === "warning" ? rand(85, 98) : rand(65, 85);
+
+  const latOffset = (Math.random() - 0.5) * 0.12;
+  const lngOffset = (Math.random() - 0.5) * 0.25;
+
+  return {
+    externalId: `HC-${String(idx).padStart(4, "0")}`,
+    name,
+    age: rand(22, 72),
+    gender,
+    bloodType: pick(BLOOD_TYPES),
+    groupId,
+    zone: region,
+    lat: RIYADH_CENTER.lat + latOffset,
+    lng: RIYADH_CENTER.lng + lngOffset,
+    status,
+    hr,
+    spo2,
+    temp,
+    bp: `${bpSys}/${bpDia}`,
+    steps: rand(500, 12000),
+    battery: rand(15, 100),
+    fallDetected: status === "critical" && Math.random() > 0.6,
+    riskScore,
+    shiftHours: randFloat(0.5, 10, 1),
+    isActive: Math.random() > 0.05,
+  };
+}
+
+export async function seedDatabase() {
+  const [existing] = await db.select({ count: count() }).from(personnel);
+  if (existing && existing.count > 0) {
+    console.log(`Database already has ${existing.count} personnel, skipping seed.`);
+    return;
+  }
+
+  console.log("Seeding database with health monitoring data...");
+
+  const createdGroups = await db.insert(groups).values(GROUP_DATA).returning();
+  console.log(`Created ${createdGroups.length} groups`);
+
+  const personnelData = [];
+  let idx = 1;
+  for (const group of createdGroups) {
+    const count = rand(5, 10);
+    for (let i = 0; i < count; i++) {
+      personnelData.push(generatePersonnel(idx++, group.id, group.region || "Riyadh"));
+    }
+  }
+
+  const createdPersonnel = await db.insert(personnel).values(personnelData).returning();
+  console.log(`Created ${createdPersonnel.length} personnel`);
+
+  const alertData = [];
+  for (const p of createdPersonnel) {
+    if (p.status === "critical") {
+      alertData.push({
+        type: "critical",
+        title: `CRITICAL VITALS - ${p.externalId}`,
+        description: `${p.name} - HR: ${p.hr} BPM / SpO2: ${p.spo2}% / Temp: ${p.temp}C. Multiple thresholds exceeded.`,
+        personnelId: p.id,
+        acknowledged: false,
+      });
+      if (p.fallDetected) {
+        alertData.push({
+          type: "critical",
+          title: `FALL DETECTED - ${p.externalId}`,
+          description: `${p.name} - ${p.zone} zone. Movement sensor triggered, no response.`,
+          personnelId: p.id,
+          acknowledged: false,
+        });
+      }
+    } else if (p.status === "warning") {
+      alertData.push({
+        type: "warning",
+        title: `ELEVATED VITALS - ${p.externalId}`,
+        description: `${p.name} - HR ${p.hr} BPM. Monitor recommended.`,
+        personnelId: p.id,
+        acknowledged: false,
+      });
+    }
+    if (p.battery < 25) {
+      alertData.push({
+        type: "warning",
+        title: `LOW BATTERY - ${p.externalId}`,
+        description: `${p.name} - Device battery at ${p.battery}%. Data loss risk.`,
+        personnelId: p.id,
+        acknowledged: false,
+      });
+    }
+  }
+
+  if (alertData.length > 0) {
+    await db.insert(alerts).values(alertData);
+    console.log(`Created ${alertData.length} alerts`);
+  }
+
+  console.log("Seed complete!");
+}

@@ -1,16 +1,107 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { insertGroupSchema, insertPersonnelSchema, insertAlertSchema } from "@shared/schema";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  app.get("/api/stats", async (_req, res) => {
+    const stats = await storage.getStats();
+    res.json(stats);
+  });
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.get("/api/groups", async (_req, res) => {
+    const groups = await storage.getGroups();
+    res.json(groups);
+  });
+
+  app.get("/api/groups/:id", async (req, res) => {
+    const group = await storage.getGroup(parseInt(req.params.id));
+    if (!group) return res.status(404).json({ message: "Group not found" });
+    res.json(group);
+  });
+
+  app.post("/api/groups", async (req, res) => {
+    const parsed = insertGroupSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+    const group = await storage.createGroup(parsed.data);
+    res.status(201).json(group);
+  });
+
+  app.patch("/api/groups/:id", async (req, res) => {
+    const parsed = insertGroupSchema.partial().safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+    const group = await storage.updateGroup(parseInt(req.params.id), parsed.data);
+    if (!group) return res.status(404).json({ message: "Group not found" });
+    res.json(group);
+  });
+
+  app.delete("/api/groups/:id", async (req, res) => {
+    await storage.deleteGroup(parseInt(req.params.id));
+    res.json({ success: true });
+  });
+
+  app.get("/api/personnel", async (req, res) => {
+    const { groupId, status, search, limit, offset } = req.query;
+    const result = await storage.getPersonnel({
+      groupId: groupId ? parseInt(groupId as string) : undefined,
+      status: status as string | undefined,
+      search: search as string | undefined,
+      limit: limit ? parseInt(limit as string) : 50,
+      offset: offset ? parseInt(offset as string) : 0,
+    });
+    res.json(result);
+  });
+
+  app.get("/api/personnel/:id", async (req, res) => {
+    const p = await storage.getPersonnelById(parseInt(req.params.id));
+    if (!p) return res.status(404).json({ message: "Personnel not found" });
+    res.json(p);
+  });
+
+  app.post("/api/personnel", async (req, res) => {
+    const parsed = insertPersonnelSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+    const p = await storage.createPersonnel(parsed.data);
+    res.status(201).json(p);
+  });
+
+  app.patch("/api/personnel/:id", async (req, res) => {
+    const parsed = insertPersonnelSchema.partial().safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+    const p = await storage.updatePersonnel(parseInt(req.params.id), parsed.data);
+    if (!p) return res.status(404).json({ message: "Personnel not found" });
+    res.json(p);
+  });
+
+  app.delete("/api/personnel/:id", async (req, res) => {
+    await storage.deletePersonnel(parseInt(req.params.id));
+    res.json({ success: true });
+  });
+
+  app.get("/api/alerts", async (req, res) => {
+    const { acknowledged, limit } = req.query;
+    const alertsList = await storage.getAlerts({
+      acknowledged: acknowledged !== undefined ? acknowledged === "true" : undefined,
+      limit: limit ? parseInt(limit as string) : 20,
+    });
+    res.json(alertsList);
+  });
+
+  app.post("/api/alerts", async (req, res) => {
+    const parsed = insertAlertSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+    const alert = await storage.createAlert(parsed.data);
+    res.status(201).json(alert);
+  });
+
+  app.patch("/api/alerts/:id/acknowledge", async (req, res) => {
+    const alert = await storage.acknowledgeAlert(parseInt(req.params.id));
+    if (!alert) return res.status(404).json({ message: "Alert not found" });
+    res.json(alert);
+  });
 
   return httpServer;
 }

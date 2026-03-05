@@ -1,18 +1,59 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, real, boolean, timestamp, serial } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const groups = pgTable("groups", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  color: text("color").notNull().default("#0d9488"),
+  region: text("region"),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const personnel = pgTable("personnel", {
+  id: serial("id").primaryKey(),
+  externalId: varchar("external_id", { length: 20 }).notNull().unique(),
+  name: text("name").notNull(),
+  age: integer("age").notNull(),
+  gender: varchar("gender", { length: 1 }).notNull(),
+  bloodType: varchar("blood_type", { length: 5 }),
+  groupId: integer("group_id").references(() => groups.id),
+  zone: text("zone"),
+  lat: real("lat"),
+  lng: real("lng"),
+  status: varchar("status", { length: 20 }).notNull().default("ok"),
+  hr: integer("hr").notNull().default(72),
+  spo2: integer("spo2").notNull().default(98),
+  temp: real("temp").notNull().default(36.6),
+  bp: varchar("bp", { length: 10 }).notNull().default("120/80"),
+  steps: integer("steps").notNull().default(0),
+  battery: integer("battery").notNull().default(100),
+  fallDetected: boolean("fall_detected").notNull().default(false),
+  riskScore: integer("risk_score").notNull().default(0),
+  shiftHours: real("shift_hours").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
+  lastUpdated: timestamp("last_updated").defaultNow(),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export const alerts = pgTable("alerts", {
+  id: serial("id").primaryKey(),
+  type: varchar("type", { length: 20 }).notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  personnelId: integer("personnel_id").references(() => personnel.id),
+  acknowledged: boolean("acknowledged").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertGroupSchema = createInsertSchema(groups).omit({ id: true, createdAt: true });
+export const insertPersonnelSchema = createInsertSchema(personnel).omit({ id: true, lastUpdated: true });
+export const insertAlertSchema = createInsertSchema(alerts).omit({ id: true, createdAt: true });
+
+export type InsertGroup = z.infer<typeof insertGroupSchema>;
+export type Group = typeof groups.$inferSelect;
+export type InsertPersonnel = z.infer<typeof insertPersonnelSchema>;
+export type Personnel = typeof personnel.$inferSelect;
+export type InsertAlert = z.infer<typeof insertAlertSchema>;
+export type Alert = typeof alerts.$inferSelect;

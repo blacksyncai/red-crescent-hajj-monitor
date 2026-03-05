@@ -17,15 +17,15 @@
   --sidebar: 210 18% 10%;
   --sidebar-foreground: 210 10% 86%;
   --sidebar-border: 210 16% 13%;
-  --sidebar-primary: 0 100% 52%;
+  --sidebar-primary: 173 80% 32%;
   --sidebar-primary-foreground: 0 0% 98%;
   --sidebar-accent: 210 16% 14%;
   --sidebar-accent-foreground: 210 10% 86%;
-  --sidebar-ring: 0 100% 52%;
+  --sidebar-ring: 173 80% 32%;
   --popover: 210 16% 12%;
   --popover-foreground: 210 10% 86%;
   --popover-border: 210 14% 15%;
-  --primary: 0 100% 52%;
+  --primary: 173 80% 32%;
   --primary-foreground: 0 0% 98%;
   --secondary: 210 14% 16%;
   --secondary-foreground: 210 10% 84%;
@@ -36,11 +36,11 @@
   --destructive: 0 84% 42%;
   --destructive-foreground: 0 0% 98%;
   --input: 210 14% 28%;
-  --ring: 0 100% 52%;
-  --chart-1: 0 84% 65%;
+  --ring: 173 80% 32%;
+  --chart-1: 173 80% 40%;
   --chart-2: 27 96% 68%;
   --chart-3: 207 90% 68%;
-  --chart-4: 173 80% 58%;
+  --chart-4: 340 75% 55%;
   --chart-5: 280 65% 68%;
   --font-sans: Barlow, sans-serif;
   --font-serif: Georgia, serif;
@@ -83,76 +83,38 @@
   }
 }
 
-/**
- * Using the elevate system.
- * Automatic contrast adjustment.
- *
- * <element className="hover-elevate" />
- * <element className="active-elevate-2" />
- *
- * // Using the tailwind utility when a data attribute is "on"
- * <element className="toggle-elevate data-[state=on]:toggle-elevated" />
- * // Or manually controlling the toggle state
- * <element className="toggle-elevate toggle-elevated" />
- *
- * Elevation systems have to handle many states.
- * - not-hovered, vs. hovered vs. active  (three mutually exclusive states)
- * - toggled or not
- * - focused or not (this is not handled with these utilities)
- *
- * Even without handling focused or not, this is six possible combinations that
- * need to be distinguished from eachother visually.
- */
 @layer utilities {
-
-  /* Hide ugly search cancel button in Chrome until we can style it properly */
   input[type="search"]::-webkit-search-cancel-button {
     @apply hidden;
   }
 
-  /* Placeholder styling for contentEditable div */
   [contenteditable][data-placeholder]:empty::before {
     content: attr(data-placeholder);
     color: hsl(var(--muted-foreground));
     pointer-events: none;
   }
 
-  /* .no-default-hover-elevate/no-default-active-elevate is an escape hatch so consumers of
-   * buttons/badges can remove the automatic brightness adjustment on interactions
-   * and program their own. */
   .no-default-hover-elevate {}
-
   .no-default-active-elevate {}
 
-
-  /**
-   * Toggleable backgrounds go behind the content. Hoverable/active goes on top.
-   * This way they can stack/compound. Both will overlap the parent's borders!
-   * So borders will be automatically adjusted both on toggle, and hover/active,
-   * and they will be compounded.
-   */
   .toggle-elevate::before,
   .toggle-elevate-2::before {
     content: "";
     pointer-events: none;
     position: absolute;
     inset: 0px;
-    /*border-radius: inherit;   match rounded corners */
     border-radius: inherit;
     z-index: -1;
-    /* sits behind content but above backdrop */
   }
 
   .toggle-elevate.toggle-elevated::before {
     background-color: var(--elevate-2);
   }
 
-  /* If there's a 1px border, adjust the inset so that it covers that parent's border */
   .border.toggle-elevate::before {
     inset: -1px;
   }
 
-  /* Does not work on elements with overflow:hidden! */
   .hover-elevate:not(.no-default-hover-elevate),
   .active-elevate:not(.no-default-active-elevate),
   .hover-elevate-2:not(.no-default-hover-elevate),
@@ -169,10 +131,8 @@
     pointer-events: none;
     position: absolute;
     inset: 0px;
-    /*border-radius: inherit;   match rounded corners */
     border-radius: inherit;
     z-index: 999;
-    /* sits in front of content */
   }
 
   .hover-elevate:hover:not(.no-default-hover-elevate)::after,
@@ -185,7 +145,6 @@
     background-color: var(--elevate-2);
   }
 
-  /* If there's a 1px border, adjust the inset so that it covers that parent's border */
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after,
   .border.active-elevate:not(.no-active-interaction-elevate)::after,
   .border.hover-elevate-2:not(.no-hover-interaction-elevate)::after,
@@ -209,19 +168,19 @@
 }
 
 .custom-marker {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: 2px solid;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 10px;
   font-family: 'Share Tech Mono', monospace;
   font-weight: 700;
   backdrop-filter: blur(4px);
   cursor: pointer;
-  transition: transform 0.2s;
+  transition: opacity 0.2s;
 }
 
 .custom-marker:hover {
@@ -234,36 +193,36 @@
 }
 
 .marker-green {
-  background: rgba(0,214,122,0.2);
-  border-color: #00d67a;
-  color: #00d67a;
-  box-shadow: 0 0 12px rgba(0,214,122,0.4);
+  background: rgba(16,185,129,0.2);
+  border-color: #10b981;
+  color: #10b981;
+  box-shadow: 0 0 10px rgba(16,185,129,0.3);
 }
 
 .marker-amber {
-  background: rgba(245,166,35,0.2);
-  border-color: #f5a623;
-  color: #f5a623;
-  box-shadow: 0 0 12px rgba(245,166,35,0.4);
+  background: rgba(245,158,11,0.2);
+  border-color: #f59e0b;
+  color: #f59e0b;
+  box-shadow: 0 0 10px rgba(245,158,11,0.3);
 }
 
 .marker-red {
-  background: rgba(232,0,26,0.25);
-  border-color: #e8001a;
-  color: #e8001a;
-  box-shadow: 0 0 16px rgba(232,0,26,0.5);
-  animation: markerPulse 1.5s infinite;
+  background: rgba(239,68,68,0.25);
+  border-color: #ef4444;
+  color: #ef4444;
+  box-shadow: 0 0 14px rgba(239,68,68,0.4);
+  animation: markerPulse 2s infinite;
 }
 
 @keyframes markerPulse {
-  0%, 100% { box-shadow: 0 0 16px rgba(232,0,26,0.5); }
-  50% { box-shadow: 0 0 28px rgba(232,0,26,0.8); }
+  0%, 100% { box-shadow: 0 0 14px rgba(239,68,68,0.4); }
+  50% { box-shadow: 0 0 22px rgba(239,68,68,0.7); }
 }
 
 .cmd-tooltip {
   background: rgba(13,17,23,0.95) !important;
   border: 1px solid #243040 !important;
-  border-radius: 4px !important;
+  border-radius: 6px !important;
   color: #c8d8e8 !important;
   padding: 8px 12px !important;
   box-shadow: 0 4px 20px rgba(0,0,0,0.5) !important;
@@ -271,8 +230,4 @@
 
 .cmd-tooltip .leaflet-tooltip-tip {
   display: none;
-}
-
-.leaflet-tooltip {
-  backdrop-filter: blur(8px);
 }

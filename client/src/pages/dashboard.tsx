@@ -1,44 +1,127 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { ParamedicList } from "@/components/paramedic-list";
 import { MapView } from "@/components/map-view";
 import { AlertPanel } from "@/components/alert-panel";
 import { DetailPanel } from "@/components/detail-panel";
 import { StatusBar } from "@/components/status-bar";
-import { paramedics, alerts } from "@/lib/dashboard-data";
+import { GroupsPanel } from "@/components/groups-panel";
+import type { Personnel, Alert } from "@shared/schema";
 
 export default function Dashboard() {
-  const [selectedId, setSelectedId] = useState("P-003");
-  const [activeTab, setActiveTab] = useState("Dashboard");
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState("Overview");
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const selectedParamedic = paramedics.find((p) => p.id === selectedId);
-  const criticalAlerts = alerts.filter((a) => a.type === "critical").length;
+  const { data: stats } = useQuery<{
+    total: number; active: number; ok: number; warning: number; critical: number; groupCount: number;
+  }>({ queryKey: ["/api/stats"] });
+
+  const personnelParams = new URLSearchParams();
+  personnelParams.set("limit", "100");
+  if (selectedGroupId) personnelParams.set("groupId", String(selectedGroupId));
+  if (searchQuery) personnelParams.set("search", searchQuery);
+  const personnelUrl = `/api/personnel?${personnelParams}`;
+
+  const { data: personnelResult, isLoading: personnelLoading } = useQuery<{ data: Personnel[]; total: number }>({
+    queryKey: ["/api/personnel", selectedGroupId, searchQuery],
+    queryFn: async () => {
+      const res = await fetch(personnelUrl);
+      if (!res.ok) throw new Error("Failed to fetch");
+      return res.json();
+    },
+  });
+
+  const { data: alertsList = [], isLoading: alertsLoading } = useQuery<Alert[]>({
+    queryKey: ["/api/alerts"],
+  });
+
+  const personnelList = personnelResult?.data || [];
+  const personnelTotal = personnelResult?.total || 0;
+  const selectedPerson = personnelList.find((p) => p.id === selectedId) || null;
+
+  const handleSearch = useCallback((query: string) => {
+    setSearchQuery(query);
+  }, []);
+
+  const activeAlerts = alertsList.filter((a) => !a.acknowledged);
 
   return (
-    <div className="h-screen flex flex-col bg-cmd-bg overflow-hidden" data-testid="dashboard">
+    <div className="h-screen flex flex-col bg-h-bg overflow-hidden" data-testid="dashboard">
       <DashboardHeader
-        alertCount={criticalAlerts}
+        alertCount={activeAlerts.length}
+        totalPersonnel={stats?.total || 0}
         activeTab={activeTab}
         onTabChange={setActiveTab}
+        onSearch={handleSearch}
       />
 
       <div className="flex flex-1 overflow-hidden">
-        <ParamedicList
-          paramedics={paramedics}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-        />
+        {(activeTab === "Overview" || activeTab === "Personnel") && (
+          <ParamedicList
+            personnel={personnelList}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            total={personnelTotal}
+            isLoading={personnelLoading}
+          />
+        )}
 
-        <MapView
-          paramedics={paramedics}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-        />
+        {activeTab === "Groups" ? (
+          <div className="flex-1 p-6 overflow-y-auto">
+            <div className="max-w-3xl mx-auto">
+              <h2 className="font-display font-bold text-xl text-h-text-bright tracking-[1px] uppercase mb-4">
+                Group Management
+              </h2>
+              <GroupsPanel
+                selectedGroupId={selectedGroupId}
+                onSelectGroup={(id) => {
+                  setSelectedGroupId(id);
+                  setActiveTab("Overview");
+                }}
+              />
+            </div>
+          </div>
+        ) : activeTab === "Alerts" ? (
+          <div className="flex-1 p-6 overflow-y-auto">
+            <div className="max-w-3xl mx-auto">
+              <h2 className="font-display font-bold text-xl text-h-text-bright tracking-[1px] uppercase mb-4">
+                Alert Center
+              </h2>
+              <div className="bg-h-surface border border-h-border rounded-lg overflow-hidden">
+                <AlertPanel alerts={alertsList} isLoading={alertsLoading} />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <>
+            <MapView
+              personnel={personnelList}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              stats={{
+                ok: stats?.ok || 0,
+                warning: stats?.warning || 0,
+                critical: stats?.critical || 0,
+                active: stats?.active || 0,
+              }}
+            />
 
-        <aside className="bg-cmd-surface border-l border-cmd-border flex flex-col overflow-hidden w-[320px] flex-shrink-0" data-testid="sidebar-right">
-          <AlertPanel alerts={alerts} onSelectParamedic={setSelectedId} />
-          <DetailPanel paramedic={selectedParamedic} />
-        </aside>
+            <aside className="bg-h-surface border-l border-h-border flex flex-col overflow-hidden w-[320px] flex-shrink-0" data-testid="sidebar-right">
+              {activeTab === "Overview" && (
+                <>
+                  <div className="px-3 py-2 border-b border-h-border">
+                    <GroupsPanel selectedGroupId={selectedGroupId} onSelectGroup={setSelectedGroupId} />
+                  </div>
+                </>
+              )}
+              <AlertPanel alerts={activeAlerts.slice(0, 10)} isLoading={alertsLoading} />
+              <DetailPanel person={selectedPerson} isLoading={personnelLoading} />
+            </aside>
+          </>
+        )}
       </div>
 
       <StatusBar />

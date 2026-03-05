@@ -1,89 +1,114 @@
-import { MapPin, Battery } from "lucide-react";
-import type { Paramedic } from "@/lib/dashboard-data";
+import { MapPin, Battery, ChevronRight } from "lucide-react";
+import type { Personnel } from "@shared/schema";
 import { getVitalClass, getSpO2Class, getTempClass } from "@/lib/dashboard-data";
 
 interface ParamedicListProps {
-  paramedics: Paramedic[];
-  selectedId: string;
-  onSelect: (id: string) => void;
+  personnel: Personnel[];
+  selectedId: number | null;
+  onSelect: (id: number) => void;
+  total: number;
+  isLoading: boolean;
 }
 
-export function ParamedicList({ paramedics, selectedId, onSelect }: ParamedicListProps) {
-  const onlineCount = paramedics.length;
-
+export function ParamedicList({ personnel, selectedId, onSelect, total, isLoading }: ParamedicListProps) {
   return (
-    <aside className="bg-cmd-surface border-r border-cmd-border flex flex-col overflow-hidden w-[280px] flex-shrink-0" data-testid="sidebar-left">
-      <div className="px-4 py-3 border-b border-cmd-border flex items-center justify-between flex-shrink-0">
-        <span className="font-display font-bold text-xs tracking-[2px] uppercase text-cmd-text-dim" data-testid="text-panel-title">
-          Field Personnel
+    <aside className="bg-h-surface border-r border-h-border flex flex-col overflow-hidden w-[280px] flex-shrink-0" data-testid="sidebar-left">
+      <div className="px-4 py-3 border-b border-h-border flex items-center justify-between flex-shrink-0">
+        <span className="font-display font-bold text-xs tracking-[2px] uppercase text-h-text-dim" data-testid="text-panel-title">
+          Personnel
         </span>
-        <span className="font-mono text-[11px] text-cmd-blue" data-testid="text-online-count">
-          {onlineCount} ONLINE
+        <span className="font-mono text-[11px] text-h-teal" data-testid="text-total-count">
+          {total} TOTAL
         </span>
       </div>
 
       <div className="flex-1 overflow-y-auto p-2 scrollbar-thin" data-testid="paramedic-list">
-        {paramedics.map((p) => (
-          <div
-            key={p.id}
-            onClick={() => onSelect(p.id)}
-            data-testid={`card-paramedic-${p.id}`}
-            className={`relative bg-cmd-surface2 border border-cmd-border rounded p-2.5 px-3 mb-1.5 cursor-pointer transition-all overflow-hidden ${
-              p.id === selectedId ? "bg-cmd-surface3 border-cmd-blue" : "hover:bg-cmd-surface3 hover:border-cmd-border2"
-            }`}
-          >
-            <div
-              className={`absolute left-0 top-0 bottom-0 w-[3px] ${
-                p.status === "critical" ? "bg-cmd-red" : p.status === "warning" ? "bg-cmd-amber" : "bg-cmd-green"
-              }`}
-            />
-
-            <div className="flex items-center justify-between mb-1.5">
-              <div>
-                <div className="font-display font-bold text-sm text-cmd-text-bright tracking-[0.5px]" data-testid={`text-name-${p.id}`}>
-                  {p.name}
-                </div>
-                <div className="font-mono text-[10px] text-cmd-text-dim">
-                  {p.id} · {p.zone}
+        {isLoading ? (
+          <div className="space-y-2">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="bg-h-surface2 border border-h-border rounded-md p-3 animate-pulse">
+                <div className="h-3.5 bg-h-surface3 rounded w-3/4 mb-2" />
+                <div className="h-2.5 bg-h-surface3 rounded w-1/2 mb-3" />
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="h-6 bg-h-surface3 rounded" />
+                  <div className="h-6 bg-h-surface3 rounded" />
+                  <div className="h-6 bg-h-surface3 rounded" />
                 </div>
               </div>
-              <StatusBadge status={p.status} />
-            </div>
-
-            <div className="grid grid-cols-3 gap-1 mt-1">
-              <MiniVital label="HR" value={`${p.hr}`} className={getVitalClass(p.hr, 100, 130)} />
-              <MiniVital label="SpO2" value={`${p.spo2}%`} className={getSpO2Class(p.spo2)} />
-              <MiniVital label="Temp" value={`${p.temp}\u00B0`} className={getTempClass(p.temp)} />
-            </div>
-
-            <div className="font-mono text-[9px] text-cmd-text-dim mt-1.5 flex items-center gap-1">
-              <MapPin className="w-2.5 h-2.5" />
-              {p.lat.toFixed(4)}, {p.lng.toFixed(4)}
-              <span className="ml-1 inline-flex items-center gap-0.5">
-                <Battery className="w-2.5 h-2.5" />
-                {p.battery}%
-              </span>
-            </div>
+            ))}
           </div>
-        ))}
+        ) : personnel.length === 0 ? (
+          <div className="flex items-center justify-center h-32">
+            <p className="font-mono text-xs text-h-text-dim">No personnel found</p>
+          </div>
+        ) : (
+          personnel.map((p) => (
+            <div
+              key={p.id}
+              onClick={() => onSelect(p.id)}
+              data-testid={`card-paramedic-${p.id}`}
+              className={`relative bg-h-surface2 border rounded-md p-2.5 px-3 mb-1.5 cursor-pointer transition-all ${
+                p.id === selectedId
+                  ? "bg-h-surface3 border-h-teal/50"
+                  : "border-h-border hover-elevate"
+              }`}
+            >
+              <div
+                className={`absolute left-0 top-0 bottom-0 w-[3px] rounded-l-md ${
+                  p.status === "critical" ? "bg-h-rose" : p.status === "warning" ? "bg-h-amber" : "bg-h-emerald"
+                }`}
+              />
+
+              <div className="flex items-center justify-between mb-1.5">
+                <div className="min-w-0 flex-1">
+                  <div className="font-display font-bold text-sm text-h-text-bright tracking-[0.5px] truncate" data-testid={`text-name-${p.id}`}>
+                    {p.name}
+                  </div>
+                  <div className="font-mono text-[10px] text-h-text-dim">
+                    {p.externalId} · {p.zone}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <StatusBadge status={p.status} />
+                  <ChevronRight className="w-3 h-3 text-h-text-dim" />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-1 mt-1">
+                <MiniVital label="HR" value={`${p.hr}`} className={getVitalClass(p.hr, 100, 130)} />
+                <MiniVital label="SpO2" value={`${p.spo2}%`} className={getSpO2Class(p.spo2)} />
+                <MiniVital label="Temp" value={`${p.temp}\u00B0`} className={getTempClass(p.temp)} />
+              </div>
+
+              <div className="font-mono text-[9px] text-h-text-dim mt-1.5 flex items-center gap-1">
+                <MapPin className="w-2.5 h-2.5 flex-shrink-0" />
+                <span className="truncate">{p.lat?.toFixed(3)}, {p.lng?.toFixed(3)}</span>
+                <span className="ml-auto inline-flex items-center gap-0.5 flex-shrink-0">
+                  <Battery className="w-2.5 h-2.5" />
+                  {p.battery}%
+                </span>
+              </div>
+            </div>
+          ))
+        )}
       </div>
     </aside>
   );
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const classes = {
-    ok: "bg-[rgba(0,214,122,0.1)] text-cmd-green border-cmd-green-dim",
-    warning: "bg-[rgba(245,166,35,0.1)] text-cmd-amber border-cmd-amber-dim",
-    critical: "bg-[rgba(232,0,26,0.1)] text-cmd-red border-cmd-red-dim animate-alert-pulse",
+  const classes: Record<string, string> = {
+    ok: "bg-h-emerald/10 text-h-emerald border-h-emerald-dim",
+    warning: "bg-h-amber/10 text-h-amber border-h-amber-dim",
+    critical: "bg-h-rose/10 text-h-rose border-h-rose-dim animate-alert-glow",
   };
 
   return (
     <span
-      className={`font-mono text-[9px] tracking-[1px] px-1.5 py-0.5 rounded-sm uppercase border ${classes[status as keyof typeof classes] || classes.ok}`}
+      className={`font-mono text-[8px] tracking-[1px] px-1.5 py-0.5 rounded-sm uppercase border ${classes[status] || classes.ok}`}
       data-testid={`badge-status-${status}`}
     >
-      {status.toUpperCase()}
+      {status === "ok" ? "OK" : status.toUpperCase()}
     </span>
   );
 }
@@ -91,8 +116,8 @@ function StatusBadge({ status }: { status: string }) {
 function MiniVital({ label, value, className }: { label: string; value: string; className: string }) {
   return (
     <div className="flex flex-col">
-      <span className="font-mono text-[8px] text-cmd-text-dim tracking-[0.5px]">{label}</span>
-      <span className={`font-mono text-xs font-bold ${className || "text-cmd-text"}`}>{value}</span>
+      <span className="font-mono text-[8px] text-h-text-dim tracking-[0.5px]">{label}</span>
+      <span className={`font-mono text-xs font-bold ${className || "text-h-text"}`}>{value}</span>
     </div>
   );
 }

@@ -1,33 +1,51 @@
-# Saudi Red Crescent - Paramedic Command Center
+# HealthTrack - Personnel Health Monitoring Platform
 
 ## Overview
-A real-time paramedic field command center dashboard for the Saudi Red Crescent Authority. Features an interactive dark-themed command center UI with live GPS tracking, vital signs monitoring, AI risk assessment, and alert management for field paramedic personnel.
+A scalable health monitoring platform dashboard that tracks people organized in groups (teams/departments) with real PostgreSQL persistence, full CRUD APIs, an interactive Leaflet map, real-time vitals monitoring, AI risk scoring, and a calming teal/health-oriented dark color scheme.
 
 ## Architecture
-- **Frontend**: React + TypeScript with Tailwind CSS
-- **Backend**: Express.js (minimal - serves frontend)
-- **Map**: Leaflet + react-leaflet for GPS tracking
+- **Frontend**: React + TypeScript with Tailwind CSS, TanStack React Query for data fetching
+- **Backend**: Express.js with full CRUD REST APIs
+- **Database**: PostgreSQL with Drizzle ORM (groups, personnel, alerts tables)
+- **Map**: Leaflet + react-leaflet@4.2.1 (React 18 compatible) for GPS tracking
 - **Charts**: Recharts for vital sign graphs
-- **Data**: Frontend-only with simulated real-time data (no database needed)
 
-## Key Components
-- `client/src/pages/dashboard.tsx` - Main dashboard layout
-- `client/src/components/dashboard-header.tsx` - Top navigation bar with logo, nav tabs, live feed indicator, alert counter, clock
-- `client/src/components/paramedic-list.tsx` - Left sidebar with scrollable list of field personnel and mini vitals
-- `client/src/components/map-view.tsx` - Center map panel with Leaflet, color-coded markers, AI overlay
-- `client/src/components/alert-panel.tsx` - Right sidebar alerts with dispatch/acknowledge actions
-- `client/src/components/detail-panel.tsx` - Right sidebar detail view with full vitals grid, AI risk score, HR chart
-- `client/src/components/status-bar.tsx` - Bottom status bar with system status indicators
-- `client/src/lib/dashboard-data.ts` - Data models, mock data, utility functions
+## Key Files
+- `shared/schema.ts` - Drizzle schema: groups, personnel, alerts tables + Zod insert schemas
+- `server/storage.ts` - DatabaseStorage class implementing IStorage interface for all CRUD ops
+- `server/routes.ts` - REST API routes: /api/groups, /api/personnel, /api/alerts, /api/stats
+- `server/seed.ts` - Idempotent seed script generating 8 groups, ~50+ personnel, alerts
+
+## Frontend Components
+- `client/src/pages/dashboard.tsx` - Main dashboard layout with tab navigation
+- `client/src/components/dashboard-header.tsx` - Top nav: logo, tabs, search, live indicator, clock
+- `client/src/components/paramedic-list.tsx` - Left sidebar: scrollable personnel list with mini vitals
+- `client/src/components/map-view.tsx` - Center: Leaflet map with color-coded markers, AI overlay
+- `client/src/components/alert-panel.tsx` - Alert list with acknowledge functionality
+- `client/src/components/detail-panel.tsx` - Full vitals grid, AI risk score, HR sparkline chart
+- `client/src/components/groups-panel.tsx` - Group CRUD management panel
+- `client/src/components/status-bar.tsx` - Bottom status bar with system indicators
+- `client/src/lib/dashboard-data.ts` - Vital classification utilities, AI insight generation
+
+## API Endpoints
+- `GET /api/stats` - Aggregate counts (total, active, ok, warning, critical, groupCount)
+- `GET/POST /api/groups` - List/create groups
+- `GET/PATCH/DELETE /api/groups/:id` - Get/update/delete group
+- `GET/POST /api/personnel` - List (filterable by groupId, status, search) / create personnel
+- `GET/PATCH/DELETE /api/personnel/:id` - Get/update/delete personnel
+- `GET/POST /api/alerts` - List/create alerts
+- `PATCH /api/alerts/:id/acknowledge` - Acknowledge an alert
 
 ## Design System
-- Dark command center theme (always dark mode)
-- Custom colors: cmd-bg, cmd-surface, cmd-red, cmd-green, cmd-amber, cmd-blue
-- Fonts: Share Tech Mono (monospace), Barlow Condensed (display), Barlow (body)
-- Custom Leaflet map styling with dark tiles
+- Always-dark theme (no light mode toggle)
+- Custom h-* color tokens: h-teal (primary), h-emerald (ok), h-amber (warning), h-rose (critical)
+- Surface layers: h-bg (#080c12), h-surface, h-surface2, h-surface3
+- Fonts: Share Tech Mono (mono), Barlow Condensed (display), Barlow (body)
+- Custom Leaflet dark map tiles with styled markers
 
 ## Dependencies
-- leaflet@1.9.4 + react-leaflet@4.2.1 (map)
+- leaflet@1.9.4 + react-leaflet@4.2.1 (map, React 18 compatible)
 - recharts (charts)
 - lucide-react (icons)
-- framer-motion (animations)
+- drizzle-orm + drizzle-zod (database ORM + validation)
+- @tanstack/react-query (data fetching)
