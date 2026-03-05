@@ -262,8 +262,8 @@ export function MapView({ personnel, selectedId, onSelect, stats }: MapViewProps
 
       <div className="flex-1 relative">
         <AdvancedMap
-          center={[24.71, 46.68]}
-          zoom={11}
+          center={[21.4225, 39.8262]}
+          zoom={13}
           markers={markers}
           circles={zoneCircles}
           onMarkerClick={handleMarkerClick}
