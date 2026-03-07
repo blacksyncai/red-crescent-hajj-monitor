@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Activity, Bell, Search, Radio, Zap } from "lucide-react";
+import { Link } from "wouter";
+import { Activity, Bell, Search, Radio, Zap, Shield } from "lucide-react";
 
 interface DashboardHeaderProps {
   alertCount: number;
@@ -104,6 +105,13 @@ export function DashboardHeader({ alertCount, totalPersonnel, activeTab, onTabCh
           <span className="font-mono text-[11px] text-h-text font-semibold">{totalPersonnel}</span>
           <span className="font-mono text-[9px] text-h-text-dim uppercase">tracked</span>
         </div>
+
+        <Link href="/admin" data-testid="link-admin">
+          <button className="flex items-center gap-1.5 bg-slate-700 text-white font-mono text-[10px] uppercase tracking-[1px] px-3 py-1.5 rounded-lg transition-all cursor-pointer hover-elevate">
+            <Shield className="w-3.5 h-3.5" />
+            Admin
+          </button>
+        </Link>
 
         <div className="flex flex-col items-end" data-testid="text-clock">
           <span className="font-mono text-[13px] text-h-text-bright font-bold tracking-[1px] leading-tight">

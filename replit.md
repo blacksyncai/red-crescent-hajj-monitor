@@ -29,6 +29,8 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - `client/src/components/alert-panel.tsx` - Compact alert list with acknowledge (sidebar use)
 - `client/src/components/person-detail-page.tsx` - Full-screen detail overlay (double-click): vitals, 3 area charts, risk score, nearest responders, 8 action buttons
 - `client/src/components/detail-panel.tsx` - Full vitals grid, AI risk score, HR sparkline, nearest responders
+- `client/src/pages/admin.tsx` - Admin portal with system info, personnel stats, operations, and configuration in multi-level accordions
+- `client/src/components/ui/accordion-multi-level.tsx` - Reusable multi-level accordion component (accordion + collapsible)
 - `client/src/components/groups-panel.tsx` - Group CRUD management panel
 - `client/src/components/status-bar.tsx` - Bottom status bar with system indicators
 - `client/src/lib/dashboard-data.ts` - Vital classification utilities, AI insight generation
