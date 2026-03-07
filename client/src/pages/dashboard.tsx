@@ -11,6 +11,7 @@ import { AnalyticsView } from "@/components/analytics-view";
 import { PersonnelTable } from "@/components/personnel-table";
 import { EnhancedAlerts } from "@/components/enhanced-alerts";
 import { PersonDetailPage } from "@/components/person-detail-page";
+import { RegisterPersonnel } from "@/components/register-personnel";
 import type { Personnel, Alert } from "@shared/schema";
 
 export default function Dashboard() {
@@ -136,6 +137,8 @@ export default function Dashboard() {
         {activeTab === "Alerts" && <EnhancedAlerts />}
 
         {activeTab === "Analytics" && <AnalyticsView />}
+
+        {activeTab === "Register" && <RegisterPersonnel />}
       </div>
 
       <StatusBar />
