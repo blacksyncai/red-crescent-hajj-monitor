@@ -182,40 +182,33 @@ export function ParamedicList({ personnel, selectedId, onSelect, onDoubleClick, 
         </div>
       ) : (
         <div className="flex-1 relative overflow-hidden" data-testid="paramedic-list">
-          <div className="flex flex-row items-center gap-2 h-full [perspective:300px]">
-            <div
-              className="flex flex-row items-center gap-2"
-              style={{
-                transform: 'translateX(-20px) translateZ(-50px) rotateX(12deg) rotateY(-8deg) rotateZ(12deg)',
-              }}
-            >
-              <Marquee vertical pauseOnHover repeat={3} className="[--duration:60s] [--gap:0.5rem] h-full">
-                {col1.map((p) => (
-                  <PersonnelCard
-                    key={p.id}
-                    person={p}
-                    isSelected={p.id === selectedId}
-                    onSelect={() => onSelect(p.id)}
-                    onDoubleClick={() => onDoubleClick?.(p.id)}
-                  />
-                ))}
-              </Marquee>
-              <Marquee vertical pauseOnHover reverse repeat={3} className="[--duration:55s] [--gap:0.5rem] h-full">
-                {col2.map((p) => (
-                  <PersonnelCard
-                    key={p.id}
-                    person={p}
-                    isSelected={p.id === selectedId}
-                    onSelect={() => onSelect(p.id)}
-                    onDoubleClick={() => onDoubleClick?.(p.id)}
-                  />
-                ))}
-              </Marquee>
-            </div>
+          <div className="flex flex-row gap-2 h-full px-2">
+            <Marquee vertical pauseOnHover repeat={3} className="[--duration:180s] [--gap:0.5rem] h-full">
+              {col1.map((p) => (
+                <PersonnelCard
+                  key={p.id}
+                  person={p}
+                  isSelected={p.id === selectedId}
+                  onSelect={() => onSelect(p.id)}
+                  onDoubleClick={() => onDoubleClick?.(p.id)}
+                />
+              ))}
+            </Marquee>
+            <Marquee vertical pauseOnHover reverse repeat={3} className="[--duration:200s] [--gap:0.5rem] h-full">
+              {col2.map((p) => (
+                <PersonnelCard
+                  key={p.id}
+                  person={p}
+                  isSelected={p.id === selectedId}
+                  onSelect={() => onSelect(p.id)}
+                  onDoubleClick={() => onDoubleClick?.(p.id)}
+                />
+              ))}
+            </Marquee>
           </div>
 
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-white" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white" />
         </div>
       )}
     </aside>
