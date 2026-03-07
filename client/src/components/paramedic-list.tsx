@@ -1,6 +1,9 @@
-import { MapPin, Battery, ChevronRight } from "lucide-react";
+import { useMemo } from "react";
+import { Heart, Wind, Thermometer, MapPin, Battery } from "lucide-react";
 import type { Personnel } from "@shared/schema";
-import { getVitalClass, getSpO2Class, getTempClass } from "@/lib/dashboard-data";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Card, CardContent } from "@/components/ui/card";
+import { Marquee } from "@/components/ui/3d-testimonials";
 
 interface ParamedicListProps {
   personnel: Personnel[];
@@ -11,134 +14,210 @@ interface ParamedicListProps {
   isLoading: boolean;
 }
 
-export function ParamedicList({ personnel, selectedId, onSelect, onDoubleClick, total, isLoading }: ParamedicListProps) {
+const STATUS_COLORS: Record<string, { border: string; bg: string; text: string; dot: string }> = {
+  ok: { border: "border-emerald-200", bg: "bg-emerald-50", text: "text-emerald-700", dot: "bg-emerald-500" },
+  warning: { border: "border-amber-200", bg: "bg-amber-50", text: "text-amber-700", dot: "bg-amber-500" },
+  critical: { border: "border-red-200", bg: "bg-red-50", text: "text-red-700", dot: "bg-red-500" },
+};
+
+const ROLE_COLORS: Record<string, { bg: string; text: string }> = {
+  pilgrim: { bg: "bg-slate-100", text: "text-slate-600" },
+  paramedic: { bg: "bg-red-100", text: "text-red-700" },
+  doctor: { bg: "bg-blue-100", text: "text-blue-700" },
+  nurse: { bg: "bg-purple-100", text: "text-purple-700" },
+};
+
+const AVATAR_COLORS = [
+  "bg-teal-100 text-teal-700",
+  "bg-blue-100 text-blue-700",
+  "bg-violet-100 text-violet-700",
+  "bg-amber-100 text-amber-700",
+  "bg-rose-100 text-rose-700",
+  "bg-emerald-100 text-emerald-700",
+  "bg-sky-100 text-sky-700",
+  "bg-orange-100 text-orange-700",
+];
+
+function getAvatarColor(name: string) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+}
+
+function getInitials(name: string) {
+  const parts = name.split(" ");
+  if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  return name.substring(0, 2).toUpperCase();
+}
+
+function PersonnelCard({
+  person: p,
+  isSelected,
+  onSelect,
+  onDoubleClick,
+}: {
+  person: Personnel;
+  isSelected: boolean;
+  onSelect: () => void;
+  onDoubleClick?: () => void;
+}) {
+  const status = STATUS_COLORS[p.status] || STATUS_COLORS.ok;
+  const role = ROLE_COLORS[p.role] || ROLE_COLORS.pilgrim;
+  const avatarColor = getAvatarColor(p.name);
+
   return (
-    <aside className="bg-h-surface border-r border-h-border flex flex-col overflow-hidden w-[280px] flex-shrink-0" data-testid="sidebar-left">
-      <div className="px-4 py-3 border-b border-h-border flex items-center justify-between flex-shrink-0">
-        <span className="font-display font-bold text-xs tracking-[2px] uppercase text-h-text-dim" data-testid="text-panel-title">
+    <Card
+      className={`w-[120px] cursor-pointer transition-all hover:shadow-md ${
+        isSelected ? "ring-2 ring-teal-400 shadow-md" : ""
+      }`}
+      onClick={onSelect}
+      onDoubleClick={onDoubleClick}
+      data-testid={`card-paramedic-${p.id}`}
+    >
+      <CardContent className="p-3">
+        <div className="flex items-center gap-2 mb-2">
+          <Avatar className="size-8">
+            <AvatarFallback className={`text-xs font-bold ${avatarColor}`}>
+              {getInitials(p.name)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex-1 min-w-0">
+            <div className="text-xs font-semibold text-slate-900 truncate leading-tight" data-testid={`text-name-${p.id}`}>
+              {p.name}
+            </div>
+            <div className="text-[10px] text-slate-400 font-mono truncate">
+              {p.externalId}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 mb-2">
+          <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase ${status.bg} ${status.text} ${p.status === "critical" ? "animate-alert-glow" : ""}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
+            {p.status === "ok" ? "OK" : p.status.toUpperCase()}
+          </span>
+          {p.role !== "pilgrim" && (
+            <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase ${role.bg} ${role.text}`}>
+              {p.role === "paramedic" ? "EMT" : p.role === "doctor" ? "DR" : "RN"}
+            </span>
+          )}
+        </div>
+
+        <div className="space-y-1">
+          <VitalRow icon={<Heart className="w-3 h-3" />} label="HR" value={`${p.hr}`} unit="bpm"
+            warn={p.hr > 100} critical={p.hr > 130} />
+          <VitalRow icon={<Wind className="w-3 h-3" />} label="O2" value={`${p.spo2}`} unit="%"
+            warn={p.spo2 < 95} critical={p.spo2 < 92} />
+          <VitalRow icon={<Thermometer className="w-3 h-3" />} label="" value={`${p.temp}`} unit="C"
+            warn={p.temp > 37.5} critical={p.temp > 38} />
+        </div>
+
+        <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-slate-100">
+          <span className="text-[9px] text-slate-400 font-mono flex items-center gap-0.5 truncate">
+            <MapPin className="w-2.5 h-2.5 flex-shrink-0" />
+            {p.zone ? p.zone.replace("Makkah - ", "").replace("Makkah", "MKH") : "N/A"}
+          </span>
+          <span className="text-[9px] text-slate-400 font-mono flex items-center gap-0.5 flex-shrink-0">
+            <Battery className="w-2.5 h-2.5" />
+            {p.battery}%
+          </span>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function VitalRow({ icon, label, value, unit, warn, critical }: {
+  icon: React.ReactNode; label: string; value: string; unit: string; warn: boolean; critical: boolean;
+}) {
+  const color = critical ? "text-red-600" : warn ? "text-amber-600" : "text-slate-700";
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className={`${color} flex-shrink-0`}>{icon}</span>
+      {label && <span className="text-[9px] text-slate-400 font-mono w-5 flex-shrink-0">{label}</span>}
+      <span className={`text-[10px] font-mono font-bold ${color}`}>{value}</span>
+      <span className="text-[9px] text-slate-400 font-mono">{unit}</span>
+    </div>
+  );
+}
+
+export function ParamedicList({ personnel, selectedId, onSelect, onDoubleClick, total, isLoading }: ParamedicListProps) {
+  const { col1, col2 } = useMemo(() => {
+    const sorted = [...personnel].sort((a, b) => {
+      const statusOrder: Record<string, number> = { critical: 0, warning: 1, ok: 2 };
+      return (statusOrder[a.status] ?? 2) - (statusOrder[b.status] ?? 2);
+    });
+    const c1: Personnel[] = [];
+    const c2: Personnel[] = [];
+    sorted.forEach((p, i) => (i % 2 === 0 ? c1 : c2).push(p));
+    return { col1: c1, col2: c2 };
+  }, [personnel]);
+
+  return (
+    <aside className="bg-white border-r border-slate-200 flex flex-col overflow-hidden w-[280px] flex-shrink-0" data-testid="sidebar-left">
+      <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between flex-shrink-0">
+        <span className="font-display font-bold text-xs tracking-[2px] uppercase text-slate-500" data-testid="text-panel-title">
           Personnel
         </span>
-        <span className="font-mono text-[11px] text-h-teal" data-testid="text-total-count">
+        <span className="font-mono text-[11px] text-teal-600 font-semibold" data-testid="text-total-count">
           {total} TOTAL
         </span>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-2 scrollbar-thin" data-testid="paramedic-list">
-        {isLoading ? (
-          <div className="space-y-2">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="bg-h-surface2 border border-h-border rounded-md p-3 animate-pulse">
-                <div className="h-3.5 bg-h-surface3 rounded w-3/4 mb-2" />
-                <div className="h-2.5 bg-h-surface3 rounded w-1/2 mb-3" />
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="h-6 bg-h-surface3 rounded" />
-                  <div className="h-6 bg-h-surface3 rounded" />
-                  <div className="h-6 bg-h-surface3 rounded" />
-                </div>
+      {isLoading ? (
+        <div className="flex-1 p-3 space-y-2">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="bg-slate-50 border border-slate-100 rounded-lg p-3 animate-pulse">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-8 h-8 rounded-full bg-slate-200" />
+                <div className="flex-1"><div className="h-3 bg-slate-200 rounded w-3/4" /></div>
               </div>
-            ))}
-          </div>
-        ) : personnel.length === 0 ? (
-          <div className="flex items-center justify-center h-32">
-            <p className="font-mono text-xs text-h-text-dim">No personnel found</p>
-          </div>
-        ) : (
-          personnel.map((p) => (
-            <div
-              key={p.id}
-              onClick={() => onSelect(p.id)}
-              onDoubleClick={() => onDoubleClick?.(p.id)}
-              data-testid={`card-paramedic-${p.id}`}
-              className={`relative bg-h-surface2 border rounded-md p-2.5 px-3 mb-1.5 cursor-pointer transition-all ${
-                p.id === selectedId
-                  ? "bg-h-surface3 border-h-teal/50"
-                  : "border-h-border hover-elevate"
-              }`}
-            >
-              <div
-                className={`absolute left-0 top-0 bottom-0 w-[3px] rounded-l-md ${
-                  p.status === "critical" ? "bg-h-rose" : p.status === "warning" ? "bg-h-amber" : "bg-h-emerald"
-                }`}
-              />
-
-              <div className="flex items-center justify-between mb-1.5">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-display font-bold text-sm text-h-text-bright tracking-[0.5px] truncate" data-testid={`text-name-${p.id}`}>
-                      {p.name}
-                    </span>
-                    {p.role !== "pilgrim" && <RoleBadge role={p.role} />}
-                  </div>
-                  <div className="font-mono text-[10px] text-h-text-dim">
-                    {p.externalId} · {p.zone}
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <StatusBadge status={p.status} />
-                  <ChevronRight className="w-3 h-3 text-h-text-dim" />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-1 mt-1">
-                <MiniVital label="HR" value={`${p.hr}`} className={getVitalClass(p.hr, 100, 130)} />
-                <MiniVital label="SpO2" value={`${p.spo2}%`} className={getSpO2Class(p.spo2)} />
-                <MiniVital label="Temp" value={`${p.temp}\u00B0`} className={getTempClass(p.temp)} />
-              </div>
-
-              <div className="font-mono text-[9px] text-h-text-dim mt-1.5 flex items-center gap-1">
-                <MapPin className="w-2.5 h-2.5 flex-shrink-0" />
-                <span className="truncate">{p.lat?.toFixed(3)}, {p.lng?.toFixed(3)}</span>
-                <span className="ml-auto inline-flex items-center gap-0.5 flex-shrink-0">
-                  <Battery className="w-2.5 h-2.5" />
-                  {p.battery}%
-                </span>
-              </div>
+              <div className="h-2 bg-slate-200 rounded w-1/2" />
             </div>
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      ) : personnel.length === 0 ? (
+        <div className="flex-1 flex items-center justify-center">
+          <p className="font-mono text-xs text-slate-400">No personnel found</p>
+        </div>
+      ) : (
+        <div className="flex-1 relative overflow-hidden" data-testid="paramedic-list">
+          <div className="flex flex-row items-center gap-2 h-full [perspective:300px]">
+            <div
+              className="flex flex-row items-center gap-2"
+              style={{
+                transform: 'translateX(-20px) translateZ(-50px) rotateX(12deg) rotateY(-8deg) rotateZ(12deg)',
+              }}
+            >
+              <Marquee vertical pauseOnHover repeat={3} className="[--duration:60s] [--gap:0.5rem] h-full">
+                {col1.map((p) => (
+                  <PersonnelCard
+                    key={p.id}
+                    person={p}
+                    isSelected={p.id === selectedId}
+                    onSelect={() => onSelect(p.id)}
+                    onDoubleClick={() => onDoubleClick?.(p.id)}
+                  />
+                ))}
+              </Marquee>
+              <Marquee vertical pauseOnHover reverse repeat={3} className="[--duration:55s] [--gap:0.5rem] h-full">
+                {col2.map((p) => (
+                  <PersonnelCard
+                    key={p.id}
+                    person={p}
+                    isSelected={p.id === selectedId}
+                    onSelect={() => onSelect(p.id)}
+                    onDoubleClick={() => onDoubleClick?.(p.id)}
+                  />
+                ))}
+              </Marquee>
+            </div>
+          </div>
+
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white" />
+        </div>
+      )}
     </aside>
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  const classes: Record<string, string> = {
-    ok: "bg-h-emerald/10 text-h-emerald border-h-emerald-dim",
-    warning: "bg-h-amber/10 text-h-amber border-h-amber-dim",
-    critical: "bg-h-rose/10 text-h-rose border-h-rose-dim animate-alert-glow",
-  };
-
-  return (
-    <span
-      className={`font-mono text-[8px] tracking-[1px] px-1.5 py-0.5 rounded-sm uppercase border ${classes[status] || classes.ok}`}
-      data-testid={`badge-status-${status}`}
-    >
-      {status === "ok" ? "OK" : status.toUpperCase()}
-    </span>
-  );
-}
-
-const ROLE_BADGE_STYLES: Record<string, { bg: string; text: string; label: string }> = {
-  paramedic: { bg: "bg-red-50", text: "text-red-600", label: "EMT" },
-  doctor: { bg: "bg-blue-50", text: "text-blue-600", label: "DR" },
-  nurse: { bg: "bg-purple-50", text: "text-purple-600", label: "RN" },
-};
-
-function RoleBadge({ role }: { role: string }) {
-  const style = ROLE_BADGE_STYLES[role];
-  if (!style) return null;
-  return (
-    <span className={`font-mono text-[7px] tracking-[0.5px] px-1 py-0.5 rounded uppercase ${style.bg} ${style.text} font-bold flex-shrink-0`}>
-      {style.label}
-    </span>
-  );
-}
-
-function MiniVital({ label, value, className }: { label: string; value: string; className: string }) {
-  return (
-    <div className="flex flex-col">
-      <span className="font-mono text-[8px] text-h-text-dim tracking-[0.5px]">{label}</span>
-      <span className={`font-mono text-xs font-bold ${className || "text-h-text"}`}>{value}</span>
-    </div>
   );
 }

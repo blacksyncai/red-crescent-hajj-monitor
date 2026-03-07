@@ -127,12 +127,22 @@ export default {
           "0%, 100%": { boxShadow: "0 0 6px rgba(244,63,94,0.15)" },
           "50%": { boxShadow: "0 0 16px rgba(244,63,94,0.4)" },
         },
+        marquee: {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(calc(-100% - var(--gap)))" },
+        },
+        "marquee-vertical": {
+          from: { transform: "translateY(0)" },
+          to: { transform: "translateY(calc(-100% - var(--gap)))" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "live-pulse": "live-pulse 1.5s infinite",
         "alert-glow": "alert-glow 2s infinite",
+        marquee: "marquee var(--duration) infinite linear",
+        "marquee-vertical": "marquee-vertical var(--duration) linear infinite",
       },
     },
   },
