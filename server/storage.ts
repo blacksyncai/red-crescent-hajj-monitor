@@ -201,6 +201,12 @@ export class DatabaseStorage implements IStorage {
         role: personnel.role,
         shiftHours: personnel.shiftHours,
         isActive: personnel.isActive,
+        medicalHistory: personnel.medicalHistory,
+        medications: personnel.medications,
+        illnesses: personnel.illnesses,
+        address: personnel.address,
+        emergencyContact: personnel.emergencyContact,
+        nationality: personnel.nationality,
         lastUpdated: personnel.lastUpdated,
         distance: haversine,
       })

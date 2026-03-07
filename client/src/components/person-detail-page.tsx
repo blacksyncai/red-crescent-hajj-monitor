@@ -1,10 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { LineChart, Line, ResponsiveContainer, YAxis, XAxis, CartesianGrid, Tooltip, AreaChart, Area } from "recharts";
 import {
   Heart, Wind, Thermometer, Droplets, Footprints, BatteryMedium,
   AlertTriangle, Hexagon, X, MapPin, Clock, User, Shield,
-  Stethoscope, Navigation, Phone, Activity
+  Stethoscope, Navigation, Phone, Activity, Pill, FileText,
+  Globe, Brain, Flame, Droplet, ShieldAlert, Sparkles
 } from "lucide-react";
 import type { Personnel } from "@shared/schema";
 import {
@@ -12,6 +13,17 @@ import {
   getRiskColor, getAiInsight, generateHrData,
 } from "@/lib/dashboard-data";
 import { useToast } from "@/hooks/use-toast";
+
+interface HealthAnalysis {
+  overallAssessment: string;
+  riskFactors: string[];
+  recommendations: string[];
+  medicationInteractions: string[];
+  heatRiskLevel: "low" | "moderate" | "high" | "critical";
+  dehydrationRisk: string;
+  priorityLevel: number;
+  hajjSpecificWarnings: string[];
+}
 
 interface PersonDetailPageProps {
   person: Personnel;
@@ -61,6 +73,10 @@ export function PersonDetailPage({ person: p, onClose }: PersonDetailPageProps) 
       return { time: i, temp: parseFloat((p.temp + variation).toFixed(1)) };
     });
   }, [p.temp, p.status]);
+
+  const { data: healthAnalysis } = useQuery<HealthAnalysis>({
+    queryKey: ["/api/personnel", p.id, "health-analysis"],
+  });
 
   const { data: responders = [] } = useQuery<ResponderWithDistance[]>({
     queryKey: ["/api/personnel", p.id, "nearest-responders"],
@@ -285,6 +301,39 @@ export function PersonDetailPage({ person: p, onClose }: PersonDetailPageProps) 
             )}
           </div>
 
+          {(p.illnesses || p.medications || p.medicalHistory || p.nationality || p.address || p.emergencyContact) && (
+            <div className="bg-slate-50 rounded-xl p-6 border border-slate-200" data-testid="detail-page-medical-profile">
+              <div className="flex items-center gap-2 mb-4">
+                <FileText className="w-5 h-5 text-teal-500" />
+                <span className="font-display font-bold text-sm uppercase tracking-[1px] text-slate-700">Medical Profile</span>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {p.illnesses && (
+                  <MedicalInfoCard icon={<ShieldAlert className="w-4 h-4 text-rose-500" />} label="Conditions" value={p.illnesses} accent="border-l-rose-400" />
+                )}
+                {p.medications && (
+                  <MedicalInfoCard icon={<Pill className="w-4 h-4 text-violet-500" />} label="Medications" value={p.medications} accent="border-l-violet-400" />
+                )}
+                {p.medicalHistory && (
+                  <MedicalInfoCard icon={<FileText className="w-4 h-4 text-slate-500" />} label="Medical History" value={p.medicalHistory} accent="border-l-slate-400" />
+                )}
+                {p.nationality && (
+                  <MedicalInfoCard icon={<Globe className="w-4 h-4 text-blue-500" />} label="Nationality" value={p.nationality} accent="border-l-blue-400" />
+                )}
+                {p.address && (
+                  <MedicalInfoCard icon={<MapPin className="w-4 h-4 text-amber-500" />} label="Address" value={p.address} accent="border-l-amber-400" />
+                )}
+                {p.emergencyContact && (
+                  <MedicalInfoCard icon={<Phone className="w-4 h-4 text-emerald-500" />} label="Emergency Contact" value={p.emergencyContact} accent="border-l-emerald-400" />
+                )}
+              </div>
+            </div>
+          )}
+
+          {healthAnalysis && (
+            <AiAnalysisFullSection analysis={healthAnalysis} />
+          )}
+
           <div className="grid grid-cols-4 gap-3" data-testid="detail-quick-actions">
             <ActionButton label="Dispatch Paramedic" color="bg-red-600 hover:bg-red-700 text-white"
               onClick={() => toast({ title: "Paramedic Dispatched", description: `Nearest paramedic routed to ${p.name}.` })} />
@@ -310,7 +359,7 @@ export function PersonDetailPage({ person: p, onClose }: PersonDetailPageProps) 
 }
 
 function VitalCardLarge({ icon, label, value, unit, color, trend }: {
-  icon: React.ReactNode; label: string; value: string; unit: string; color: string; trend: string;
+  icon: ReactNode; label: string; value: string; unit: string; color: string; trend: string;
 }) {
   return (
     <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 relative overflow-hidden">
@@ -324,7 +373,7 @@ function VitalCardLarge({ icon, label, value, unit, color, trend }: {
   );
 }
 
-function ChartSection({ title, color, children }: { title: string; color: string; children: React.ReactNode }) {
+function ChartSection({ title, color, children }: { title: string; color: string; children: ReactNode }) {
   return (
     <div className="bg-slate-50 rounded-xl p-5 border border-slate-200">
       <div className="text-xs font-mono text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
@@ -341,6 +390,144 @@ function InfoRow({ label, value }: { label: string; value: string }) {
     <div className="flex justify-between items-center py-2 border-b border-slate-100 last:border-0">
       <span className="text-sm text-slate-500">{label}</span>
       <span className="text-sm font-bold text-slate-800">{value}</span>
+    </div>
+  );
+}
+
+function MedicalInfoCard({ icon, label, value, accent }: { icon: ReactNode; label: string; value: string; accent: string }) {
+  return (
+    <div className={`bg-white rounded-lg p-3 border border-slate-200 border-l-4 ${accent}`}>
+      <div className="flex items-center gap-2 mb-1">
+        {icon}
+        <span className="font-mono text-[10px] text-slate-500 uppercase tracking-wider">{label}</span>
+      </div>
+      <div className="text-sm text-slate-800 leading-relaxed" data-testid={`text-detail-${label.toLowerCase().replace(/\s/g, "-")}`}>{value}</div>
+    </div>
+  );
+}
+
+function AiAnalysisFullSection({ analysis }: { analysis: HealthAnalysis }) {
+  const heatColors: Record<string, { bg: string; text: string; border: string }> = {
+    low: { bg: "bg-emerald-50", text: "text-emerald-700", border: "border-emerald-200" },
+    moderate: { bg: "bg-amber-50", text: "text-amber-700", border: "border-amber-200" },
+    high: { bg: "bg-orange-50", text: "text-orange-700", border: "border-orange-200" },
+    critical: { bg: "bg-rose-50", text: "text-rose-700", border: "border-rose-200" },
+  };
+
+  const priorityLabels: Record<number, { label: string; color: string }> = {
+    1: { label: "CRITICAL", color: "bg-rose-100 text-rose-700 border-rose-300" },
+    2: { label: "HIGH", color: "bg-orange-100 text-orange-700 border-orange-300" },
+    3: { label: "MODERATE", color: "bg-amber-100 text-amber-700 border-amber-300" },
+    4: { label: "STABLE", color: "bg-teal-100 text-teal-700 border-teal-300" },
+    5: { label: "HEALTHY", color: "bg-emerald-100 text-emerald-700 border-emerald-300" },
+  };
+
+  const hc = heatColors[analysis.heatRiskLevel] || heatColors.low;
+  const pl = priorityLabels[analysis.priorityLevel] || priorityLabels[4];
+
+  return (
+    <div className="bg-gradient-to-br from-slate-50 to-white rounded-xl p-6 border border-slate-200" data-testid="detail-page-ai-analysis">
+      <div className="flex items-center justify-between mb-5">
+        <div className="flex items-center gap-2">
+          <Brain className="w-5 h-5 text-teal-500" />
+          <span className="font-display font-bold text-sm uppercase tracking-[1px] text-slate-700">AI Health Analysis</span>
+          <Sparkles className="w-4 h-4 text-amber-500 animate-subtle-breathe" />
+        </div>
+        <span className={`px-3 py-1 rounded-lg text-xs font-bold uppercase border ${pl.color}`} data-testid="text-priority-level">
+          P{analysis.priorityLevel} {pl.label}
+        </span>
+      </div>
+
+      <div className="bg-white rounded-xl p-4 border-l-4 border-l-teal-400 border border-slate-200 mb-5 text-sm text-slate-700 leading-relaxed" data-testid="text-detail-assessment">
+        {analysis.overallAssessment}
+      </div>
+
+      <div className="grid grid-cols-3 gap-4 mb-5">
+        <div className={`rounded-xl p-4 border ${hc.bg} ${hc.border}`}>
+          <div className="flex items-center gap-2 mb-2">
+            <Flame className="w-4 h-4 text-orange-500" />
+            <span className="font-mono text-xs uppercase tracking-wider text-slate-600">Heat Risk</span>
+          </div>
+          <span className={`font-display text-xl font-bold uppercase ${hc.text}`}>{analysis.heatRiskLevel}</span>
+        </div>
+        <div className="rounded-xl p-4 border bg-blue-50 border-blue-200">
+          <div className="flex items-center gap-2 mb-2">
+            <Droplet className="w-4 h-4 text-blue-500" />
+            <span className="font-mono text-xs uppercase tracking-wider text-slate-600">Dehydration</span>
+          </div>
+          <span className="font-display text-sm font-bold text-blue-700">{analysis.dehydrationRisk}</span>
+        </div>
+        <div className="rounded-xl p-4 border bg-slate-100 border-slate-200">
+          <div className="flex items-center gap-2 mb-2">
+            <Activity className="w-4 h-4 text-slate-600" />
+            <span className="font-mono text-xs uppercase tracking-wider text-slate-600">Risk Factors</span>
+          </div>
+          <span className="font-display text-xl font-bold text-slate-700">{analysis.riskFactors.length}</span>
+          <span className="text-xs text-slate-500 ml-1">identified</span>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-5">
+        {analysis.riskFactors.length > 0 && analysis.riskFactors[0] !== "No significant risk factors identified at this time" && (
+          <div>
+            <div className="font-mono text-xs text-rose-600 uppercase tracking-wider mb-2 font-semibold flex items-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5" /> Risk Factors
+            </div>
+            <div className="space-y-2">
+              {analysis.riskFactors.map((rf, i) => (
+                <div key={i} className="text-sm text-slate-700 leading-relaxed pl-3 border-l-3 border-rose-300 bg-rose-50/60 rounded-r-lg py-2 pr-3">
+                  {rf}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {analysis.recommendations.length > 0 && (
+          <div>
+            <div className="font-mono text-xs text-teal-600 uppercase tracking-wider mb-2 font-semibold flex items-center gap-1.5">
+              <Stethoscope className="w-3.5 h-3.5" /> Recommendations
+            </div>
+            <div className="space-y-2">
+              {analysis.recommendations.map((rec, i) => (
+                <div key={i} className="text-sm text-slate-700 leading-relaxed pl-3 border-l-3 border-teal-300 bg-teal-50/60 rounded-r-lg py-2 pr-3">
+                  {rec}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {analysis.medicationInteractions.length > 0 && (
+          <div>
+            <div className="font-mono text-xs text-violet-600 uppercase tracking-wider mb-2 font-semibold flex items-center gap-1.5">
+              <Pill className="w-3.5 h-3.5" /> Medication Interactions
+            </div>
+            <div className="space-y-2">
+              {analysis.medicationInteractions.map((mi, i) => (
+                <div key={i} className="text-sm text-slate-700 leading-relaxed pl-3 border-l-3 border-violet-300 bg-violet-50/60 rounded-r-lg py-2 pr-3">
+                  {mi}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {analysis.hajjSpecificWarnings.length > 0 && (
+          <div>
+            <div className="font-mono text-xs text-amber-600 uppercase tracking-wider mb-2 font-semibold flex items-center gap-1.5">
+              <ShieldAlert className="w-3.5 h-3.5" /> Hajj-Specific Warnings
+            </div>
+            <div className="space-y-2">
+              {analysis.hajjSpecificWarnings.map((w, i) => (
+                <div key={i} className="text-sm text-slate-700 leading-relaxed pl-3 border-l-3 border-amber-300 bg-amber-50/60 rounded-r-lg py-2 pr-3">
+                  {w}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

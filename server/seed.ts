@@ -31,9 +31,156 @@ const FIRST_NAMES_F = ["Fatima", "Nora", "Aisha", "Rana", "Hind", "Sara", "Nouf"
 const LAST_NAMES = ["Al-Rashid", "Al-Zahrani", "Al-Ghamdi", "Al-Otaibi", "Al-Harbi", "Al-Dosari", "Al-Mutairi", "Al-Shehri", "Al-Qahtani", "Al-Balawi", "Al-Malki", "Al-Shamrani", "Al-Yami", "Al-Shahrani", "Al-Subai", "Al-Jumaah", "Al-Dhaheri", "Al-Saud", "Al-Tamimi", "Al-Anazi"];
 const BLOOD_TYPES = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
+const NATIONALITIES = [
+  "Saudi Arabian", "Egyptian", "Pakistani", "Indonesian", "Turkish",
+  "Malaysian", "Bangladeshi", "Nigerian", "Indian", "Jordanian",
+  "Moroccan", "Algerian", "Sudanese", "Yemeni", "Iraqi",
+  "Syrian", "Tunisian", "Libyan", "Somali", "Afghan",
+];
+
+const CITIES_BY_NATIONALITY: Record<string, string[]> = {
+  "Saudi Arabian": ["Riyadh", "Jeddah", "Dammam", "Madinah", "Tabuk", "Abha", "Khobar"],
+  "Egyptian": ["Cairo", "Alexandria", "Giza", "Luxor", "Aswan"],
+  "Pakistani": ["Karachi", "Lahore", "Islamabad", "Peshawar", "Faisalabad"],
+  "Indonesian": ["Jakarta", "Surabaya", "Bandung", "Medan", "Yogyakarta"],
+  "Turkish": ["Istanbul", "Ankara", "Izmir", "Bursa", "Antalya"],
+  "Malaysian": ["Kuala Lumpur", "Penang", "Johor Bahru", "Kuching", "Kota Kinabalu"],
+  "Bangladeshi": ["Dhaka", "Chittagong", "Sylhet", "Rajshahi", "Khulna"],
+  "Nigerian": ["Lagos", "Abuja", "Kano", "Ibadan", "Kaduna"],
+  "Indian": ["Mumbai", "Delhi", "Hyderabad", "Lucknow", "Chennai"],
+  "Jordanian": ["Amman", "Zarqa", "Irbid", "Aqaba"],
+  "Moroccan": ["Casablanca", "Rabat", "Marrakech", "Fez", "Tangier"],
+  "Algerian": ["Algiers", "Oran", "Constantine", "Annaba"],
+  "Sudanese": ["Khartoum", "Omdurman", "Port Sudan"],
+  "Yemeni": ["Sanaa", "Aden", "Taiz", "Hodeidah"],
+  "Iraqi": ["Baghdad", "Basra", "Erbil", "Mosul", "Najaf"],
+  "Syrian": ["Damascus", "Aleppo", "Homs", "Latakia"],
+  "Tunisian": ["Tunis", "Sfax", "Sousse", "Kairouan"],
+  "Libyan": ["Tripoli", "Benghazi", "Misrata"],
+  "Somali": ["Mogadishu", "Hargeisa", "Kismayo"],
+  "Afghan": ["Kabul", "Herat", "Mazar-i-Sharif", "Kandahar"],
+};
+
+const ILLNESSES_BY_AGE: Record<string, { conditions: string[]; chance: number }[]> = {
+  young: [
+    { conditions: ["Asthma"], chance: 0.12 },
+    { conditions: ["Anemia"], chance: 0.08 },
+    { conditions: ["Migraine"], chance: 0.06 },
+    { conditions: ["Allergies"], chance: 0.10 },
+  ],
+  middle: [
+    { conditions: ["Hypertension"], chance: 0.20 },
+    { conditions: ["Type 2 Diabetes"], chance: 0.18 },
+    { conditions: ["Asthma"], chance: 0.08 },
+    { conditions: ["Hyperlipidemia"], chance: 0.12 },
+    { conditions: ["Obesity"], chance: 0.10 },
+    { conditions: ["Gastric ulcer"], chance: 0.06 },
+    { conditions: ["Thyroid disorder"], chance: 0.07 },
+  ],
+  senior: [
+    { conditions: ["Hypertension"], chance: 0.35 },
+    { conditions: ["Type 2 Diabetes"], chance: 0.30 },
+    { conditions: ["Coronary artery disease", "Heart disease"], chance: 0.15 },
+    { conditions: ["Osteoarthritis", "Arthritis"], chance: 0.20 },
+    { conditions: ["Chronic kidney disease"], chance: 0.08 },
+    { conditions: ["COPD"], chance: 0.10 },
+    { conditions: ["Cardiac arrhythmia"], chance: 0.07 },
+    { conditions: ["Osteoporosis"], chance: 0.10 },
+    { conditions: ["Cataracts"], chance: 0.08 },
+  ],
+};
+
+const MEDICATIONS: Record<string, string[]> = {
+  "Hypertension": ["Lisinopril 10mg", "Amlodipine 5mg", "Losartan 50mg", "Hydrochlorothiazide 25mg"],
+  "Type 2 Diabetes": ["Metformin 500mg", "Glimepiride 2mg", "Sitagliptin 100mg", "Insulin Glargine"],
+  "Asthma": ["Salbutamol inhaler", "Fluticasone inhaler", "Montelukast 10mg"],
+  "Coronary artery disease": ["Aspirin 81mg", "Atorvastatin 20mg", "Clopidogrel 75mg", "Metoprolol 50mg"],
+  "Heart disease": ["Aspirin 81mg", "Atorvastatin 40mg", "Metoprolol 50mg", "Warfarin 5mg"],
+  "Osteoarthritis": ["Ibuprofen 400mg", "Acetaminophen 500mg", "Celecoxib 200mg"],
+  "Arthritis": ["Naproxen 500mg", "Prednisolone 5mg", "Methotrexate 15mg"],
+  "Chronic kidney disease": ["Furosemide 40mg", "Calcium carbonate 500mg", "Epoetin alfa"],
+  "COPD": ["Tiotropium inhaler", "Salbutamol inhaler", "Fluticasone/Salmeterol"],
+  "Cardiac arrhythmia": ["Amiodarone 200mg", "Digoxin 0.25mg", "Warfarin 5mg"],
+  "Hyperlipidemia": ["Atorvastatin 20mg", "Rosuvastatin 10mg"],
+  "Obesity": ["Orlistat 120mg"],
+  "Gastric ulcer": ["Omeprazole 20mg", "Pantoprazole 40mg"],
+  "Thyroid disorder": ["Levothyroxine 50mcg", "Levothyroxine 100mcg"],
+  "Anemia": ["Ferrous sulfate 325mg", "Folic acid 1mg"],
+  "Migraine": ["Sumatriptan 50mg", "Propranolol 40mg"],
+  "Allergies": ["Cetirizine 10mg", "Loratadine 10mg"],
+  "Osteoporosis": ["Alendronate 70mg", "Calcium/Vitamin D"],
+  "Cataracts": [],
+};
+
+const MEDICAL_HISTORY_ITEMS = [
+  "Appendectomy (2018)", "Cholecystectomy (2020)", "Knee replacement (2022)",
+  "Coronary stent placement (2021)", "Hip replacement (2019)",
+  "Hernia repair (2017)", "Cataract surgery (2023)", "Tonsillectomy (childhood)",
+  "Previous heat stroke episode", "Previous Hajj attendance (2019)",
+  "Previous Hajj attendance (2023)", "Hospitalized for pneumonia (2022)",
+  "Fractured wrist (2020)", "Cardiac bypass surgery (2018)",
+  "Spinal disc surgery (2021)", "Allergic reaction to penicillin",
+  "Allergic reaction to sulfa drugs", "Blood transfusion (2019)",
+];
+
+const EMERGENCY_CONTACT_RELATIONS = ["Spouse", "Son", "Daughter", "Brother", "Sister", "Parent", "Cousin", "Friend"];
+
 function rand(min: number, max: number) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 function pick<T>(arr: T[]): T { return arr[Math.floor(Math.random() * arr.length)]; }
 function randFloat(min: number, max: number, dec = 1) { return parseFloat((min + Math.random() * (max - min)).toFixed(dec)); }
+
+function generateMedicalProfile(age: number) {
+  const ageGroup = age < 40 ? "young" : age < 60 ? "middle" : "senior";
+  const possibleConditions = ILLNESSES_BY_AGE[ageGroup];
+
+  const illnessList: string[] = [];
+  const medsList: string[] = [];
+  const historyList: string[] = [];
+
+  for (const { conditions, chance } of possibleConditions) {
+    if (Math.random() < chance) {
+      const condition = pick(conditions);
+      illnessList.push(condition);
+      const meds = MEDICATIONS[condition];
+      if (meds && meds.length > 0) {
+        medsList.push(pick(meds));
+        if (Math.random() > 0.6 && meds.length > 1) {
+          const secondMed = meds.find(m => !medsList.includes(m));
+          if (secondMed) medsList.push(secondMed);
+        }
+      }
+    }
+  }
+
+  if (Math.random() < 0.25) {
+    historyList.push(pick(MEDICAL_HISTORY_ITEMS));
+  }
+  if (age > 55 && Math.random() < 0.3) {
+    historyList.push(pick(MEDICAL_HISTORY_ITEMS.filter(h => !historyList.includes(h))));
+  }
+
+  const nationality = pick(NATIONALITIES);
+  const cities = CITIES_BY_NATIONALITY[nationality] || ["Unknown"];
+  const city = pick(cities);
+  const streetNum = rand(1, 500);
+  const district = pick(["Al-Olaya", "Al-Malaz", "Al-Rawdah", "Al-Naseem", "Al-Aziziyah", "Al-Faisaliah", "Al-Hamra", "Al-Safa"]);
+  const address = `${streetNum} ${district} District, ${city}`;
+
+  const contactFirstName = pick([...FIRST_NAMES_M, ...FIRST_NAMES_F]);
+  const contactLastName = pick(LAST_NAMES);
+  const contactRelation = pick(EMERGENCY_CONTACT_RELATIONS);
+  const contactPhone = `+${rand(1, 99)}${rand(100, 999)}${rand(100, 999)}${rand(1000, 9999)}`;
+  const emergencyContact = `${contactFirstName} ${contactLastName} (${contactRelation}) - ${contactPhone}`;
+
+  return {
+    illnesses: illnessList.length > 0 ? illnessList.join(", ") : null,
+    medications: medsList.length > 0 ? medsList.join(", ") : null,
+    medicalHistory: historyList.length > 0 ? historyList.join(", ") : null,
+    nationality,
+    address,
+    emergencyContact,
+  };
+}
 
 function generatePersonnel(idx: number, groupId: number, region: string, center: { lat: number, lng: number }) {
   const gender = Math.random() > 0.5 ? "M" : "F";
@@ -77,10 +224,13 @@ function generatePersonnel(idx: number, groupId: number, region: string, center:
   else if (roleRoll < 0.16) role = "nurse";
   else role = "pilgrim";
 
+  const age = role === "pilgrim" ? rand(22, 72) : rand(25, 55);
+  const medProfile = generateMedicalProfile(age);
+
   return {
     externalId: `HC-${String(idx).padStart(4, "0")}`,
     name,
-    age: role === "pilgrim" ? rand(22, 72) : rand(25, 55),
+    age,
     gender,
     bloodType: pick(BLOOD_TYPES),
     groupId,
@@ -99,6 +249,7 @@ function generatePersonnel(idx: number, groupId: number, region: string, center:
     role,
     shiftHours: randFloat(0.5, 10, 1),
     isActive: Math.random() > 0.05,
+    ...medProfile,
   };
 }
 

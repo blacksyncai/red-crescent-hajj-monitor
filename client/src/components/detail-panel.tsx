@@ -1,6 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { LineChart, Line, ResponsiveContainer, YAxis } from "recharts";
-import { Heart, Wind, Thermometer, Droplets, Footprints, BatteryMedium, AlertTriangle, Hexagon, User, Radio } from "lucide-react";
+import {
+  Heart, Wind, Thermometer, Droplets, Footprints, BatteryMedium,
+  AlertTriangle, Hexagon, User, Radio, Pill, FileText, MapPin,
+  Phone, Globe, Brain, Flame, Droplet, ShieldAlert, Sparkles,
+} from "lucide-react";
 import type { Personnel } from "@shared/schema";
 import {
   getVitalClass,
@@ -12,6 +17,17 @@ import {
   generateHrData,
 } from "@/lib/dashboard-data";
 import { NearestResponders } from "@/components/nearest-responders";
+
+interface HealthAnalysis {
+  overallAssessment: string;
+  riskFactors: string[];
+  recommendations: string[];
+  medicationInteractions: string[];
+  heatRiskLevel: "low" | "moderate" | "high" | "critical";
+  dehydrationRisk: string;
+  priorityLevel: number;
+  hajjSpecificWarnings: string[];
+}
 
 interface DetailPanelProps {
   person: Personnel | null;
@@ -211,8 +227,166 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
         </div>
       </div>
 
+      {(p.illnesses || p.medications || p.medicalHistory) && (
+        <MedicalProfileSection person={p} />
+      )}
+
+      <AiHealthAnalysisSection personId={p.id} />
+
       {p.role === "pilgrim" && (
         <NearestResponders personnelId={p.id} personnelName={p.name} />
+      )}
+    </div>
+  );
+}
+
+function MedicalProfileSection({ person: p }: { person: Personnel }) {
+  return (
+    <div className="p-3 border-t border-h-border" data-testid="medical-profile">
+      <div className="flex items-center gap-1.5 mb-2">
+        <FileText className="w-3 h-3 text-h-teal" />
+        <span className="font-mono text-[10px] tracking-[2px] text-h-teal uppercase">Medical Profile</span>
+      </div>
+      <div className="space-y-2">
+        {p.illnesses && (
+          <MedicalRow icon={<ShieldAlert className="w-3 h-3 text-rose-500" />} label="Conditions" value={p.illnesses} />
+        )}
+        {p.medications && (
+          <MedicalRow icon={<Pill className="w-3 h-3 text-violet-500" />} label="Medications" value={p.medications} />
+        )}
+        {p.medicalHistory && (
+          <MedicalRow icon={<FileText className="w-3 h-3 text-slate-500" />} label="History" value={p.medicalHistory} />
+        )}
+        {p.nationality && (
+          <MedicalRow icon={<Globe className="w-3 h-3 text-blue-500" />} label="Nationality" value={p.nationality} />
+        )}
+        {p.address && (
+          <MedicalRow icon={<MapPin className="w-3 h-3 text-amber-500" />} label="Address" value={p.address} />
+        )}
+        {p.emergencyContact && (
+          <MedicalRow icon={<Phone className="w-3 h-3 text-emerald-500" />} label="Emergency" value={p.emergencyContact} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function MedicalRow({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+  return (
+    <div className="flex gap-2 items-start bg-slate-50 rounded-lg p-2 border border-slate-100">
+      <div className="mt-0.5 flex-shrink-0">{icon}</div>
+      <div className="min-w-0">
+        <div className="font-mono text-[9px] text-h-text-dim uppercase tracking-wider">{label}</div>
+        <div className="text-[11px] text-h-text-bright leading-snug" data-testid={`text-medical-${label.toLowerCase()}`}>{value}</div>
+      </div>
+    </div>
+  );
+}
+
+function AiHealthAnalysisSection({ personId }: { personId: number }) {
+  const { data: analysis, isLoading } = useQuery<HealthAnalysis>({
+    queryKey: ["/api/personnel", personId, "health-analysis"],
+  });
+
+  if (isLoading) {
+    return (
+      <div className="p-3 border-t border-h-border animate-pulse">
+        <div className="h-4 bg-slate-100 rounded w-40 mb-3" />
+        <div className="h-20 bg-slate-50 rounded-lg" />
+      </div>
+    );
+  }
+
+  if (!analysis) return null;
+
+  const heatColors: Record<string, { bg: string; text: string; border: string }> = {
+    low: { bg: "bg-emerald-50", text: "text-emerald-700", border: "border-emerald-200" },
+    moderate: { bg: "bg-amber-50", text: "text-amber-700", border: "border-amber-200" },
+    high: { bg: "bg-orange-50", text: "text-orange-700", border: "border-orange-200" },
+    critical: { bg: "bg-rose-50", text: "text-rose-700", border: "border-rose-200" },
+  };
+
+  const priorityColors: Record<number, string> = {
+    1: "text-rose-600 bg-rose-50 border-rose-200",
+    2: "text-orange-600 bg-orange-50 border-orange-200",
+    3: "text-amber-600 bg-amber-50 border-amber-200",
+    4: "text-teal-600 bg-teal-50 border-teal-200",
+    5: "text-emerald-600 bg-emerald-50 border-emerald-200",
+  };
+
+  const hc = heatColors[analysis.heatRiskLevel] || heatColors.low;
+
+  return (
+    <div className="p-3 border-t border-h-border" data-testid="ai-health-analysis">
+      <div className="flex items-center justify-between mb-2">
+        <span className="font-mono text-[10px] tracking-[2px] text-h-teal uppercase flex items-center gap-1.5">
+          <Brain className="w-3 h-3" />
+          AI Health Analysis
+          <Sparkles className="w-2.5 h-2.5 text-amber-500 animate-subtle-breathe" />
+        </span>
+        <span className={`font-mono text-[9px] px-2 py-0.5 rounded-full border font-bold ${priorityColors[analysis.priorityLevel] || ""}`}>
+          P{analysis.priorityLevel}
+        </span>
+      </div>
+
+      <div className="text-[11px] text-h-text leading-relaxed p-2.5 bg-gradient-to-r from-slate-50 to-white rounded-lg border border-slate-200 border-l-2 border-l-h-teal mb-2" data-testid="text-ai-assessment">
+        {analysis.overallAssessment}
+      </div>
+
+      <div className="flex gap-2 mb-2">
+        <div className={`flex-1 rounded-lg p-2 border ${hc.bg} ${hc.border}`}>
+          <div className="flex items-center gap-1 mb-0.5">
+            <Flame className="w-3 h-3 text-orange-500" />
+            <span className="font-mono text-[9px] uppercase tracking-wider text-h-text-dim">Heat Risk</span>
+          </div>
+          <span className={`font-mono text-xs font-bold uppercase ${hc.text}`}>{analysis.heatRiskLevel}</span>
+        </div>
+        <div className="flex-1 rounded-lg p-2 border bg-blue-50 border-blue-200">
+          <div className="flex items-center gap-1 mb-0.5">
+            <Droplet className="w-3 h-3 text-blue-500" />
+            <span className="font-mono text-[9px] uppercase tracking-wider text-h-text-dim">Dehydration</span>
+          </div>
+          <span className="font-mono text-[10px] font-semibold text-blue-700 leading-tight">{analysis.dehydrationRisk.split(" — ")[0]}</span>
+        </div>
+      </div>
+
+      {analysis.riskFactors.length > 0 && analysis.riskFactors[0] !== "No significant risk factors identified at this time" && (
+        <div className="mb-2">
+          <div className="font-mono text-[9px] text-rose-600 uppercase tracking-wider mb-1 font-semibold">Risk Factors</div>
+          <div className="space-y-1">
+            {analysis.riskFactors.slice(0, 3).map((rf, i) => (
+              <div key={i} className="text-[10px] text-h-text leading-snug pl-3 border-l-2 border-rose-200 bg-rose-50/50 rounded-r-md py-1 pr-2">
+                {rf}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {analysis.medicationInteractions.length > 0 && (
+        <div className="mb-2">
+          <div className="font-mono text-[9px] text-violet-600 uppercase tracking-wider mb-1 font-semibold">Medication Alerts</div>
+          <div className="space-y-1">
+            {analysis.medicationInteractions.map((mi, i) => (
+              <div key={i} className="text-[10px] text-h-text leading-snug pl-3 border-l-2 border-violet-200 bg-violet-50/50 rounded-r-md py-1 pr-2">
+                {mi}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {analysis.recommendations.length > 0 && (
+        <div>
+          <div className="font-mono text-[9px] text-teal-600 uppercase tracking-wider mb-1 font-semibold">Recommendations</div>
+          <div className="space-y-1">
+            {analysis.recommendations.slice(0, 3).map((rec, i) => (
+              <div key={i} className="text-[10px] text-h-text leading-snug pl-3 border-l-2 border-teal-200 bg-teal-50/50 rounded-r-md py-1 pr-2">
+                {rec}
+              </div>
+            ))}
+          </div>
+        </div>
       )}
     </div>
   );
@@ -227,7 +401,7 @@ function MetaItem({ label, value, highlight }: { label: string; value: string; h
 }
 
 interface VitalCardProps {
-  icon: React.ReactNode;
+  icon: ReactNode;
   label: string;
   value: string;
   unit: string;

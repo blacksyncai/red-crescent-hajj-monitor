@@ -11,7 +11,8 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - **Charts**: Recharts for vital sign graphs and analytics dashboards
 
 ## Key Files
-- `shared/schema.ts` - Drizzle schema: groups, personnel (with role field), alerts tables + Zod insert schemas
+- `shared/schema.ts` - Drizzle schema: groups, personnel (with role, medical fields), alerts tables + Zod insert schemas
+- `server/ai-health.ts` - AI health analysis engine: generates personalized HealthAnalysis from vitals + medical profile
 - `server/storage.ts` - DatabaseStorage class: CRUD ops, getNearestResponders (Haversine), getAnalytics (zone/role/risk stats)
 - `server/routes.ts` - REST API routes including /api/analytics, /api/personnel/:id/nearest-responders
 - `server/seed.ts` - Idempotent seed: 8 Hajj groups, ~700 personnel (pilgrims + paramedics/doctors/nurses), alerts
@@ -43,6 +44,7 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - `GET/POST /api/personnel` - List (filterable by groupId, status, search, role) / create
 - `GET/PATCH/DELETE /api/personnel/:id` - Get/update/delete personnel
 - `GET /api/personnel/:id/nearest-responders` - Find nearest paramedics/doctors/nurses by Haversine distance
+- `GET /api/personnel/:id/health-analysis` - AI-generated personalized health analysis (vitals + medical context)
 - `GET/POST /api/alerts` - List (filterable by type, acknowledged) / create alerts
 - `PATCH /api/alerts/:id/acknowledge` - Acknowledge single alert
 - `POST /api/alerts/bulk-acknowledge` - Bulk acknowledge alerts by IDs

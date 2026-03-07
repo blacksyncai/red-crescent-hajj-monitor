@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertGroupSchema, insertPersonnelSchema, insertAlertSchema } from "@shared/schema";
+import { generateHealthAnalysis } from "./ai-health";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -65,6 +66,13 @@ export async function registerRoutes(
     const p = await storage.getPersonnelById(parseInt(req.params.id));
     if (!p) return res.status(404).json({ message: "Personnel not found" });
     res.json(p);
+  });
+
+  app.get("/api/personnel/:id/health-analysis", async (req, res) => {
+    const p = await storage.getPersonnelById(parseInt(req.params.id));
+    if (!p) return res.status(404).json({ message: "Personnel not found" });
+    const analysis = generateHealthAnalysis(p);
+    res.json(analysis);
   });
 
   app.get("/api/personnel/:id/nearest-responders", async (req, res) => {

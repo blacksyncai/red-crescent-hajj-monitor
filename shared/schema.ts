@@ -35,6 +35,12 @@ export const personnel = pgTable("personnel", {
   role: varchar("role", { length: 20 }).notNull().default("pilgrim"),
   shiftHours: real("shift_hours").notNull().default(0),
   isActive: boolean("is_active").notNull().default(true),
+  medicalHistory: text("medical_history"),
+  medications: text("medications"),
+  illnesses: text("illnesses"),
+  address: text("address"),
+  emergencyContact: text("emergency_contact"),
+  nationality: text("nationality"),
   lastUpdated: timestamp("last_updated").defaultNow(),
 });
 
