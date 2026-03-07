@@ -183,7 +183,7 @@ export function ParamedicList({ personnel, selectedId, onSelect, onDoubleClick, 
       ) : (
         <div className="flex-1 relative overflow-hidden" data-testid="paramedic-list">
           <div className="flex flex-row gap-2 h-full px-2">
-            <Marquee vertical pauseOnHover repeat={3} className="[--duration:180s] [--gap:0.5rem] h-full">
+            <Marquee vertical pauseOnHover repeat={3} className="[--duration:600s] [--gap:0.5rem] h-full">
               {col1.map((p) => (
                 <PersonnelCard
                   key={p.id}
@@ -194,7 +194,7 @@ export function ParamedicList({ personnel, selectedId, onSelect, onDoubleClick, 
                 />
               ))}
             </Marquee>
-            <Marquee vertical pauseOnHover reverse repeat={3} className="[--duration:200s] [--gap:0.5rem] h-full">
+            <Marquee vertical pauseOnHover reverse repeat={3} className="[--duration:650s] [--gap:0.5rem] h-full">
               {col2.map((p) => (
                 <PersonnelCard
                   key={p.id}
