@@ -12,6 +12,11 @@ export async function registerRoutes(
     res.json(stats);
   });
 
+  app.get("/api/analytics", async (_req, res) => {
+    const analytics = await storage.getAnalytics();
+    res.json(analytics);
+  });
+
   app.get("/api/groups", async (_req, res) => {
     const groups = await storage.getGroups();
     res.json(groups);
@@ -44,11 +49,12 @@ export async function registerRoutes(
   });
 
   app.get("/api/personnel", async (req, res) => {
-    const { groupId, status, search, limit, offset } = req.query;
+    const { groupId, status, search, role, limit, offset } = req.query;
     const result = await storage.getPersonnel({
       groupId: groupId ? parseInt(groupId as string) : undefined,
       status: status as string | undefined,
       search: search as string | undefined,
+      role: role as string | undefined,
       limit: limit ? parseInt(limit as string) : 1000,
       offset: offset ? parseInt(offset as string) : 0,
     });
@@ -59,6 +65,16 @@ export async function registerRoutes(
     const p = await storage.getPersonnelById(parseInt(req.params.id));
     if (!p) return res.status(404).json({ message: "Personnel not found" });
     res.json(p);
+  });
+
+  app.get("/api/personnel/:id/nearest-responders", async (req, res) => {
+    const p = await storage.getPersonnelById(parseInt(req.params.id));
+    if (!p) return res.status(404).json({ message: "Personnel not found" });
+    if (!p.lat || !p.lng) return res.status(400).json({ message: "Personnel has no location data" });
+
+    const limit = req.query.limit ? parseInt(req.query.limit as string) : 5;
+    const responders = await storage.getNearestResponders(p.lat, p.lng, p.id, limit);
+    res.json(responders);
   });
 
   app.post("/api/personnel", async (req, res) => {
@@ -82,10 +98,11 @@ export async function registerRoutes(
   });
 
   app.get("/api/alerts", async (req, res) => {
-    const { acknowledged, limit } = req.query;
+    const { acknowledged, type, limit } = req.query;
     const alertsList = await storage.getAlerts({
       acknowledged: acknowledged !== undefined ? acknowledged === "true" : undefined,
-      limit: limit ? parseInt(limit as string) : 20,
+      type: type as string | undefined,
+      limit: limit ? parseInt(limit as string) : 200,
     });
     res.json(alertsList);
   });
@@ -101,6 +118,13 @@ export async function registerRoutes(
     const alert = await storage.acknowledgeAlert(parseInt(req.params.id));
     if (!alert) return res.status(404).json({ message: "Alert not found" });
     res.json(alert);
+  });
+
+  app.post("/api/alerts/bulk-acknowledge", async (req, res) => {
+    const { ids } = req.body;
+    if (!Array.isArray(ids)) return res.status(400).json({ message: "ids must be an array" });
+    const count = await storage.bulkAcknowledgeAlerts(ids);
+    res.json({ acknowledged: count });
   });
 
   return httpServer;

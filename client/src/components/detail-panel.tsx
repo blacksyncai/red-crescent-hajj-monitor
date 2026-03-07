@@ -11,6 +11,7 @@ import {
   getAiInsight,
   generateHrData,
 } from "@/lib/dashboard-data";
+import { NearestResponders } from "@/components/nearest-responders";
 
 interface DetailPanelProps {
   person: Personnel | null;
@@ -62,6 +63,7 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
         </div>
         <div className="flex gap-3 mt-1 flex-wrap">
           {p.zone && <MetaItem label="Zone" value={p.zone} />}
+          <MetaItem label="Role" value={p.role.charAt(0).toUpperCase() + p.role.slice(1)} />
           <MetaItem label="Duration" value={`${p.shiftHours}h active`} />
         </div>
       </div>
@@ -179,6 +181,10 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
           </ResponsiveContainer>
         </div>
       </div>
+
+      {p.role === "pilgrim" && (
+        <NearestResponders personnelId={p.id} personnelName={p.name} />
+      )}
     </div>
   );
 }

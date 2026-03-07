@@ -9,7 +9,7 @@ interface DashboardHeaderProps {
   onSearch: (query: string) => void;
 }
 
-const NAV_TABS = ["Overview", "Personnel", "Groups", "Alerts"];
+const NAV_TABS = ["Overview", "Personnel", "Groups", "Alerts", "Analytics"];
 
 export function DashboardHeader({ alertCount, totalPersonnel, activeTab, onTabChange, onSearch }: DashboardHeaderProps) {
   const [time, setTime] = useState("");

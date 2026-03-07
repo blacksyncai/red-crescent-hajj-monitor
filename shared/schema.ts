@@ -32,6 +32,7 @@ export const personnel = pgTable("personnel", {
   battery: integer("battery").notNull().default(100),
   fallDetected: boolean("fall_detected").notNull().default(false),
   riskScore: integer("risk_score").notNull().default(0),
+  role: varchar("role", { length: 20 }).notNull().default("pilgrim"),
   shiftHours: real("shift_hours").notNull().default(0),
   isActive: boolean("is_active").notNull().default(true),
   lastUpdated: timestamp("last_updated").defaultNow(),

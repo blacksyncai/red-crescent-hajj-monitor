@@ -7,6 +7,9 @@ import { AlertPanel } from "@/components/alert-panel";
 import { DetailPanel } from "@/components/detail-panel";
 import { StatusBar } from "@/components/status-bar";
 import { GroupsPanel } from "@/components/groups-panel";
+import { AnalyticsView } from "@/components/analytics-view";
+import { PersonnelTable } from "@/components/personnel-table";
+import { EnhancedAlerts } from "@/components/enhanced-alerts";
 import type { Personnel, Alert } from "@shared/schema";
 
 export default function Dashboard() {
@@ -48,6 +51,13 @@ export default function Dashboard() {
 
   const activeAlerts = alertsList.filter((a) => !a.acknowledged);
 
+  const handlePersonnelSelect = useCallback((id: number) => {
+    setSelectedId(id);
+    if (activeTab === "Personnel") {
+      setActiveTab("Overview");
+    }
+  }, [activeTab]);
+
   return (
     <div className="h-screen flex flex-col bg-h-bg overflow-hidden" data-testid="dashboard">
       <DashboardHeader
@@ -59,17 +69,41 @@ export default function Dashboard() {
       />
 
       <div className="flex flex-1 overflow-hidden">
-        {(activeTab === "Overview" || activeTab === "Personnel") && (
-          <ParamedicList
-            personnel={personnelList}
-            selectedId={selectedId}
-            onSelect={setSelectedId}
-            total={personnelTotal}
-            isLoading={personnelLoading}
-          />
+        {activeTab === "Overview" && (
+          <>
+            <ParamedicList
+              personnel={personnelList}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              total={personnelTotal}
+              isLoading={personnelLoading}
+            />
+            <MapView
+              personnel={personnelList}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              stats={{
+                ok: stats?.ok || 0,
+                warning: stats?.warning || 0,
+                critical: stats?.critical || 0,
+                active: stats?.active || 0,
+              }}
+            />
+            <aside className="bg-h-surface border-l border-h-border flex flex-col overflow-hidden w-[320px] flex-shrink-0" data-testid="sidebar-right">
+              <div className="px-3 py-2 border-b border-h-border">
+                <GroupsPanel selectedGroupId={selectedGroupId} onSelectGroup={setSelectedGroupId} />
+              </div>
+              <AlertPanel alerts={activeAlerts.slice(0, 10)} isLoading={alertsLoading} />
+              <DetailPanel person={selectedPerson} isLoading={personnelLoading} />
+            </aside>
+          </>
         )}
 
-        {activeTab === "Groups" ? (
+        {activeTab === "Personnel" && (
+          <PersonnelTable onSelect={handlePersonnelSelect} selectedId={selectedId} />
+        )}
+
+        {activeTab === "Groups" && (
           <div className="flex-1 p-6 overflow-y-auto">
             <div className="max-w-3xl mx-auto">
               <h2 className="font-display font-bold text-xl text-h-text-bright tracking-[1px] uppercase mb-4">
@@ -84,44 +118,11 @@ export default function Dashboard() {
               />
             </div>
           </div>
-        ) : activeTab === "Alerts" ? (
-          <div className="flex-1 p-6 overflow-y-auto">
-            <div className="max-w-3xl mx-auto">
-              <h2 className="font-display font-bold text-xl text-h-text-bright tracking-[1px] uppercase mb-4">
-                Alert Center
-              </h2>
-              <div className="bg-h-surface border border-h-border rounded-lg overflow-hidden">
-                <AlertPanel alerts={alertsList} isLoading={alertsLoading} />
-              </div>
-            </div>
-          </div>
-        ) : (
-          <>
-            <MapView
-              personnel={personnelList}
-              selectedId={selectedId}
-              onSelect={setSelectedId}
-              stats={{
-                ok: stats?.ok || 0,
-                warning: stats?.warning || 0,
-                critical: stats?.critical || 0,
-                active: stats?.active || 0,
-              }}
-            />
-
-            <aside className="bg-h-surface border-l border-h-border flex flex-col overflow-hidden w-[320px] flex-shrink-0" data-testid="sidebar-right">
-              {activeTab === "Overview" && (
-                <>
-                  <div className="px-3 py-2 border-b border-h-border">
-                    <GroupsPanel selectedGroupId={selectedGroupId} onSelectGroup={setSelectedGroupId} />
-                  </div>
-                </>
-              )}
-              <AlertPanel alerts={activeAlerts.slice(0, 10)} isLoading={alertsLoading} />
-              <DetailPanel person={selectedPerson} isLoading={personnelLoading} />
-            </aside>
-          </>
         )}
+
+        {activeTab === "Alerts" && <EnhancedAlerts />}
+
+        {activeTab === "Analytics" && <AnalyticsView />}
       </div>
 
       <StatusBar />

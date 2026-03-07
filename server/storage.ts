@@ -1,4 +1,4 @@
-import { eq, like, desc, asc, and, sql, count } from "drizzle-orm";
+import { eq, like, desc, asc, and, sql, count, ne } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import {
@@ -18,15 +18,26 @@ export interface IStorage {
   updateGroup(id: number, group: Partial<InsertGroup>): Promise<Group | undefined>;
   deleteGroup(id: number): Promise<boolean>;
 
-  getPersonnel(opts?: { groupId?: number; status?: string; search?: string; limit?: number; offset?: number }): Promise<{ data: Personnel[]; total: number }>;
+  getPersonnel(opts?: { groupId?: number; status?: string; search?: string; role?: string; limit?: number; offset?: number }): Promise<{ data: Personnel[]; total: number }>;
   getPersonnelById(id: number): Promise<Personnel | undefined>;
   createPersonnel(p: InsertPersonnel): Promise<Personnel>;
   updatePersonnel(id: number, p: Partial<InsertPersonnel>): Promise<Personnel | undefined>;
   deletePersonnel(id: number): Promise<boolean>;
 
-  getAlerts(opts?: { acknowledged?: boolean; limit?: number }): Promise<Alert[]>;
+  getAlerts(opts?: { acknowledged?: boolean; type?: string; limit?: number }): Promise<Alert[]>;
   createAlert(a: InsertAlert): Promise<Alert>;
   acknowledgeAlert(id: number): Promise<Alert | undefined>;
+  bulkAcknowledgeAlerts(ids: number[]): Promise<number>;
+
+  getNearestResponders(lat: number, lng: number, excludeId?: number, limit?: number): Promise<(Personnel & { distance: number })[]>;
+  getAnalytics(): Promise<{
+    zoneStats: { zone: string; total: number; ok: number; warning: number; critical: number; avgRisk: number; avgHr: number; avgTemp: number }[];
+    roleDistribution: { role: string; count: number }[];
+    riskDistribution: { range: string; count: number }[];
+    statusBreakdown: { status: string; count: number }[];
+    alertStats: { total: number; critical: number; warning: number; acknowledged: number; unacknowledged: number };
+    topCritical: Personnel[];
+  }>;
 
   getStats(): Promise<{
     total: number;
@@ -63,11 +74,12 @@ export class DatabaseStorage implements IStorage {
     return true;
   }
 
-  async getPersonnel(opts?: { groupId?: number; status?: string; search?: string; limit?: number; offset?: number }): Promise<{ data: Personnel[]; total: number }> {
+  async getPersonnel(opts?: { groupId?: number; status?: string; search?: string; role?: string; limit?: number; offset?: number }): Promise<{ data: Personnel[]; total: number }> {
     const conditions = [];
     if (opts?.groupId) conditions.push(eq(personnel.groupId, opts.groupId));
     if (opts?.status) conditions.push(eq(personnel.status, opts.status));
     if (opts?.search) conditions.push(like(personnel.name, `%${opts.search}%`));
+    if (opts?.role) conditions.push(eq(personnel.role, opts.role));
 
     const where = conditions.length > 0 ? and(...conditions) : undefined;
 
@@ -110,9 +122,10 @@ export class DatabaseStorage implements IStorage {
     return true;
   }
 
-  async getAlerts(opts?: { acknowledged?: boolean; limit?: number }): Promise<Alert[]> {
+  async getAlerts(opts?: { acknowledged?: boolean; type?: string; limit?: number }): Promise<Alert[]> {
     const conditions = [];
     if (opts?.acknowledged !== undefined) conditions.push(eq(alerts.acknowledged, opts.acknowledged));
+    if (opts?.type) conditions.push(eq(alerts.type, opts.type));
 
     const where = conditions.length > 0 ? and(...conditions) : undefined;
 
@@ -133,6 +146,147 @@ export class DatabaseStorage implements IStorage {
   async acknowledgeAlert(id: number): Promise<Alert | undefined> {
     const [updated] = await db.update(alerts).set({ acknowledged: true }).where(eq(alerts.id, id)).returning();
     return updated;
+  }
+
+  async bulkAcknowledgeAlerts(ids: number[]): Promise<number> {
+    if (ids.length === 0) return 0;
+    const result = await db.update(alerts)
+      .set({ acknowledged: true })
+      .where(and(
+        sql`${alerts.id} IN (${sql.join(ids.map(id => sql`${id}`), sql`, `)})`,
+        eq(alerts.acknowledged, false)
+      ))
+      .returning();
+    return result.length;
+  }
+
+  async getNearestResponders(lat: number, lng: number, excludeId?: number, limit: number = 5): Promise<(Personnel & { distance: number })[]> {
+    const haversine = sql<number>`
+      6371 * 2 * ASIN(SQRT(
+        POWER(SIN(RADIANS(${personnel.lat} - ${lat}) / 2), 2) +
+        COS(RADIANS(${lat})) * COS(RADIANS(${personnel.lat})) *
+        POWER(SIN(RADIANS(${personnel.lng} - ${lng}) / 2), 2)
+      ))
+    `;
+
+    const conditions = [
+      ne(personnel.role, "pilgrim"),
+      eq(personnel.isActive, true),
+      sql`${personnel.lat} IS NOT NULL`,
+      sql`${personnel.lng} IS NOT NULL`,
+    ];
+    if (excludeId) conditions.push(ne(personnel.id, excludeId));
+
+    const results = await db
+      .select({
+        id: personnel.id,
+        externalId: personnel.externalId,
+        name: personnel.name,
+        age: personnel.age,
+        gender: personnel.gender,
+        bloodType: personnel.bloodType,
+        groupId: personnel.groupId,
+        zone: personnel.zone,
+        lat: personnel.lat,
+        lng: personnel.lng,
+        status: personnel.status,
+        hr: personnel.hr,
+        spo2: personnel.spo2,
+        temp: personnel.temp,
+        bp: personnel.bp,
+        steps: personnel.steps,
+        battery: personnel.battery,
+        fallDetected: personnel.fallDetected,
+        riskScore: personnel.riskScore,
+        role: personnel.role,
+        shiftHours: personnel.shiftHours,
+        isActive: personnel.isActive,
+        lastUpdated: personnel.lastUpdated,
+        distance: haversine,
+      })
+      .from(personnel)
+      .where(and(...conditions))
+      .orderBy(haversine)
+      .limit(limit);
+
+    return results as (Personnel & { distance: number })[];
+  }
+
+  async getAnalytics(): Promise<{
+    zoneStats: { zone: string; total: number; ok: number; warning: number; critical: number; avgRisk: number; avgHr: number; avgTemp: number }[];
+    roleDistribution: { role: string; count: number }[];
+    riskDistribution: { range: string; count: number }[];
+    statusBreakdown: { status: string; count: number }[];
+    alertStats: { total: number; critical: number; warning: number; acknowledged: number; unacknowledged: number };
+    topCritical: Personnel[];
+  }> {
+    const zoneStats = await db.execute(sql`
+      SELECT
+        zone,
+        COUNT(*)::int as total,
+        COUNT(*) FILTER (WHERE status = 'ok')::int as ok,
+        COUNT(*) FILTER (WHERE status = 'warning')::int as warning,
+        COUNT(*) FILTER (WHERE status = 'critical')::int as critical,
+        ROUND(AVG(risk_score)::numeric, 1)::float as "avgRisk",
+        ROUND(AVG(hr)::numeric, 1)::float as "avgHr",
+        ROUND(AVG(temp)::numeric, 1)::float as "avgTemp"
+      FROM personnel
+      WHERE zone IS NOT NULL
+      GROUP BY zone
+      ORDER BY total DESC
+    `);
+
+    const roleDistribution = await db.execute(sql`
+      SELECT role, COUNT(*)::int as count
+      FROM personnel
+      GROUP BY role
+      ORDER BY count DESC
+    `);
+
+    const riskDistribution = await db.execute(sql`
+      SELECT
+        CASE
+          WHEN risk_score <= 20 THEN '0-20 Low'
+          WHEN risk_score <= 40 THEN '21-40 Mild'
+          WHEN risk_score <= 60 THEN '41-60 Moderate'
+          WHEN risk_score <= 80 THEN '61-80 High'
+          ELSE '81-100 Critical'
+        END as range,
+        COUNT(*)::int as count
+      FROM personnel
+      GROUP BY range
+      ORDER BY range
+    `);
+
+    const statusBreakdown = await db.execute(sql`
+      SELECT status, COUNT(*)::int as count
+      FROM personnel
+      GROUP BY status
+    `);
+
+    const alertStatsResult = await db.execute(sql`
+      SELECT
+        COUNT(*)::int as total,
+        COUNT(*) FILTER (WHERE type = 'critical')::int as critical,
+        COUNT(*) FILTER (WHERE type = 'warning')::int as warning,
+        COUNT(*) FILTER (WHERE acknowledged = true)::int as acknowledged,
+        COUNT(*) FILTER (WHERE acknowledged = false)::int as unacknowledged
+      FROM alerts
+    `);
+
+    const topCritical = await db.select().from(personnel)
+      .where(eq(personnel.status, "critical"))
+      .orderBy(desc(personnel.riskScore))
+      .limit(10);
+
+    return {
+      zoneStats: zoneStats.rows as any,
+      roleDistribution: roleDistribution.rows as any,
+      riskDistribution: riskDistribution.rows as any,
+      statusBreakdown: statusBreakdown.rows as any,
+      alertStats: (alertStatsResult.rows[0] || { total: 0, critical: 0, warning: 0, acknowledged: 0, unacknowledged: 0 }) as any,
+      topCritical,
+    };
   }
 
   async getStats(): Promise<{ total: number; active: number; ok: number; warning: number; critical: number; groupCount: number }> {

@@ -1,49 +1,61 @@
-# HealthTrack - Personnel Health Monitoring Platform
+# HealthTrack - Hajj Pilgrimage Health Monitoring Platform
 
 ## Overview
-A scalable health monitoring platform dashboard that tracks people organized in groups (teams/departments) with real PostgreSQL persistence, full CRUD APIs, an interactive Leaflet map, real-time vitals monitoring, AI risk scoring, and a calming teal/health-oriented dark color scheme.
+A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Arabia. Tracks pilgrims and medical responders across holy sites (Mina, Arafat, Muzdalifah, Grand Mosque, Jamarat) with real PostgreSQL persistence, full CRUD APIs, an interactive Leaflet map with zone overlays, real-time vitals monitoring, AI risk scoring, nearest responder dispatch, and a white/light professional color scheme.
 
 ## Architecture
 - **Frontend**: React + TypeScript with Tailwind CSS, TanStack React Query for data fetching
 - **Backend**: Express.js with full CRUD REST APIs
 - **Database**: PostgreSQL with Drizzle ORM (groups, personnel, alerts tables)
 - **Map**: Leaflet + react-leaflet@4.2.1 (React 18 compatible) for GPS tracking
-- **Charts**: Recharts for vital sign graphs
+- **Charts**: Recharts for vital sign graphs and analytics dashboards
 
 ## Key Files
-- `shared/schema.ts` - Drizzle schema: groups, personnel, alerts tables + Zod insert schemas
-- `server/storage.ts` - DatabaseStorage class implementing IStorage interface for all CRUD ops
-- `server/routes.ts` - REST API routes: /api/groups, /api/personnel, /api/alerts, /api/stats
-- `server/seed.ts` - Idempotent seed script generating 8 groups, ~50+ personnel, alerts
+- `shared/schema.ts` - Drizzle schema: groups, personnel (with role field), alerts tables + Zod insert schemas
+- `server/storage.ts` - DatabaseStorage class: CRUD ops, getNearestResponders (Haversine), getAnalytics (zone/role/risk stats)
+- `server/routes.ts` - REST API routes including /api/analytics, /api/personnel/:id/nearest-responders
+- `server/seed.ts` - Idempotent seed: 8 Hajj groups, ~700 personnel (pilgrims + paramedics/doctors/nurses), alerts
 
 ## Frontend Components
-- `client/src/pages/dashboard.tsx` - Main dashboard layout with tab navigation
-- `client/src/components/dashboard-header.tsx` - Top nav: logo, tabs, search, live indicator, clock
-- `client/src/components/paramedic-list.tsx` - Left sidebar: scrollable personnel list with mini vitals
-- `client/src/components/map-view.tsx` - Center: Leaflet map with color-coded markers, AI overlay, action terminal popups
-- `client/src/components/ui/interactive-map.tsx` - AdvancedMap component with ClusterLayer, search, satellite toggle, zone circles
-- `client/src/components/alert-panel.tsx` - Alert list with acknowledge functionality
-- `client/src/components/detail-panel.tsx` - Full vitals grid, AI risk score, HR sparkline chart
+- `client/src/pages/dashboard.tsx` - Main dashboard with 5 tabs: Overview, Personnel, Groups, Alerts, Analytics
+- `client/src/components/dashboard-header.tsx` - Top nav: logo, 5 tabs, search, live indicator, clock
+- `client/src/components/paramedic-list.tsx` - Left sidebar: personnel list with vitals + role badges (EMT/DR/RN)
+- `client/src/components/map-view.tsx` - Leaflet map with markers, AI overlay, action terminal popups
+- `client/src/components/ui/interactive-map.tsx` - AdvancedMap with ClusterLayer, search, satellite, zones
+- `client/src/components/analytics-view.tsx` - Full analytics: zone health charts, risk distribution, role pie charts, top critical cases
+- `client/src/components/personnel-table.tsx` - Sortable/filterable data table with pagination, role/status/zone filters
+- `client/src/components/enhanced-alerts.tsx` - Alert center with stats cards, severity filters, bulk acknowledge, timeline
+- `client/src/components/nearest-responders.tsx` - Nearest medical responders panel with distance/ETA and dispatch
+- `client/src/components/alert-panel.tsx` - Compact alert list with acknowledge (sidebar use)
+- `client/src/components/detail-panel.tsx` - Full vitals grid, AI risk score, HR sparkline, nearest responders
 - `client/src/components/groups-panel.tsx` - Group CRUD management panel
 - `client/src/components/status-bar.tsx` - Bottom status bar with system indicators
 - `client/src/lib/dashboard-data.ts` - Vital classification utilities, AI insight generation
 
 ## API Endpoints
 - `GET /api/stats` - Aggregate counts (total, active, ok, warning, critical, groupCount)
+- `GET /api/analytics` - Zone stats, role distribution, risk distribution, status breakdown, alert stats, top critical
 - `GET/POST /api/groups` - List/create groups
 - `GET/PATCH/DELETE /api/groups/:id` - Get/update/delete group
-- `GET/POST /api/personnel` - List (filterable by groupId, status, search) / create personnel
+- `GET/POST /api/personnel` - List (filterable by groupId, status, search, role) / create
 - `GET/PATCH/DELETE /api/personnel/:id` - Get/update/delete personnel
-- `GET/POST /api/alerts` - List/create alerts
-- `PATCH /api/alerts/:id/acknowledge` - Acknowledge an alert
+- `GET /api/personnel/:id/nearest-responders` - Find nearest paramedics/doctors/nurses by Haversine distance
+- `GET/POST /api/alerts` - List (filterable by type, acknowledged) / create alerts
+- `PATCH /api/alerts/:id/acknowledge` - Acknowledge single alert
+- `POST /api/alerts/bulk-acknowledge` - Bulk acknowledge alerts by IDs
+
+## Personnel Roles
+- pilgrim (default, ~84%) - Hajj pilgrims being monitored
+- paramedic (~8%) - Emergency medical technicians
+- doctor (~4%) - Medical doctors
+- nurse (~4%) - Registered nurses
 
 ## Design System
-- Always-dark theme (no light mode toggle)
+- Light/white theme with professional color scheme
 - Custom h-* color tokens: h-teal (primary), h-emerald (ok), h-amber (warning), h-rose (critical)
-- Surface layers: h-bg (#080c12), h-surface, h-surface2, h-surface3
 - Fonts: Share Tech Mono (mono), Barlow Condensed (display), Barlow (body)
-- Custom Leaflet dark map tiles with styled markers
-- Action Terminal popups on markers with 10 smart response actions (dispatch paramedic, AED drone, emergency contact, medical evacuation, live vitals streaming, monitoring frequency, wellness check, priority review, zone lockdown, GPS tracking)
+- Leaflet map: dark tiles with white-background markers, satellite toggle
+- Action Terminal popups with 8+ response actions (dispatch paramedic, AED drone, emergency contact, med-evac, etc.)
 
 ## Dependencies
 - leaflet@1.9.4 + react-leaflet@4.2.1 (map, React 18 compatible)

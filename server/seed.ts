@@ -70,25 +70,33 @@ function generatePersonnel(idx: number, groupId: number, region: string, center:
   const latOffset = (Math.random() - 0.5) * 0.015;
   const lngOffset = (Math.random() - 0.5) * 0.02;
 
+  const roleRoll = Math.random();
+  let role: string;
+  if (roleRoll < 0.08) role = "paramedic";
+  else if (roleRoll < 0.12) role = "doctor";
+  else if (roleRoll < 0.16) role = "nurse";
+  else role = "pilgrim";
+
   return {
     externalId: `HC-${String(idx).padStart(4, "0")}`,
     name,
-    age: rand(22, 72),
+    age: role === "pilgrim" ? rand(22, 72) : rand(25, 55),
     gender,
     bloodType: pick(BLOOD_TYPES),
     groupId,
     zone: region,
     lat: center.lat + latOffset,
     lng: center.lng + lngOffset,
-    status,
-    hr,
-    spo2,
-    temp,
+    status: role !== "pilgrim" ? "ok" : status,
+    hr: role !== "pilgrim" ? rand(60, 85) : hr,
+    spo2: role !== "pilgrim" ? rand(97, 100) : spo2,
+    temp: role !== "pilgrim" ? randFloat(36.2, 36.9, 1) : temp,
     bp: `${bpSys}/${bpDia}`,
     steps: rand(500, 12000),
-    battery: rand(15, 100),
-    fallDetected: status === "critical" && Math.random() > 0.6,
-    riskScore,
+    battery: role !== "pilgrim" ? rand(60, 100) : rand(15, 100),
+    fallDetected: status === "critical" && role === "pilgrim" && Math.random() > 0.6,
+    riskScore: role !== "pilgrim" ? rand(0, 10) : riskScore,
+    role,
     shiftHours: randFloat(0.5, 10, 1),
     isActive: Math.random() > 0.05,
   };

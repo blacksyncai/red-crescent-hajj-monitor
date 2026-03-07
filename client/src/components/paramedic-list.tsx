@@ -61,8 +61,11 @@ export function ParamedicList({ personnel, selectedId, onSelect, total, isLoadin
 
               <div className="flex items-center justify-between mb-1.5">
                 <div className="min-w-0 flex-1">
-                  <div className="font-display font-bold text-sm text-h-text-bright tracking-[0.5px] truncate" data-testid={`text-name-${p.id}`}>
-                    {p.name}
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-display font-bold text-sm text-h-text-bright tracking-[0.5px] truncate" data-testid={`text-name-${p.id}`}>
+                      {p.name}
+                    </span>
+                    {p.role !== "pilgrim" && <RoleBadge role={p.role} />}
                   </div>
                   <div className="font-mono text-[10px] text-h-text-dim">
                     {p.externalId} · {p.zone}
@@ -109,6 +112,22 @@ function StatusBadge({ status }: { status: string }) {
       data-testid={`badge-status-${status}`}
     >
       {status === "ok" ? "OK" : status.toUpperCase()}
+    </span>
+  );
+}
+
+const ROLE_BADGE_STYLES: Record<string, { bg: string; text: string; label: string }> = {
+  paramedic: { bg: "bg-red-50", text: "text-red-600", label: "EMT" },
+  doctor: { bg: "bg-blue-50", text: "text-blue-600", label: "DR" },
+  nurse: { bg: "bg-purple-50", text: "text-purple-600", label: "RN" },
+};
+
+function RoleBadge({ role }: { role: string }) {
+  const style = ROLE_BADGE_STYLES[role];
+  if (!style) return null;
+  return (
+    <span className={`font-mono text-[7px] tracking-[0.5px] px-1 py-0.5 rounded uppercase ${style.bg} ${style.text} font-bold flex-shrink-0`}>
+      {style.label}
     </span>
   );
 }
