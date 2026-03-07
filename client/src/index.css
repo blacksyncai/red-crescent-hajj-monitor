@@ -171,6 +171,87 @@
 .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
 .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
 
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.glass-panel-strong {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+@keyframes scan-line {
+  0% { transform: translateX(-100%); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(2.4); opacity: 0; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes data-stream {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+@keyframes subtle-breathe {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+.animate-scan-line {
+  animation: scan-line 4s ease-in-out infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.3s ease-out;
+}
+
+.animate-data-stream {
+  animation: data-stream 3s ease-in-out infinite;
+}
+
+.animate-subtle-breathe {
+  animation: subtle-breathe 3s ease-in-out infinite;
+}
+
+.vital-glow-critical {
+  box-shadow: 0 0 0 1px rgba(225, 29, 72, 0.15), 0 4px 12px -2px rgba(225, 29, 72, 0.12);
+}
+
+.vital-glow-warning {
+  box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.12), 0 4px 12px -2px rgba(217, 119, 6, 0.08);
+}
+
+.vital-glow-ok {
+  box-shadow: 0 0 0 1px rgba(5, 150, 105, 0.08), 0 2px 8px -2px rgba(5, 150, 105, 0.06);
+}
+
+.card-premium {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.card-premium:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.06);
+}
+
 .leaflet-container { background: #f8fafc !important; }
 .leaflet-tile { filter: brightness(1.0) saturate(1.0); }
 .leaflet-control-attribution { display: none !important; }
@@ -181,14 +262,14 @@
 }
 
 .custom-marker {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  border: 1.5px solid;
+  border: 2px solid;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 6px;
+  font-size: 7px;
   font-family: 'Share Tech Mono', monospace;
   font-weight: 700;
   backdrop-filter: blur(4px);
@@ -213,27 +294,27 @@
   background: white !important;
   border-color: #10b981;
   color: #10b981;
-  box-shadow: 0 0 6px rgba(16,185,129,0.2);
+  box-shadow: 0 1px 4px rgba(16,185,129,0.15), 0 0 8px rgba(16,185,129,0.1);
 }
 
 .marker-amber {
   background: white !important;
   border-color: #f59e0b;
   color: #f59e0b;
-  box-shadow: 0 0 6px rgba(245,158,11,0.2);
+  box-shadow: 0 1px 4px rgba(245,158,11,0.2), 0 0 10px rgba(245,158,11,0.15);
 }
 
 .marker-red {
   background: white !important;
   border-color: #ef4444;
   color: #ef4444;
-  box-shadow: 0 0 10px rgba(239,68,68,0.3);
+  box-shadow: 0 1px 4px rgba(239,68,68,0.25), 0 0 14px rgba(239,68,68,0.2);
   animation: markerPulse 2s infinite;
 }
 
 @keyframes markerPulse {
-  0%, 100% { box-shadow: 0 0 14px rgba(239,68,68,0.4); }
-  50% { box-shadow: 0 0 22px rgba(239,68,68,0.7); }
+  0%, 100% { box-shadow: 0 1px 4px rgba(239,68,68,0.25), 0 0 16px rgba(239,68,68,0.35); }
+  50% { box-shadow: 0 1px 4px rgba(239,68,68,0.3), 0 0 28px rgba(239,68,68,0.5); }
 }
 
 .cmd-tooltip {

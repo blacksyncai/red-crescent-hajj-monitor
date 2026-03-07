@@ -33,8 +33,8 @@ function FlyToSelected({ personnel, selectedId }: { personnel: Personnel[]; sele
 }
 
 function buildActionTerminalPopup(p: Personnel) {
-  const statusColor = p.status === "critical" ? "text-red-600" : p.status === "warning" ? "text-amber-600" : "text-teal-600";
-  const statusBg = p.status === "critical" ? "bg-red-50" : p.status === "warning" ? "bg-amber-50" : "bg-teal-50";
+  const statusColor = p.status === "critical" ? "text-rose-600" : p.status === "warning" ? "text-amber-600" : "text-emerald-600";
+  const statusBg = p.status === "critical" ? "bg-rose-50" : p.status === "warning" ? "bg-amber-50" : "bg-emerald-50";
 
   return `
     <div class="font-mono text-[11px] leading-tight text-slate-800" style="min-width:280px;">
@@ -53,19 +53,19 @@ function buildActionTerminalPopup(p: Personnel) {
       <div class="grid grid-cols-2 gap-2 mb-4">
         <div class="bg-slate-50 p-2 rounded border border-slate-100">
           <div class="text-slate-400 text-[9px] uppercase">Heart Rate</div>
-          <div class="text-lg font-bold ${p.hr > 100 ? "text-red-600" : "text-slate-900"}">${p.hr}<span class="text-[10px] font-normal ml-1">BPM</span></div>
+          <div class="text-lg font-bold ${p.hr > 100 ? "text-rose-600" : "text-slate-900"}">${p.hr}<span class="text-[10px] font-normal ml-1">BPM</span></div>
         </div>
-        <div class="bg-slate-50 p-2 rounded border border-slate-100">
+        <div class="bg-slate-50 p-2 rounded-lg border border-slate-100">
           <div class="text-slate-400 text-[9px] uppercase">SpO2 Level</div>
-          <div class="text-lg font-bold ${p.spo2 < 94 ? "text-red-600" : "text-slate-900"}">${p.spo2}<span class="text-[10px] font-normal ml-1">%</span></div>
+          <div class="text-lg font-bold ${p.spo2 < 94 ? "text-rose-600" : "text-slate-900"}">${p.spo2}<span class="text-[10px] font-normal ml-1">%</span></div>
         </div>
-        <div class="bg-slate-50 p-2 rounded border border-slate-100">
+        <div class="bg-slate-50 p-2 rounded-lg border border-slate-100">
           <div class="text-slate-400 text-[9px] uppercase">Temperature</div>
-          <div class="text-lg font-bold ${p.temp > 37.5 ? "text-red-600" : "text-slate-900"}">${p.temp}<span class="text-[10px] font-normal ml-1">C</span></div>
+          <div class="text-lg font-bold ${p.temp > 37.5 ? "text-rose-600" : "text-slate-900"}">${p.temp}<span class="text-[10px] font-normal ml-1">C</span></div>
         </div>
-        <div class="bg-slate-50 p-2 rounded border border-slate-100">
+        <div class="bg-slate-50 p-2 rounded-lg border border-slate-100">
           <div class="text-slate-400 text-[9px] uppercase">Risk Score</div>
-          <div class="text-lg font-bold ${p.riskScore > 70 ? "text-red-600" : "text-slate-900"}">${p.riskScore}<span class="text-[10px] font-normal ml-1">/100</span></div>
+          <div class="text-lg font-bold ${p.riskScore > 70 ? "text-rose-600" : "text-slate-900"}">${p.riskScore}<span class="text-[10px] font-normal ml-1">/100</span></div>
         </div>
       </div>
 
@@ -78,13 +78,13 @@ function buildActionTerminalPopup(p: Personnel) {
       </div>
 
       <div class="grid grid-cols-2 gap-1.5 border-t border-slate-200 pt-3">
-        <button class="action-terminal-btn bg-red-600 hover:bg-red-700 text-white p-1.5 rounded transition-colors text-center" data-action="dispatch-paramedic" data-person-id="${p.id}" data-person-name="${p.name}">Dispatch Paramedic</button>
-        <button class="action-terminal-btn bg-slate-700 hover:bg-slate-800 text-white p-1.5 rounded transition-colors text-center" data-action="send-aed" data-person-id="${p.id}" data-person-name="${p.name}">AED Drone</button>
-        <button class="action-terminal-btn bg-slate-100 hover:bg-slate-200 text-slate-900 p-1.5 rounded transition-colors text-center" data-action="emergency-contact" data-person-id="${p.id}" data-person-name="${p.name}">Emergency Contact</button>
-        <button class="action-terminal-btn bg-slate-100 hover:bg-slate-200 text-slate-900 p-1.5 rounded transition-colors text-center" data-action="request-evac" data-person-id="${p.id}" data-person-name="${p.name}">Med-Evac</button>
-        <button class="action-terminal-btn border border-teal-600 text-teal-600 hover:bg-teal-50 p-1.5 rounded transition-colors text-center" data-action="share-vitals" data-person-id="${p.id}" data-person-name="${p.name}">Share Vitals</button>
-        <button class="action-terminal-btn border border-teal-600 text-teal-600 hover:bg-teal-50 p-1.5 rounded transition-colors text-center" data-action="increase-monitoring" data-person-id="${p.id}" data-person-name="${p.name}">Boost Sensor</button>
-        <button class="action-terminal-btn bg-teal-600 hover:bg-teal-700 text-white p-1.5 rounded transition-colors text-center col-span-2" data-action="wellness-check" data-person-id="${p.id}" data-person-name="${p.name}">Request Wellness Check</button>
+        <button class="action-terminal-btn bg-rose-600 text-white p-1.5 rounded-lg transition-colors text-center font-semibold" data-action="dispatch-paramedic" data-person-id="${p.id}" data-person-name="${p.name}">Dispatch Paramedic</button>
+        <button class="action-terminal-btn bg-slate-700 text-white p-1.5 rounded-lg transition-colors text-center" data-action="send-aed" data-person-id="${p.id}" data-person-name="${p.name}">AED Drone</button>
+        <button class="action-terminal-btn bg-slate-100 text-slate-800 p-1.5 rounded-lg transition-colors text-center" data-action="emergency-contact" data-person-id="${p.id}" data-person-name="${p.name}">Emergency Contact</button>
+        <button class="action-terminal-btn bg-slate-100 text-slate-800 p-1.5 rounded-lg transition-colors text-center" data-action="request-evac" data-person-id="${p.id}" data-person-name="${p.name}">Med-Evac</button>
+        <button class="action-terminal-btn border border-emerald-300 text-emerald-700 bg-emerald-50 p-1.5 rounded-lg transition-colors text-center" data-action="share-vitals" data-person-id="${p.id}" data-person-name="${p.name}">Share Vitals</button>
+        <button class="action-terminal-btn border border-emerald-300 text-emerald-700 bg-emerald-50 p-1.5 rounded-lg transition-colors text-center" data-action="increase-monitoring" data-person-id="${p.id}" data-person-name="${p.name}">Boost Sensor</button>
+        <button class="action-terminal-btn bg-teal-600 text-white p-1.5 rounded-lg transition-colors text-center col-span-2 font-semibold" data-action="wellness-check" data-person-id="${p.id}" data-person-name="${p.name}">Request Wellness Check</button>
       </div>
     </div>
   `;
@@ -201,12 +201,12 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
 
   return (
     <div className="flex flex-col overflow-hidden relative flex-1" data-testid="map-panel">
-      <div className="flex items-center justify-between px-4 py-2 bg-h-surface border-b border-h-border flex-shrink-0 z-10">
-        <div className="flex gap-5" data-testid="map-stats">
-          <StatBadge value={stats.ok} label="Normal" color="text-h-emerald" />
-          <StatBadge value={stats.warning} label="Warning" color="text-h-amber" />
-          <StatBadge value={stats.critical} label="Critical" color="text-h-rose" />
-          <StatBadge value={stats.active} label="Active" color="text-h-teal" />
+      <div className="flex items-center justify-between px-4 py-2.5 glass-panel-strong border-b border-h-border flex-shrink-0 z-10">
+        <div className="flex gap-4" data-testid="map-stats">
+          <StatBadge value={stats.ok} label="Normal" color="text-emerald-600" bgColor="bg-emerald-50" borderColor="border-emerald-200" />
+          <StatBadge value={stats.warning} label="Warning" color="text-amber-600" bgColor="bg-amber-50" borderColor="border-amber-200" />
+          <StatBadge value={stats.critical} label="Critical" color="text-rose-600" bgColor="bg-rose-50" borderColor="border-rose-200" pulse={stats.critical > 0} />
+          <StatBadge value={stats.active} label="Active" color="text-teal-600" bgColor="bg-teal-50" borderColor="border-teal-200" />
         </div>
         <div className="flex gap-1.5" data-testid="map-controls">
           {controls.map((c) => {
@@ -250,16 +250,20 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
           <FlyToSelected personnel={personnel} selectedId={selectedId} />
         </AdvancedMap>
 
-        <div className="absolute bottom-5 left-5 bg-[rgba(12,17,24,0.92)] border border-h-border2 rounded-lg p-3 px-4 z-[500] min-w-[220px] max-w-[300px] backdrop-blur-lg" data-testid="ai-overlay">
-          <div className="font-mono text-[9px] tracking-[2px] text-h-teal uppercase mb-2 flex items-center gap-1.5">
-            <Hexagon className="w-3 h-3" />
-            Health Insight
+        <div className="absolute bottom-5 left-5 glass-panel-strong border border-slate-200 rounded-xl p-4 z-[500] min-w-[240px] max-w-[320px] card-premium" data-testid="ai-overlay">
+          <div className="font-mono text-[9px] tracking-[2px] text-h-teal uppercase mb-2.5 flex items-center gap-1.5">
+            <Hexagon className="w-3.5 h-3.5 animate-subtle-breathe" />
+            AI Health Insight
+            <span className="ml-auto flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-live-pulse" />
+              <span className="text-emerald-600 text-[8px]">LIVE</span>
+            </span>
           </div>
-          <div className="font-sans text-[11px] text-h-text leading-relaxed border-l-2 border-h-teal pl-2" data-testid="text-ai-insight">
-            Monitoring {stats.active} active individuals across {personnel.length > 0 ? new Set(personnel.map(p => p.zone)).size : 0} zones.
-            {stats.critical > 0 && ` ${stats.critical} critical case${stats.critical > 1 ? "s" : ""} requiring immediate attention.`}
-            {stats.warning > 0 && ` ${stats.warning} elevated vitals under observation.`}
-            {stats.critical === 0 && stats.warning === 0 && " All vitals within normal ranges."}
+          <div className="font-sans text-[11px] text-h-text leading-relaxed border-l-2 border-h-teal pl-2.5" data-testid="text-ai-insight">
+            Monitoring <span className="font-semibold text-h-text-bright">{stats.active}</span> active individuals across <span className="font-semibold text-h-text-bright">{personnel.length > 0 ? new Set(personnel.map(p => p.zone)).size : 0}</span> zones.
+            {stats.critical > 0 && <> <span className="text-rose-600 font-semibold">{stats.critical} critical case{stats.critical > 1 ? "s" : ""}</span> requiring immediate attention.</>}
+            {stats.warning > 0 && <> <span className="text-amber-600 font-semibold">{stats.warning}</span> elevated vitals under observation.</>}
+            {stats.critical === 0 && stats.warning === 0 && <> All vitals within <span className="text-emerald-600 font-semibold">normal ranges</span>.</>}
           </div>
         </div>
       </div>
@@ -267,13 +271,13 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
   );
 }
 
-function StatBadge({ value, label, color }: { value: number; label: string; color: string }) {
+function StatBadge({ value, label, color, bgColor, borderColor, pulse }: { value: number; label: string; color: string; bgColor: string; borderColor: string; pulse?: boolean }) {
   return (
-    <div className="flex flex-col items-center">
-      <span className={`font-mono text-lg font-bold leading-none ${color}`} data-testid={`text-stat-${label.toLowerCase()}`}>
+    <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${bgColor} ${borderColor} ${pulse ? "animate-alert-glow" : ""}`} data-testid={`text-stat-${label.toLowerCase()}`}>
+      <span className={`font-mono text-lg font-bold leading-none ${color}`}>
         {value}
       </span>
-      <span className="font-display text-[10px] tracking-[1.5px] uppercase text-h-text-dim mt-0.5">
+      <span className={`font-display text-[10px] tracking-[1px] uppercase ${color} font-semibold`}>
         {label}
       </span>
     </div>

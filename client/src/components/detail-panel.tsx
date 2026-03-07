@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { LineChart, Line, ResponsiveContainer, YAxis } from "recharts";
-import { Heart, Wind, Thermometer, Droplets, Footprints, BatteryMedium, AlertTriangle, Hexagon, User } from "lucide-react";
+import { Heart, Wind, Thermometer, Droplets, Footprints, BatteryMedium, AlertTriangle, Hexagon, User, Radio } from "lucide-react";
 import type { Personnel } from "@shared/schema";
 import {
   getVitalClass,
@@ -22,9 +22,9 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
   if (isLoading) {
     return (
       <div className="flex-1 p-3 animate-pulse space-y-3">
-        <div className="h-16 bg-h-surface2 rounded-md" />
+        <div className="h-16 bg-h-surface2 rounded-lg" />
         <div className="grid grid-cols-2 gap-2">
-          {[...Array(6)].map((_, i) => <div key={i} className="h-20 bg-h-surface2 rounded-md" />)}
+          {[...Array(6)].map((_, i) => <div key={i} className="h-20 bg-h-surface2 rounded-lg" />)}
         </div>
       </div>
     );
@@ -33,9 +33,14 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
   if (!person) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-6 gap-3">
-        <User className="w-8 h-8 text-h-text-dim/40" />
+        <div className="w-12 h-12 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center">
+          <User className="w-6 h-6 text-slate-300" />
+        </div>
         <p className="font-mono text-xs text-h-text-dim tracking-[1px] text-center">
           SELECT A PERSON TO VIEW DETAILS
+        </p>
+        <p className="font-mono text-[9px] text-h-text-dim/60 text-center">
+          Click on a marker or personnel card
         </p>
       </div>
     );
@@ -49,17 +54,26 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
     return generateHrData(p.hr, p.status).map((val, i) => ({ time: i, hr: val }));
   }, [p.hr, p.status]);
 
+  const getVitalGlow = (isWarn: boolean, isCrit: boolean) => {
+    if (isCrit) return "vital-glow-critical";
+    if (isWarn) return "vital-glow-warning";
+    return "vital-glow-ok";
+  };
+
   return (
-    <div className="flex-1 overflow-y-auto scrollbar-thin" data-testid="detail-panel">
-      <div className="px-4 py-3 border-b border-h-border bg-h-surface2">
-        <div className="font-display font-black text-lg text-h-text-bright tracking-[1px] uppercase" data-testid="text-detail-name">
-          {p.name}
+    <div className="flex-1 overflow-y-auto scrollbar-thin animate-fade-in-up" data-testid="detail-panel">
+      <div className="px-4 py-3 border-b border-h-border bg-gradient-to-r from-slate-50 to-white">
+        <div className="flex items-center gap-2">
+          <div className={`w-2 h-2 rounded-full ${p.status === "critical" ? "bg-rose-500 animate-live-pulse" : p.status === "warning" ? "bg-amber-500" : "bg-emerald-500"}`} />
+          <div className="font-display font-black text-lg text-h-text-bright tracking-[1px] uppercase" data-testid="text-detail-name">
+            {p.name}
+          </div>
         </div>
-        <div className="flex gap-3 mt-1 flex-wrap">
+        <div className="flex gap-3 mt-1.5 flex-wrap">
           <MetaItem label="ID" value={p.externalId} />
           <MetaItem label="Age" value={`${p.age}`} />
           <MetaItem label="Gender" value={p.gender === "M" ? "Male" : "Female"} />
-          {p.bloodType && <MetaItem label="Blood" value={p.bloodType} />}
+          {p.bloodType && <MetaItem label="Blood" value={p.bloodType} highlight />}
         </div>
         <div className="flex gap-3 mt-1 flex-wrap">
           {p.zone && <MetaItem label="Zone" value={p.zone} />}
@@ -69,11 +83,13 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
       </div>
 
       {p.fallDetected && (
-        <div className="bg-h-rose/8 border border-h-rose-dim/40 rounded-md m-2 p-2.5 px-3 flex items-center gap-2" data-testid="fall-alert">
-          <AlertTriangle className="w-4 h-4 text-h-rose flex-shrink-0" />
+        <div className="bg-rose-50 border border-rose-200 rounded-lg m-2 p-2.5 px-3 flex items-center gap-2 vital-glow-critical animate-fade-in-up" data-testid="fall-alert">
+          <div className="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center flex-shrink-0">
+            <AlertTriangle className="w-4 h-4 text-rose-600" />
+          </div>
           <div>
-            <div className="font-display font-bold text-xs text-h-rose tracking-[1px]">FALL DETECTED</div>
-            <div className="text-[10px] text-h-text-dim font-mono">Immediate medical review required</div>
+            <div className="font-display font-bold text-xs text-rose-700 tracking-[1px]">FALL DETECTED</div>
+            <div className="text-[10px] text-rose-500 font-mono">Immediate medical review required</div>
           </div>
         </div>
       )}
@@ -88,6 +104,7 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
           trendDir={p.hr > 100 ? "up" : "stable"}
           statusClass={getVitalClass(p.hr, 100, 130)}
           barColor={p.hr > 130 ? "#f43f5e" : p.hr > 100 ? "#f59e0b" : "#10b981"}
+          glowClass={getVitalGlow(p.hr > 100, p.hr > 130)}
         />
         <VitalCard
           icon={<Wind className="w-4 h-4" />}
@@ -98,6 +115,7 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
           trendDir={p.spo2 < 95 ? "down" : "stable"}
           statusClass={getSpO2Class(p.spo2)}
           barColor={p.spo2 < 92 ? "#f43f5e" : p.spo2 < 95 ? "#f59e0b" : "#10b981"}
+          glowClass={getVitalGlow(p.spo2 < 95, p.spo2 < 92)}
         />
         <VitalCard
           icon={<Thermometer className="w-4 h-4" />}
@@ -108,6 +126,7 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
           trendDir={p.temp > 37.5 ? "up" : "stable"}
           statusClass={getTempClass(p.temp)}
           barColor={p.temp > 38.0 ? "#f43f5e" : p.temp > 37.5 ? "#f59e0b" : "#10b981"}
+          glowClass={getVitalGlow(p.temp > 37.5, p.temp > 38.0)}
         />
         <VitalCard
           icon={<Droplets className="w-4 h-4" />}
@@ -119,6 +138,7 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
           statusClass=""
           barColor="#10b981"
           smallValue
+          glowClass="vital-glow-ok"
         />
         <VitalCard
           icon={<Footprints className="w-4 h-4" />}
@@ -130,6 +150,7 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
           statusClass=""
           barColor="#10b981"
           smallValue
+          glowClass="vital-glow-ok"
         />
         <VitalCard
           icon={<BatteryMedium className="w-4 h-4" />}
@@ -140,39 +161,47 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
           trendDir={p.battery < 25 ? "down" : "stable"}
           statusClass={getBatteryClass(p.battery)}
           barColor={p.battery < 25 ? "#f43f5e" : p.battery < 50 ? "#f59e0b" : "#10b981"}
+          glowClass={getVitalGlow(p.battery < 50, p.battery < 25)}
         />
       </div>
 
       <div className="p-3 border-t border-h-border" data-testid="risk-section">
         <div className="flex items-center justify-between mb-2">
-          <span className="font-mono text-[10px] tracking-[2px] text-h-teal uppercase flex items-center gap-1">
+          <span className="font-mono text-[10px] tracking-[2px] text-h-teal uppercase flex items-center gap-1.5">
             <Hexagon className="w-3 h-3" />
-            Health Risk Score
+            AI Risk Assessment
+            <Radio className="w-2.5 h-2.5 text-emerald-500 animate-subtle-breathe" />
           </span>
           <span className="font-mono text-[28px] font-bold leading-none" style={{ color: riskColor }} data-testid="text-risk-score">
             {p.riskScore}
             <span className="text-sm text-h-text-dim">/100</span>
           </span>
         </div>
-        <div className="h-1.5 bg-h-surface3 rounded-full overflow-hidden mb-2">
+        <div className="h-2 bg-slate-100 rounded-full overflow-hidden mb-2 border border-slate-200">
           <div
-            className="h-full rounded-full transition-all duration-500"
+            className="h-full rounded-full transition-all duration-700 ease-out"
             style={{
               width: `${p.riskScore}%`,
-              background: "linear-gradient(90deg, #10b981, #f59e0b, #f43f5e)",
+              background: `linear-gradient(90deg, #10b981, #fbbf24 50%, #f43f5e)`,
             }}
           />
         </div>
-        <div className="text-[11px] text-h-text-dim leading-relaxed p-2.5 bg-h-surface2 rounded-md border-l-2 border-h-teal">
+        <div className="text-[11px] text-h-text leading-relaxed p-3 bg-gradient-to-r from-slate-50 to-white rounded-lg border border-slate-200 border-l-2 border-l-h-teal">
           {getAiInsight(p)}
         </div>
       </div>
 
       <div className="p-3 border-t border-h-border">
-        <div className="font-mono text-[9px] text-h-text-dim tracking-[1.5px] uppercase mb-2">
-          Heart Rate — Last 30 Min
+        <div className="flex items-center justify-between mb-2">
+          <span className="font-mono text-[9px] text-h-text-dim tracking-[1.5px] uppercase">
+            Heart Rate Trend -- Last 30 Min
+          </span>
+          <span className="font-mono text-[9px] text-emerald-500 flex items-center gap-1">
+            <span className="w-1 h-1 rounded-full bg-emerald-500 animate-live-pulse" />
+            STREAMING
+          </span>
         </div>
-        <div className="h-16">
+        <div className="h-16 bg-slate-50 rounded-lg border border-slate-100 p-1">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={hrData}>
               <YAxis hide domain={["dataMin - 10", "dataMax + 10"]} />
@@ -189,10 +218,10 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
   );
 }
 
-function MetaItem({ label, value }: { label: string; value: string }) {
+function MetaItem({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
     <span className="font-mono text-[10px] text-h-text-dim flex gap-1">
-      {label}: <span className="text-h-text">{value}</span>
+      {label}: <span className={highlight ? "text-rose-600 font-semibold" : "text-h-text-bright font-medium"}>{value}</span>
     </span>
   );
 }
@@ -207,17 +236,18 @@ interface VitalCardProps {
   statusClass: string;
   barColor: string;
   smallValue?: boolean;
+  glowClass?: string;
 }
 
-function VitalCard({ icon, label, value, unit, trend, trendDir, statusClass, barColor, smallValue }: VitalCardProps) {
+function VitalCard({ icon, label, value, unit, trend, trendDir, statusClass, barColor, smallValue, glowClass }: VitalCardProps) {
   const trendSymbol = trendDir === "up" ? "\u25B2" : trendDir === "down" ? "\u25BC" : "\u2192";
-  const trendColor = trendDir === "up" ? "text-h-rose" : trendDir === "down" ? "text-h-emerald" : "text-h-text-dim";
+  const trendColor = trendDir === "up" ? "text-rose-600" : trendDir === "down" ? "text-emerald-600" : "text-h-text-dim";
 
   return (
-    <div className="bg-h-surface2 border border-h-border rounded-md p-2.5 px-3 relative overflow-hidden">
+    <div className={`bg-white border border-slate-200 rounded-lg p-2.5 px-3 relative overflow-hidden ${glowClass || ""}`}>
       <div
-        className="absolute bottom-0 left-0 right-0 h-0.5"
-        style={{ backgroundColor: barColor, opacity: barColor === "#f43f5e" ? 0.7 : barColor === "#f59e0b" ? 0.5 : 0.25 }}
+        className="absolute bottom-0 left-0 right-0 h-1 rounded-b-lg"
+        style={{ backgroundColor: barColor, opacity: barColor === "#f43f5e" ? 0.7 : barColor === "#f59e0b" ? 0.5 : 0.2 }}
       />
       <div className="text-h-text-dim mb-1">{icon}</div>
       <div className="font-mono text-[9px] text-h-text-dim uppercase tracking-[1px]">{label}</div>
@@ -225,7 +255,7 @@ function VitalCard({ icon, label, value, unit, trend, trendDir, statusClass, bar
         {value}
       </div>
       <div className="font-mono text-[10px] text-h-text-dim">{unit}</div>
-      <div className={`font-mono text-[10px] mt-0.5 ${trendColor}`}>
+      <div className={`font-mono text-[10px] mt-0.5 ${trendColor} font-semibold`}>
         {trendSymbol} {trend}
       </div>
     </div>

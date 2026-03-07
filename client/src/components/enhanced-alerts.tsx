@@ -143,13 +143,13 @@ export function EnhancedAlerts() {
               <div
                 key={a.id}
                 data-testid={`alert-row-${a.id}`}
-                className={`bg-h-surface border rounded-lg p-4 flex items-start gap-3 transition-all ${
-                  a.acknowledged ? "opacity-50 border-h-border" : ""
+                className={`bg-white border rounded-xl p-4 flex items-start gap-3 transition-all card-premium ${
+                  a.acknowledged ? "opacity-50 border-slate-200" : "animate-fade-in-up"
                 } ${
                   a.type === "critical"
-                    ? "border-l-4 border-l-h-rose border-h-border"
-                    : "border-l-4 border-l-h-amber border-h-border"
-                }`}
+                    ? "border-l-4 border-l-rose-500 border-slate-200"
+                    : "border-l-4 border-l-amber-500 border-slate-200"
+                } ${!a.acknowledged && a.type === "critical" ? "vital-glow-critical" : ""}`}
               >
                 <div className="flex-shrink-0 mt-0.5">
                   {a.type === "critical" ? (
@@ -215,11 +215,11 @@ export function EnhancedAlerts() {
 
 function StatCard({ label, value, icon, color, bg }: { label: string; value: number; icon: React.ReactNode; color: string; bg: string }) {
   return (
-    <div className={`${bg} border border-h-border rounded-lg p-3 flex items-center gap-3`}>
-      <div className={color}>{icon}</div>
+    <div className={`${bg} border border-slate-200 rounded-xl p-3 flex items-center gap-3 card-premium`}>
+      <div className={`${color} p-2 rounded-lg ${bg}`}>{icon}</div>
       <div>
-        <div className={`font-mono text-xl font-bold ${color}`}>{value}</div>
-        <div className="font-mono text-[10px] text-h-text-dim uppercase tracking-wider">{label}</div>
+        <div className={`font-mono text-2xl font-bold ${color}`}>{value}</div>
+        <div className="font-mono text-[10px] text-h-text-dim uppercase tracking-wider font-semibold">{label}</div>
       </div>
     </div>
   );

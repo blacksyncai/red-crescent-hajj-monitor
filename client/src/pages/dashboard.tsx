@@ -102,8 +102,8 @@ export default function Dashboard() {
                 active: stats?.active || 0,
               }}
             />
-            <aside className="bg-h-surface border-l border-h-border flex flex-col overflow-hidden w-[320px] flex-shrink-0" data-testid="sidebar-right">
-              <div className="px-3 py-2 border-b border-h-border">
+            <aside className="glass-panel-strong border-l border-slate-200 flex flex-col overflow-hidden w-[320px] flex-shrink-0" data-testid="sidebar-right">
+              <div className="px-3 py-2 border-b border-slate-200">
                 <GroupsPanel selectedGroupId={selectedGroupId} onSelectGroup={setSelectedGroupId} />
               </div>
               <AlertPanel alerts={activeAlerts.slice(0, 10)} isLoading={alertsLoading} />

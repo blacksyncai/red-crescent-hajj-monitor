@@ -274,18 +274,20 @@ export function AnalyticsView() {
 
 function SummaryCard({ icon, label, value, accent, bg }: { icon: React.ReactNode; label: string; value: number; accent: string; bg: string }) {
   return (
-    <div className={`${bg} border border-h-border rounded-lg p-4 flex flex-col gap-2`} data-testid={`summary-${label.toLowerCase().replace(/\s/g, "-")}`}>
-      <div className={accent}>{icon}</div>
-      <div className={`font-mono text-2xl font-bold ${accent}`}>{value}</div>
-      <div className="font-display text-[11px] tracking-[1px] uppercase text-h-text-dim">{label}</div>
+    <div className={`${bg} border border-slate-200 rounded-xl p-4 flex flex-col gap-2 card-premium`} data-testid={`summary-${label.toLowerCase().replace(/\s/g, "-")}`}>
+      <div className={`${accent} flex items-center gap-2`}>
+        {icon}
+        <span className="font-display text-[11px] tracking-[1px] uppercase text-h-text-dim font-semibold">{label}</span>
+      </div>
+      <div className={`font-mono text-3xl font-bold ${accent}`}>{value}</div>
     </div>
   );
 }
 
 function ChartCard({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="bg-h-surface border border-h-border rounded-lg overflow-hidden">
-      <div className="px-4 py-3 border-b border-h-border flex items-center gap-2">
+    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden card-premium">
+      <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2 bg-gradient-to-r from-slate-50 to-white">
         {icon}
         <span className="font-display font-bold text-sm tracking-[1px] uppercase text-h-text-bright">{title}</span>
       </div>
@@ -296,9 +298,9 @@ function ChartCard({ title, icon, children }: { title: string; icon: React.React
 
 function AlertStatBox({ label, value, color }: { label: string; value: number; color: string }) {
   return (
-    <div className="text-center">
+    <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
       <div className={`font-mono text-3xl font-bold ${color}`}>{value}</div>
-      <div className="font-mono text-[10px] text-h-text-dim uppercase tracking-wider mt-1">{label}</div>
+      <div className="font-mono text-[10px] text-h-text-dim uppercase tracking-wider mt-1 font-semibold">{label}</div>
     </div>
   );
 }

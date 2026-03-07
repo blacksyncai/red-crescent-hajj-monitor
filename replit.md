@@ -52,12 +52,18 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - nurse (~4%) - Registered nurses
 
 ## Design System
+- Premium command-center visual quality with glassmorphism and subtle animations
 - Clean white/light theme with professional color scheme
 - Custom h-* color tokens: light backgrounds (h-bg=#f8fafc, h-surface=#fff, h-surface2=#f1f5f9), dark text (h-text=#475569, h-text-bright=#0f172a)
-- Accent colors: h-teal (primary), h-emerald (ok), h-amber (warning), h-rose (critical)
+- Accent colors: h-teal (primary), h-emerald (ok), h-amber (warning), h-rose (critical) — always use rose (never red) for critical states
+- CSS utilities: glass-panel, glass-panel-strong (frosted glass), card-premium (shadow+lift), vital-glow-critical/warning/ok (status shadows), hover-elevate
+- CSS animations: animate-scan-line (header), animate-pulse-ring (LIVE badge), animate-data-stream (status bar), animate-subtle-breathe (AI labels), fade-in-up
+- Personnel sidebar: slow marquee scroll (600s/650s), border-l accent bars (rose/amber/emerald), pulsing dot on critical
+- Header: AST timezone clock, pill-style nav tabs, LIVE badge with pulse ring, scan-line at bottom
+- Status bar: system health icons, uptime counter, data-stream animation, last-sync time
 - Fonts: Share Tech Mono (mono), Barlow Condensed (display), Barlow (body)
-- Leaflet map: CartoDB light_all tiles with white-background markers, satellite toggle
-- Action Terminal popups with 8+ response actions (dispatch paramedic, AED drone, emergency contact, med-evac, etc.)
+- Leaflet map: CartoDB light_all tiles with white-background markers, satellite toggle, colored pill stat badges
+- Action Terminal popups with 8+ response actions, rounded-lg buttons, rose/emerald color scheme
 - Double-click on map markers, sidebar cards, or table rows opens full-screen person detail overlay
 
 ## Dependencies
