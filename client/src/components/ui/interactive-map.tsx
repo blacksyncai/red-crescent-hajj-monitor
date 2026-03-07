@@ -188,7 +188,7 @@ export interface MapPolyline {
   popup?: string;
 }
 
-function ClusterLayer({ markers, onMarkerClick, maxMarkers = 2000 }: { markers: MapMarker[]; onMarkerClick?: (marker: MapMarker) => void; maxMarkers?: number }) {
+function ClusterLayer({ markers, onMarkerClick, onMarkerDblClick, maxMarkers = 2000 }: { markers: MapMarker[]; onMarkerClick?: (marker: MapMarker) => void; onMarkerDblClick?: (marker: MapMarker) => void; maxMarkers?: number }) {
   const map = useMap();
 
   useEffect(() => {
@@ -200,6 +200,10 @@ function ClusterLayer({ markers, onMarkerClick, maxMarkers = 2000 }: { markers: 
         icon: marker.icon || createCustomIcon(marker.color, marker.size),
       });
       m.on('click', () => onMarkerClick?.(marker));
+      m.on('dblclick', (e) => {
+        L.DomEvent.stopPropagation(e);
+        onMarkerDblClick?.(marker);
+      });
       if (marker.popup) {
         const popupContent = marker.popup.richHtml || `<div style="font-family:'Share Tech Mono',monospace;">
             <h3 style="margin:0 0 4px;font-size:13px;font-weight:700;color:#e8f4ff">${marker.popup.title}</h3>
@@ -218,7 +222,7 @@ function ClusterLayer({ markers, onMarkerClick, maxMarkers = 2000 }: { markers: 
 
     group.addTo(map);
     return () => { group.remove(); };
-  }, [markers, map, onMarkerClick]);
+  }, [markers, map, onMarkerClick, onMarkerDblClick]);
 
   return null;
 }
@@ -231,6 +235,7 @@ interface AdvancedMapProps {
   circles?: MapCircle[];
   polylines?: MapPolyline[];
   onMarkerClick?: (marker: MapMarker) => void;
+  onMarkerDblClick?: (marker: MapMarker) => void;
   onMapClick?: (latlng: L.LatLng) => void;
   enableClustering?: boolean;
   enableSearch?: boolean;
@@ -250,6 +255,7 @@ export const AdvancedMap = ({
   circles = [],
   polylines = [],
   onMarkerClick,
+  onMarkerDblClick,
   onMapClick,
   enableClustering = true,
   enableSearch = true,
@@ -337,7 +343,7 @@ export const AdvancedMap = ({
         {enableControls && <CustomControls onLocate={handleLocate} onToggleLayer={handleToggleLayer} />}
 
         {enableClustering ? (
-          <ClusterLayer markers={markers} onMarkerClick={onMarkerClick} maxMarkers={maxMarkers} />
+          <ClusterLayer markers={markers} onMarkerClick={onMarkerClick} onMarkerDblClick={onMarkerDblClick} maxMarkers={maxMarkers} />
         ) : (
           renderMarkers(markers.slice(0, maxMarkers))
         )}

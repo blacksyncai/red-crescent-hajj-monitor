@@ -9,6 +9,7 @@ import type { Personnel } from "@shared/schema";
 
 interface PersonnelTableProps {
   onSelect: (id: number) => void;
+  onDoubleClick?: (id: number) => void;
   selectedId: number | null;
 }
 
@@ -28,7 +29,7 @@ const STATUS_STYLES: Record<string, { bg: string; text: string }> = {
   critical: { bg: "bg-red-50", text: "text-red-600" },
 };
 
-export function PersonnelTable({ onSelect, selectedId }: PersonnelTableProps) {
+export function PersonnelTable({ onSelect, onDoubleClick, selectedId }: PersonnelTableProps) {
   const [sortField, setSortField] = useState<SortField>("riskScore");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -191,6 +192,7 @@ export function PersonnelTable({ onSelect, selectedId }: PersonnelTableProps) {
                 <tr
                   key={p.id}
                   onClick={() => onSelect(p.id)}
+                  onDoubleClick={() => onDoubleClick?.(p.id)}
                   data-testid={`row-person-${p.id}`}
                   className={`cursor-pointer transition-colors ${
                     p.id === selectedId ? "bg-h-teal/5" : "hover:bg-h-surface2"

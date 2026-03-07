@@ -27,6 +27,7 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - `client/src/components/enhanced-alerts.tsx` - Alert center with stats cards, severity filters, bulk acknowledge, timeline
 - `client/src/components/nearest-responders.tsx` - Nearest medical responders panel with distance/ETA and dispatch
 - `client/src/components/alert-panel.tsx` - Compact alert list with acknowledge (sidebar use)
+- `client/src/components/person-detail-page.tsx` - Full-screen detail overlay (double-click): vitals, 3 area charts, risk score, nearest responders, 8 action buttons
 - `client/src/components/detail-panel.tsx` - Full vitals grid, AI risk score, HR sparkline, nearest responders
 - `client/src/components/groups-panel.tsx` - Group CRUD management panel
 - `client/src/components/status-bar.tsx` - Bottom status bar with system indicators
@@ -56,6 +57,7 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - Fonts: Share Tech Mono (mono), Barlow Condensed (display), Barlow (body)
 - Leaflet map: dark tiles with white-background markers, satellite toggle
 - Action Terminal popups with 8+ response actions (dispatch paramedic, AED drone, emergency contact, med-evac, etc.)
+- Double-click on map markers, sidebar cards, or table rows opens full-screen person detail overlay
 
 ## Dependencies
 - leaflet@1.9.4 + react-leaflet@4.2.1 (map, React 18 compatible)

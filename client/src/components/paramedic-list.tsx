@@ -6,11 +6,12 @@ interface ParamedicListProps {
   personnel: Personnel[];
   selectedId: number | null;
   onSelect: (id: number) => void;
+  onDoubleClick?: (id: number) => void;
   total: number;
   isLoading: boolean;
 }
 
-export function ParamedicList({ personnel, selectedId, onSelect, total, isLoading }: ParamedicListProps) {
+export function ParamedicList({ personnel, selectedId, onSelect, onDoubleClick, total, isLoading }: ParamedicListProps) {
   return (
     <aside className="bg-h-surface border-r border-h-border flex flex-col overflow-hidden w-[280px] flex-shrink-0" data-testid="sidebar-left">
       <div className="px-4 py-3 border-b border-h-border flex items-center justify-between flex-shrink-0">
@@ -46,6 +47,7 @@ export function ParamedicList({ personnel, selectedId, onSelect, total, isLoadin
             <div
               key={p.id}
               onClick={() => onSelect(p.id)}
+              onDoubleClick={() => onDoubleClick?.(p.id)}
               data-testid={`card-paramedic-${p.id}`}
               className={`relative bg-h-surface2 border rounded-md p-2.5 px-3 mb-1.5 cursor-pointer transition-all ${
                 p.id === selectedId

@@ -10,10 +10,12 @@ import { GroupsPanel } from "@/components/groups-panel";
 import { AnalyticsView } from "@/components/analytics-view";
 import { PersonnelTable } from "@/components/personnel-table";
 import { EnhancedAlerts } from "@/components/enhanced-alerts";
+import { PersonDetailPage } from "@/components/person-detail-page";
 import type { Personnel, Alert } from "@shared/schema";
 
 export default function Dashboard() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [detailPersonId, setDetailPersonId] = useState<number | null>(null);
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState("Overview");
   const [searchQuery, setSearchQuery] = useState("");
@@ -44,6 +46,7 @@ export default function Dashboard() {
   const personnelList = personnelResult?.data || [];
   const personnelTotal = personnelResult?.total || 0;
   const selectedPerson = personnelList.find((p) => p.id === selectedId) || null;
+  const detailPerson = detailPersonId ? personnelList.find((p) => p.id === detailPersonId) || null : null;
 
   const handleSearch = useCallback((query: string) => {
     setSearchQuery(query);
@@ -57,6 +60,14 @@ export default function Dashboard() {
       setActiveTab("Overview");
     }
   }, [activeTab]);
+
+  const handleOpenDetail = useCallback((id: number) => {
+    setDetailPersonId(id);
+  }, []);
+
+  const handleCloseDetail = useCallback(() => {
+    setDetailPersonId(null);
+  }, []);
 
   return (
     <div className="h-screen flex flex-col bg-h-bg overflow-hidden" data-testid="dashboard">
@@ -75,6 +86,7 @@ export default function Dashboard() {
               personnel={personnelList}
               selectedId={selectedId}
               onSelect={setSelectedId}
+              onDoubleClick={handleOpenDetail}
               total={personnelTotal}
               isLoading={personnelLoading}
             />
@@ -82,6 +94,7 @@ export default function Dashboard() {
               personnel={personnelList}
               selectedId={selectedId}
               onSelect={setSelectedId}
+              onOpenDetail={handleOpenDetail}
               stats={{
                 ok: stats?.ok || 0,
                 warning: stats?.warning || 0,
@@ -100,7 +113,7 @@ export default function Dashboard() {
         )}
 
         {activeTab === "Personnel" && (
-          <PersonnelTable onSelect={handlePersonnelSelect} selectedId={selectedId} />
+          <PersonnelTable onSelect={handlePersonnelSelect} selectedId={selectedId} onDoubleClick={handleOpenDetail} />
         )}
 
         {activeTab === "Groups" && (
@@ -126,6 +139,10 @@ export default function Dashboard() {
       </div>
 
       <StatusBar />
+
+      {detailPerson && (
+        <PersonDetailPage person={detailPerson} onClose={handleCloseDetail} />
+      )}
     </div>
   );
 }

@@ -11,6 +11,7 @@ interface MapViewProps {
   personnel: Personnel[];
   selectedId: number | null;
   onSelect: (id: number) => void;
+  onOpenDetail?: (id: number) => void;
   stats: { ok: number; warning: number; critical: number; active: number };
 }
 
@@ -101,7 +102,7 @@ function createStatusIcon(p: Personnel, isSelected: boolean) {
   });
 }
 
-export function MapView({ personnel, selectedId, onSelect, stats }: MapViewProps) {
+export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }: MapViewProps) {
   const [activeControl, setActiveControl] = useState("Live Track");
   const [showZones, setShowZones] = useState(false);
   const [useSatellite, setUseSatellite] = useState(false);
@@ -194,6 +195,10 @@ export function MapView({ personnel, selectedId, onSelect, stats }: MapViewProps
     onSelect(marker.id as number);
   }, [onSelect]);
 
+  const handleMarkerDblClick = useCallback((marker: any) => {
+    onOpenDetail?.(marker.id as number);
+  }, [onOpenDetail]);
+
   return (
     <div className="flex flex-col overflow-hidden relative flex-1" data-testid="map-panel">
       <div className="flex items-center justify-between px-4 py-2 bg-h-surface border-b border-h-border flex-shrink-0 z-10">
@@ -234,6 +239,7 @@ export function MapView({ personnel, selectedId, onSelect, stats }: MapViewProps
           markers={markers}
           circles={zoneCircles}
           onMarkerClick={handleMarkerClick}
+          onMarkerDblClick={handleMarkerDblClick}
           enableClustering={true}
           enableSearch={true}
           enableControls={true}
