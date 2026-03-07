@@ -69,9 +69,9 @@ const CustomControls = ({ onLocate, onToggleLayer }: CustomControlsProps) => {
     control.onAdd = () => {
       const div = L.DomUtil.create('div', 'custom-controls');
       div.innerHTML = `
-        <div style="background:rgba(12,17,24,0.92);padding:8px;border-radius:8px;border:1px solid #1c2a3a;backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:4px;">
-          <button id="locate-btn" style="padding:6px 10px;border:1px solid #1c2a3a;border-radius:6px;cursor:pointer;background:rgba(13,148,136,0.1);color:#14b8a6;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1px;">[ ] LOCATE</button>
-          <button id="satellite-btn" style="padding:6px 10px;border:1px solid #1c2a3a;border-radius:6px;cursor:pointer;background:rgba(17,24,32,0.9);color:#5a7a9a;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1px;">[S] SATELLITE</button>
+        <div style="background:rgba(255,255,255,0.95);padding:8px;border-radius:8px;border:1px solid #e2e8f0;backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:4px;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+          <button id="locate-btn" style="padding:6px 10px;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;background:rgba(13,148,136,0.08);color:#0d9488;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1px;">[ ] LOCATE</button>
+          <button id="satellite-btn" style="padding:6px 10px;border:1px solid #e2e8f0;border-radius:6px;cursor:pointer;background:#f8fafc;color:#64748b;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1px;">[S] SATELLITE</button>
         </div>
       `;
 
@@ -103,16 +103,16 @@ const SearchControl = ({ onSearch }: SearchControlProps) => {
     control.onAdd = () => {
       const div = L.DomUtil.create('div', 'search-control');
       div.innerHTML = `
-        <div style="background:rgba(12,17,24,0.92);padding:8px;border-radius:8px;border:1px solid #1c2a3a;backdrop-filter:blur(8px);display:flex;gap:4px;">
+        <div style="background:rgba(255,255,255,0.95);padding:8px;border-radius:8px;border:1px solid #e2e8f0;backdrop-filter:blur(8px);display:flex;gap:4px;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
           <input
             id="map-search-input"
             type="text"
             placeholder="Search location..."
-            style="padding:6px 10px;border:1px solid #1c2a3a;border-radius:6px;background:#111820;color:#e8f4ff;font-family:'Share Tech Mono',monospace;font-size:11px;width:180px;outline:none;"
+            style="padding:6px 10px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;color:#0f172a;font-family:'Share Tech Mono',monospace;font-size:11px;width:180px;outline:none;"
           />
           <button
             id="map-search-btn"
-            style="padding:6px 10px;border:1px solid #065f56;border-radius:6px;cursor:pointer;background:rgba(13,148,136,0.15);color:#14b8a6;font-size:12px;"
+            style="padding:6px 10px;border:1px solid #99f6e4;border-radius:6px;cursor:pointer;background:rgba(13,148,136,0.08);color:#0d9488;font-size:12px;"
           >&gt;</button>
         </div>
       `;
@@ -206,8 +206,8 @@ function ClusterLayer({ markers, onMarkerClick, onMarkerDblClick, maxMarkers = 2
       });
       if (marker.popup) {
         const popupContent = marker.popup.richHtml || `<div style="font-family:'Share Tech Mono',monospace;">
-            <h3 style="margin:0 0 4px;font-size:13px;font-weight:700;color:#e8f4ff">${marker.popup.title}</h3>
-            <p style="margin:0;font-size:11px;color:#c8d8e8">${marker.popup.content}</p>
+            <h3 style="margin:0 0 4px;font-size:13px;font-weight:700;color:#0f172a">${marker.popup.title}</h3>
+            <p style="margin:0;font-size:11px;color:#475569">${marker.popup.content}</p>
           </div>`;
         m.bindPopup(popupContent, { maxWidth: 380, minWidth: 320, className: 'action-terminal-popup' });
         m.bindTooltip(
@@ -240,7 +240,7 @@ interface AdvancedMapProps {
   enableClustering?: boolean;
   enableSearch?: boolean;
   enableControls?: boolean;
-  mapLayers?: { openstreetmap?: boolean; satellite?: boolean; dark?: boolean };
+  mapLayers?: { openstreetmap?: boolean; satellite?: boolean; dark?: boolean; light?: boolean };
   maxMarkers?: number;
   className?: string;
   style?: React.CSSProperties;
@@ -260,7 +260,7 @@ export const AdvancedMap = ({
   enableClustering = true,
   enableSearch = true,
   enableControls = true,
-  mapLayers = { dark: true },
+  mapLayers = { light: true },
   maxMarkers = 1000,
   className = '',
   style = { height: '500px', width: '100%' },
@@ -319,11 +319,15 @@ export const AdvancedMap = ({
         zoomControl={false}
         attributionControl={false}
       >
+        {(currentLayers as any).light && !currentLayers.satellite && !currentLayers.dark && (
+          <TileLayer url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png" />
+        )}
+
         {currentLayers.dark && !currentLayers.satellite && (
           <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
         )}
 
-        {currentLayers.openstreetmap && !currentLayers.dark && !currentLayers.satellite && (
+        {currentLayers.openstreetmap && !currentLayers.dark && !(currentLayers as any).light && !currentLayers.satellite && (
           <TileLayer
             attribution='&copy; OpenStreetMap contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

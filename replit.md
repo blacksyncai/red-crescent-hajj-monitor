@@ -52,10 +52,11 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - nurse (~4%) - Registered nurses
 
 ## Design System
-- Light/white theme with professional color scheme
-- Custom h-* color tokens: h-teal (primary), h-emerald (ok), h-amber (warning), h-rose (critical)
+- Clean white/light theme with professional color scheme
+- Custom h-* color tokens: light backgrounds (h-bg=#f8fafc, h-surface=#fff, h-surface2=#f1f5f9), dark text (h-text=#475569, h-text-bright=#0f172a)
+- Accent colors: h-teal (primary), h-emerald (ok), h-amber (warning), h-rose (critical)
 - Fonts: Share Tech Mono (mono), Barlow Condensed (display), Barlow (body)
-- Leaflet map: dark tiles with white-background markers, satellite toggle
+- Leaflet map: CartoDB light_all tiles with white-background markers, satellite toggle
 - Action Terminal popups with 8+ response actions (dispatch paramedic, AED drone, emergency contact, med-evac, etc.)
 - Double-click on map markers, sidebar cards, or table rows opens full-screen person detail overlay
 

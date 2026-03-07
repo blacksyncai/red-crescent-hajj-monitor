@@ -79,7 +79,7 @@ function buildActionTerminalPopup(p: Personnel) {
 
       <div class="grid grid-cols-2 gap-1.5 border-t border-slate-200 pt-3">
         <button class="action-terminal-btn bg-red-600 hover:bg-red-700 text-white p-1.5 rounded transition-colors text-center" data-action="dispatch-paramedic" data-person-id="${p.id}" data-person-name="${p.name}">Dispatch Paramedic</button>
-        <button class="action-terminal-btn bg-slate-800 hover:bg-slate-900 text-white p-1.5 rounded transition-colors text-center" data-action="send-aed" data-person-id="${p.id}" data-person-name="${p.name}">AED Drone</button>
+        <button class="action-terminal-btn bg-slate-700 hover:bg-slate-800 text-white p-1.5 rounded transition-colors text-center" data-action="send-aed" data-person-id="${p.id}" data-person-name="${p.name}">AED Drone</button>
         <button class="action-terminal-btn bg-slate-100 hover:bg-slate-200 text-slate-900 p-1.5 rounded transition-colors text-center" data-action="emergency-contact" data-person-id="${p.id}" data-person-name="${p.name}">Emergency Contact</button>
         <button class="action-terminal-btn bg-slate-100 hover:bg-slate-200 text-slate-900 p-1.5 rounded transition-colors text-center" data-action="request-evac" data-person-id="${p.id}" data-person-name="${p.name}">Med-Evac</button>
         <button class="action-terminal-btn border border-teal-600 text-teal-600 hover:bg-teal-50 p-1.5 rounded transition-colors text-center" data-action="share-vitals" data-person-id="${p.id}" data-person-name="${p.name}">Share Vitals</button>
@@ -244,7 +244,7 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
           enableSearch={true}
           enableControls={true}
           maxMarkers={2000}
-          mapLayers={{ dark: !useSatellite, satellite: useSatellite }}
+          mapLayers={{ light: !useSatellite, satellite: useSatellite }}
           style={{ height: '100%', width: '100%' }}
         >
           <FlyToSelected personnel={personnel} selectedId={selectedId} />
