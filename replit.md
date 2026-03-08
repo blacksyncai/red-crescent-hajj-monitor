@@ -5,13 +5,19 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 
 ## Architecture
 - **Frontend**: React + TypeScript with Tailwind CSS, TanStack React Query for data fetching
-- **Backend**: Express.js with full CRUD REST APIs
-- **Database**: PostgreSQL with Drizzle ORM (groups, personnel, alerts tables)
+- **Backend**: Express.js with full CRUD REST APIs, session-based auth (passport-local + express-session)
+- **Database**: PostgreSQL with Drizzle ORM (users, groups, personnel, alerts tables)
+- **Auth**: Login page gates all access; sessions stored in PostgreSQL via connect-pg-simple
 - **Map**: Leaflet + react-leaflet@4.2.1 (React 18 compatible) for GPS tracking
 - **Charts**: Recharts for vital sign graphs and analytics dashboards
 
+## Default Credentials
+- Admin: username `admin`, password `admin123`
+- Operator: username `operator`, password `operator123`
+
 ## Key Files
-- `shared/schema.ts` - Drizzle schema: groups, personnel (with role, medical fields), alerts tables + Zod insert schemas
+- `shared/schema.ts` - Drizzle schema: users, groups, personnel (with role, medical fields), alerts tables + Zod insert schemas
+- `server/auth.ts` - Passport.js local auth, session setup, password hashing (scrypt), login/logout/me endpoints
 - `server/ai-health.ts` - AI health analysis engine: generates personalized HealthAnalysis from vitals + medical profile
 - `server/storage.ts` - DatabaseStorage class: CRUD ops, getNearestResponders (Haversine), getAnalytics (zone/role/risk stats)
 - `server/routes.ts` - REST API routes including /api/analytics, /api/personnel/:id/nearest-responders
@@ -34,10 +40,14 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - `client/src/components/ui/accordion-multi-level.tsx` - Reusable multi-level accordion component (accordion + collapsible)
 - `client/src/components/register-personnel.tsx` - Registration form: add new pilgrim/staff with watch ID, personal info, medical data, group/zone assignment
 - `client/src/components/groups-panel.tsx` - Group CRUD management panel
+- `client/src/pages/login.tsx` - Login page with glassmorphism styling, username/password form
 - `client/src/components/status-bar.tsx` - Bottom status bar with system indicators
 - `client/src/lib/dashboard-data.ts` - Vital classification utilities, AI insight generation
 
 ## API Endpoints
+- `POST /api/auth/login` - Login with username/password, returns user object + session cookie
+- `POST /api/auth/logout` - Logout, destroys session
+- `GET /api/auth/me` - Get current authenticated user (401 if not logged in)
 - `GET /api/stats` - Aggregate counts (total, active, ok, warning, critical, groupCount)
 - `GET /api/analytics` - Zone stats, role distribution, risk distribution, status breakdown, alert stats, top critical
 - `GET/POST /api/groups` - List/create groups

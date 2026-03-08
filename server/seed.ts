@@ -1,7 +1,8 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
-import { groups, personnel, alerts } from "@shared/schema";
+import { users, groups, personnel, alerts } from "@shared/schema";
 import { count } from "drizzle-orm";
+import { hashPassword } from "./auth";
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const db = drizzle(pool);
@@ -254,6 +255,16 @@ function generatePersonnel(idx: number, groupId: number, region: string, center:
 }
 
 export async function seedDatabase() {
+  const [existingUsers] = await db.select({ count: count() }).from(users);
+  if (!existingUsers || existingUsers.count === 0) {
+    const hashedPw = await hashPassword("admin123");
+    await db.insert(users).values([
+      { username: "admin", password: hashedPw, displayName: "System Administrator", role: "admin" },
+      { username: "operator", password: await hashPassword("operator123"), displayName: "Control Room Operator", role: "operator" },
+    ]);
+    console.log("Created default users (admin/admin123, operator/operator123)");
+  }
+
   const [existing] = await db.select({ count: count() }).from(personnel);
   if (existing && existing.count > 0) {
     console.log(`Database already has ${existing.count} personnel, skipping seed.`);

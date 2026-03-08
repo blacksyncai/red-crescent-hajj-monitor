@@ -3,11 +3,17 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertGroupSchema, insertPersonnelSchema, insertAlertSchema } from "@shared/schema";
 import { generateHealthAnalysis } from "./ai-health";
+import { requireAuth } from "./auth";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  app.use("/api", (req, res, next) => {
+    if (req.path.startsWith("/auth/")) return next();
+    requireAuth(req, res, next);
+  });
+
   app.get("/api/stats", async (_req, res) => {
     const stats = await storage.getStats();
     res.json(stats);

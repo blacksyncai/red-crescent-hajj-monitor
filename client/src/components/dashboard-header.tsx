@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
-import { Activity, Bell, Search, Radio, Zap, Shield } from "lucide-react";
+import { Activity, Bell, Search, Radio, Zap, Shield, LogOut } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 interface DashboardHeaderProps {
   alertCount: number;
@@ -112,6 +113,18 @@ export function DashboardHeader({ alertCount, totalPersonnel, activeTab, onTabCh
             Admin
           </button>
         </Link>
+
+        <button
+          onClick={async () => {
+            await apiRequest("POST", "/api/auth/logout");
+            window.location.reload();
+          }}
+          data-testid="button-logout"
+          className="flex items-center gap-1.5 bg-slate-100 text-slate-600 font-mono text-[10px] uppercase tracking-[1px] px-3 py-1.5 rounded-lg transition-all cursor-pointer hover-elevate border border-slate-200"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          Logout
+        </button>
 
         <div className="flex flex-col items-end" data-testid="text-clock">
           <span className="font-mono text-[13px] text-h-text-bright font-bold tracking-[1px] leading-tight">
