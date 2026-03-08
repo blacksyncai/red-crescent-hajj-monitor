@@ -2,13 +2,14 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Activity, Lock, User, Eye, EyeOff } from "lucide-react";
+import { Activity, Lock, User, Eye, EyeOff, ArrowRight, Heart, Shield, MapPin } from "lucide-react";
 import {
   Form, FormControl, FormField, FormItem, FormLabel, FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { Globe } from "@/components/ui/globe";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -37,7 +38,7 @@ export default function Login({ onLogin }: LoginProps) {
       const res = await apiRequest("POST", "/api/auth/login", data);
       const user = await res.json();
       onLogin(user);
-    } catch (err: any) {
+    } catch {
       toast({ title: "Login Failed", description: "Invalid username or password", variant: "destructive" });
     } finally {
       setIsLoading(false);
@@ -45,29 +46,48 @@ export default function Login({ onLogin }: LoginProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/30 to-slate-100 flex items-center justify-center p-4">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-teal-100/40 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-emerald-100/30 rounded-full blur-3xl" />
-      </div>
-
-      <div className="w-full max-w-md relative" data-testid="login-page">
-        <div className="text-center mb-8">
-          <div className="w-20 h-20 mx-auto mb-4 bg-white rounded-2xl border-2 border-teal-200 shadow-lg flex items-center justify-center">
-            <Activity className="w-10 h-10 text-teal-600" />
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/20 to-white flex flex-col" data-testid="login-page">
+      <nav className="flex items-center justify-between px-8 py-5 border-b border-slate-100 bg-white/60 backdrop-blur-md sticky top-0 z-50">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 bg-teal-600 rounded-xl flex items-center justify-center">
+            <Activity className="w-5 h-5 text-white" />
           </div>
-          <h1 className="font-display font-black text-3xl text-slate-900 tracking-[2px] uppercase" data-testid="text-app-title">
+          <span className="font-display font-black text-lg text-slate-900 tracking-[2px] uppercase" data-testid="text-app-title">
             HealthTrack
-          </h1>
-          <p className="text-sm text-slate-500 font-mono mt-2 tracking-wider uppercase">
-            Hajj Pilgrimage Health Monitoring
-          </p>
+          </span>
         </div>
+        <div className="flex items-center gap-3">
+          <span className="text-xs text-slate-400 font-mono hidden md:block">Ministry of Health - KSA</span>
+        </div>
+      </nav>
 
-        <div className="bg-white/80 backdrop-blur-xl rounded-2xl shadow-xl border border-slate-200 p-8">
+      <section className="relative w-full max-w-6xl mx-auto overflow-hidden rounded-3xl bg-gradient-to-br from-slate-50 to-teal-50/40 border border-slate-200 shadow-xl px-8 py-16 md:px-16 md:py-24 mt-12 mx-6 md:mx-auto">
+        <div className="flex flex-col-reverse items-center justify-between gap-10 md:flex-row">
+          <div className="z-10 max-w-xl text-left">
+            <h1 className="text-4xl md:text-5xl font-display font-black text-slate-900 tracking-[1px] leading-tight" data-testid="text-hero-title">
+              Hajj Health <span className="text-teal-600">Command Center</span>
+            </h1>
+            <p className="text-lg text-slate-500 mt-4 leading-relaxed max-w-md">
+              Real-time pilgrimage health monitoring across all holy sites.
+              AI-powered risk assessment, vital sign tracking, and emergency response coordination for millions of pilgrims.
+            </p>
+            <div className="flex items-center gap-6 mt-6">
+              <StatPill icon={<Heart className="w-3.5 h-3.5 text-rose-500" />} label="Live Vitals" />
+              <StatPill icon={<Shield className="w-3.5 h-3.5 text-teal-500" />} label="AI Risk Scoring" />
+              <StatPill icon={<MapPin className="w-3.5 h-3.5 text-amber-500" />} label="GPS Tracking" />
+            </div>
+          </div>
+          <div className="relative h-[220px] md:h-[300px] w-full max-w-xl">
+            <Globe className="absolute -bottom-24 -right-32 md:-bottom-32 md:-right-40 scale-[1.3] md:scale-150" />
+          </div>
+        </div>
+      </section>
+
+      <section className="max-w-md mx-auto mt-12 mb-16 px-6 w-full">
+        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
           <div className="flex items-center gap-2 mb-6 pb-4 border-b border-slate-100">
             <Lock className="w-4 h-4 text-teal-600" />
-            <span className="font-mono text-xs uppercase tracking-[2px] text-slate-600">Secure Login</span>
+            <span className="font-mono text-xs uppercase tracking-[2px] text-slate-600">Operator Login</span>
           </div>
 
           <Form {...form}>
@@ -124,14 +144,14 @@ export default function Login({ onLogin }: LoginProps) {
                 type="submit"
                 disabled={isLoading}
                 data-testid="button-login"
-                className="w-full h-12 rounded-xl bg-teal-600 text-white font-bold text-sm uppercase tracking-[2px] hover-elevate transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="w-full h-12 rounded-xl bg-teal-600 text-white font-bold text-sm uppercase tracking-[2px] hover:bg-teal-700 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {isLoading ? (
                   <span className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full" />
                 ) : (
                   <>
-                    <Lock className="w-4 h-4" />
-                    Sign In
+                    Access Dashboard
+                    <ArrowRight className="w-4 h-4" />
                   </>
                 )}
               </button>
@@ -139,12 +159,19 @@ export default function Login({ onLogin }: LoginProps) {
           </Form>
         </div>
 
-        <div className="text-center mt-6">
-          <p className="text-xs text-slate-400 font-mono">
-            Ministry of Health - Kingdom of Saudi Arabia
-          </p>
-        </div>
-      </div>
+        <p className="text-center mt-6 text-xs text-slate-400 font-mono">
+          Kingdom of Saudi Arabia - Ministry of Health
+        </p>
+      </section>
+    </div>
+  );
+}
+
+function StatPill({ icon, label }: { icon: React.ReactNode; label: string }) {
+  return (
+    <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-full px-3 py-1.5 shadow-sm">
+      {icon}
+      <span className="text-xs font-mono text-slate-600 font-semibold">{label}</span>
     </div>
   );
 }
