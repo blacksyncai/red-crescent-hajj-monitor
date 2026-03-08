@@ -40,7 +40,9 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - `client/src/components/ui/accordion-multi-level.tsx` - Reusable multi-level accordion component (accordion + collapsible)
 - `client/src/components/register-personnel.tsx` - Registration form: add new pilgrim/staff with watch ID, personal info, medical data, group/zone assignment
 - `client/src/components/groups-panel.tsx` - Group CRUD management panel
-- `client/src/pages/login.tsx` - Login page with glassmorphism styling, username/password form
+- `client/src/pages/login.tsx` - Landing page with globe hero, features section, and login form
+- `client/src/components/ui/globe.tsx` - Interactive 3D globe (cobe) centered on Makkah with pilgrim origin markers
+- `client/src/components/landing-features.tsx` - 2x2 feature grid: dotted map, AI alerts feed, vitals chart, feature cards
 - `client/src/components/status-bar.tsx` - Bottom status bar with system indicators
 - `client/src/lib/dashboard-data.ts` - Vital classification utilities, AI insight generation
 

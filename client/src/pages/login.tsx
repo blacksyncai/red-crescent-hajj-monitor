@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Globe } from "@/components/ui/globe";
+import { LandingFeatures } from "@/components/landing-features";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -56,9 +57,14 @@ export default function Login({ onLogin }: LoginProps) {
             HealthTrack
           </span>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-slate-400 font-mono hidden md:block">Ministry of Health - KSA</span>
-        </div>
+        <button
+          onClick={() => document.getElementById("login")?.scrollIntoView({ behavior: "smooth" })}
+          className="flex items-center gap-2 bg-teal-600 text-white font-mono text-xs uppercase tracking-[1px] px-4 py-2 rounded-lg cursor-pointer hover:bg-teal-700 transition-colors"
+          data-testid="button-nav-login"
+        >
+          <Lock className="w-3.5 h-3.5" />
+          Sign In
+        </button>
       </nav>
 
       <section className="relative w-full max-w-6xl mx-auto overflow-hidden rounded-3xl bg-gradient-to-br from-slate-50 to-teal-50/40 border border-slate-200 shadow-xl px-8 py-16 md:px-16 md:py-24 mt-12 mx-6 md:mx-auto">
@@ -83,7 +89,9 @@ export default function Login({ onLogin }: LoginProps) {
         </div>
       </section>
 
-      <section className="max-w-md mx-auto mt-12 mb-16 px-6 w-full">
+      <LandingFeatures />
+
+      <section className="max-w-md mx-auto mt-12 mb-16 px-6 w-full" id="login">
         <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
           <div className="flex items-center gap-2 mb-6 pb-4 border-b border-slate-100">
             <Lock className="w-4 h-4 text-teal-600" />
