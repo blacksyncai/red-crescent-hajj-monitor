@@ -3,9 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ArrowUpDown, ArrowUp, ArrowDown, Filter, Search,
   Heart, Thermometer, Wind, Shield, MapPin, Stethoscope,
-  ChevronLeft, ChevronRight
+  ChevronLeft, ChevronRight, Sparkles
 } from "lucide-react";
 import type { Personnel } from "@shared/schema";
+import { AiDispatchModal } from "./ai-dispatch-modal";
 
 interface PersonnelTableProps {
   onSelect: (id: number) => void;
@@ -37,6 +38,7 @@ export function PersonnelTable({ onSelect, onDoubleClick, selectedId }: Personne
   const [zoneFilter, setZoneFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(0);
+  const [showDispatch, setShowDispatch] = useState(false);
   const pageSize = 50;
 
   const { data: personnelResult, isLoading } = useQuery<{ data: Personnel[]; total: number }>({
@@ -148,7 +150,15 @@ export function PersonnelTable({ onSelect, onDoubleClick, selectedId }: Personne
           </select>
         </div>
 
-        <div className="ml-auto font-mono text-[11px] text-h-text-dim">
+        <button
+          onClick={() => setShowDispatch(true)}
+          className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-mono text-[10px] font-bold uppercase tracking-wider cursor-pointer hover:from-teal-700 hover:to-emerald-700 transition-all shadow-sm"
+          data-testid="button-ai-suggestion"
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          AI Suggestion
+        </button>
+        <div className="font-mono text-[11px] text-h-text-dim">
           {filtered.length} results
         </div>
       </div>
@@ -275,6 +285,12 @@ export function PersonnelTable({ onSelect, onDoubleClick, selectedId }: Personne
           </button>
         </div>
       )}
+
+      <AiDispatchModal
+        open={showDispatch}
+        onClose={() => setShowDispatch(false)}
+        criticalPersonnel={filtered.filter(p => (p.status === "critical" || p.status === "warning") && p.role === "pilgrim")}
+      />
     </div>
   );
 }

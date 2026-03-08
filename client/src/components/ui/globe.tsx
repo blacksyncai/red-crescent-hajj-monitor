@@ -66,26 +66,33 @@ export function Globe({
     window.addEventListener("resize", onResize);
     onResize();
 
-    const globe = createGlobe(canvasRef.current!, {
-      ...config,
-      width: widthRef.current * 2,
-      height: widthRef.current * 2,
-      onRender: (state) => {
-        if (pointerInteracting.current === null) {
-          phiRef.current += 0.005;
-        }
-        state.phi = phiRef.current + rRef.current;
-        state.width = widthRef.current * 2;
-        state.height = widthRef.current * 2;
-      },
-    });
+    if (!canvasRef.current) return;
 
-    setTimeout(() => {
-      if (canvasRef.current) canvasRef.current.style.opacity = "1";
-    });
+    let globe: ReturnType<typeof createGlobe> | null = null;
+    try {
+      globe = createGlobe(canvasRef.current, {
+        ...config,
+        width: widthRef.current * 2,
+        height: widthRef.current * 2,
+        onRender: (state) => {
+          if (pointerInteracting.current === null) {
+            phiRef.current += 0.005;
+          }
+          state.phi = phiRef.current + rRef.current;
+          state.width = widthRef.current * 2;
+          state.height = widthRef.current * 2;
+        },
+      });
+
+      setTimeout(() => {
+        if (canvasRef.current) canvasRef.current.style.opacity = "1";
+      });
+    } catch {
+      // WebGL not available - gracefully degrade
+    }
 
     return () => {
-      globe.destroy();
+      globe?.destroy();
       window.removeEventListener("resize", onResize);
     };
   }, []);
