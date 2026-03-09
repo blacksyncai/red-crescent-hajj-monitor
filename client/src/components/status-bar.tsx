@@ -1,23 +1,25 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { Wifi, Database, Cpu, BarChart3, Signal } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 interface StatusItem {
-  label: string;
-  status: "green" | "amber" | "red";
+  key: string;
   icon: ReactNode;
+  status: "green" | "amber" | "red";
 }
 
 const statusItems: StatusItem[] = [
-  { label: "Health API", icon: <Wifi className="w-3 h-3" />, status: "green" },
-  { label: "GPS Stream", icon: <Signal className="w-3 h-3" />, status: "green" },
-  { label: "Vitals DB", icon: <Database className="w-3 h-3" />, status: "amber" },
-  { label: "Analytics Engine", icon: <BarChart3 className="w-3 h-3" />, status: "green" },
-  { label: "Edge Computing", icon: <Cpu className="w-3 h-3" />, status: "green" },
+  { key: "Health API", icon: <Wifi className="w-3 h-3" />, status: "green" },
+  { key: "GPS Stream", icon: <Signal className="w-3 h-3" />, status: "green" },
+  { key: "Vitals DB", icon: <Database className="w-3 h-3" />, status: "amber" },
+  { key: "Analytics Engine", icon: <BarChart3 className="w-3 h-3" />, status: "green" },
+  { key: "Edge Computing", icon: <Cpu className="w-3 h-3" />, status: "green" },
 ];
 
 export function StatusBar() {
   const [syncText, setSyncText] = useState("just now");
   const [uptime, setUptime] = useState("00:00:00");
+  const { t } = useI18n();
 
   useEffect(() => {
     let seconds = 0;
@@ -54,19 +56,19 @@ export function StatusBar() {
       </div>
 
       {statusItems.map((item) => (
-        <div key={item.label} className="font-mono text-[10px] text-h-text-dim flex items-center gap-1.5 tracking-[0.5px]">
+        <div key={item.key} className="font-mono text-[10px] text-h-text-dim flex items-center gap-1.5 tracking-[0.5px]">
           <span className={dotColors[item.status]}>{item.icon}</span>
-          <span className="text-h-text">{item.label}</span>
-          <span className={`text-[9px] ${dotColors[item.status]} font-semibold uppercase`}>{statusLabels[item.status]}</span>
+          <span className="text-h-text">{t(item.key)}</span>
+          <span className={`text-[9px] ${dotColors[item.status]} font-semibold uppercase`}>{t(statusLabels[item.status])}</span>
         </div>
       ))}
 
       <div className="ml-auto flex items-center gap-4">
         <div className="font-mono text-[10px] text-h-text-dim tracking-[0.5px]" data-testid="text-uptime">
-          Uptime: <span className="text-h-teal font-semibold">{uptime}</span>
+          {t("Uptime")}: <span className="text-h-teal font-semibold">{uptime}</span>
         </div>
         <div className="font-mono text-[10px] text-h-text-dim tracking-[0.5px]" data-testid="text-last-sync">
-          Last sync: <span className="text-h-text font-semibold">{syncText}</span>
+          {t("Last sync")}: <span className="text-h-text font-semibold">{syncText}</span>
         </div>
       </div>
     </div>

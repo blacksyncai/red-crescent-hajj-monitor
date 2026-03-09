@@ -7,6 +7,7 @@ import {
   Phone, Globe, Brain, Flame, Droplet, ShieldAlert, Sparkles,
 } from "lucide-react";
 import type { Personnel } from "@shared/schema";
+import { useI18n } from "@/lib/i18n";
 import {
   getVitalClass,
   getSpO2Class,
@@ -35,6 +36,7 @@ interface DetailPanelProps {
 }
 
 export function DetailPanel({ person, isLoading }: DetailPanelProps) {
+  const { t } = useI18n();
   if (isLoading) {
     return (
       <div className="flex-1 p-3 animate-pulse space-y-3">
@@ -53,10 +55,10 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
           <User className="w-6 h-6 text-slate-300" />
         </div>
         <p className="font-mono text-xs text-h-text-dim tracking-[1px] text-center">
-          SELECT A PERSON TO VIEW DETAILS
+          {t("Select a person to view details").toUpperCase()}
         </p>
         <p className="font-mono text-[9px] text-h-text-dim/60 text-center">
-          Click on a marker or personnel card
+          {t("Click on a row in the table or a marker on the map")}
         </p>
       </div>
     );
@@ -87,14 +89,14 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
         </div>
         <div className="flex gap-3 mt-1.5 flex-wrap">
           <MetaItem label="ID" value={p.externalId} />
-          <MetaItem label="Age" value={`${p.age}`} />
-          <MetaItem label="Gender" value={p.gender === "M" ? "Male" : "Female"} />
-          {p.bloodType && <MetaItem label="Blood" value={p.bloodType} highlight />}
+          <MetaItem label={t("Age")} value={`${p.age}`} />
+          <MetaItem label={t("Gender")} value={p.gender === "M" ? t("Male") : t("Female")} />
+          {p.bloodType && <MetaItem label={t("Blood Type")} value={p.bloodType} highlight />}
         </div>
         <div className="flex gap-3 mt-1 flex-wrap">
-          {p.zone && <MetaItem label="Zone" value={p.zone} />}
-          <MetaItem label="Role" value={p.role.charAt(0).toUpperCase() + p.role.slice(1)} />
-          <MetaItem label="Duration" value={`${p.shiftHours}h active`} />
+          {p.zone && <MetaItem label={t("Zone")} value={p.zone} />}
+          <MetaItem label={t("Role")} value={t(p.role.charAt(0).toUpperCase() + p.role.slice(1))} />
+          <MetaItem label={t("Duration")} value={`${p.shiftHours}h ${t("active")}`} />
         </div>
       </div>
 
@@ -104,8 +106,8 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
             <AlertTriangle className="w-4 h-4 text-rose-600" />
           </div>
           <div>
-            <div className="font-display font-bold text-xs text-rose-700 tracking-[1px]">FALL DETECTED</div>
-            <div className="text-[10px] text-rose-500 font-mono">Immediate medical review required</div>
+            <div className="font-display font-bold text-xs text-rose-700 tracking-[1px]">{t("FALL DETECTED")}</div>
+            <div className="text-[10px] text-rose-500 font-mono">{t("Immediate medical review required")}</div>
           </div>
         </div>
       )}
@@ -113,9 +115,9 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
       <div className="grid grid-cols-2 gap-2 p-3" data-testid="vitals-grid">
         <VitalCard
           icon={<Heart className="w-4 h-4" />}
-          label="Heart Rate"
+          label={t("Heart Rate")}
           value={`${p.hr}`}
-          unit="BPM"
+          unit={t("BPM")}
           trend={p.hr > 130 ? "CRITICAL" : p.hr > 100 ? "HIGH" : "NORMAL"}
           trendDir={p.hr > 100 ? "up" : "stable"}
           statusClass={getVitalClass(p.hr, 100, 130)}
@@ -124,7 +126,7 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
         />
         <VitalCard
           icon={<Wind className="w-4 h-4" />}
-          label="SpO2 Oxygen"
+          label={t("SpO2 Oxygen")}
           value={`${p.spo2}`}
           unit="% Saturation"
           trend={p.spo2 < 92 ? "CRITICAL" : p.spo2 < 95 ? "LOW" : "NORMAL"}
@@ -135,7 +137,7 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
         />
         <VitalCard
           icon={<Thermometer className="w-4 h-4" />}
-          label="Temperature"
+          label={t("Temperature")}
           value={`${p.temp}`}
           unit={"\u00B0C Body Temp"}
           trend={p.temp > 38.0 ? "FEVER" : p.temp > 37.5 ? "ELEVATED" : "NORMAL"}
@@ -146,7 +148,7 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
         />
         <VitalCard
           icon={<Droplets className="w-4 h-4" />}
-          label="Blood Pressure"
+          label={t("Blood Pressure")}
           value={p.bp}
           unit="mmHg sys/dia"
           trend="Monitoring"
@@ -158,7 +160,7 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
         />
         <VitalCard
           icon={<Footprints className="w-4 h-4" />}
-          label="Steps Today"
+          label={t("Steps Today")}
           value={p.steps.toLocaleString()}
           unit="Steps counted"
           trend="Activity level"
@@ -170,7 +172,7 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
         />
         <VitalCard
           icon={<BatteryMedium className="w-4 h-4" />}
-          label="Device Battery"
+          label={t("Device Battery")}
           value={`${p.battery}`}
           unit="% Remaining"
           trend={p.battery < 25 ? "LOW" : p.battery < 50 ? "MODERATE" : "OK"}
@@ -210,7 +212,7 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
       <div className="p-3 border-t border-h-border">
         <div className="flex items-center justify-between mb-2">
           <span className="font-mono text-[9px] text-h-text-dim tracking-[1.5px] uppercase">
-            Heart Rate Trend -- Last 30 Min
+            {t("Heart Rate Trend")}
           </span>
           <span className="font-mono text-[9px] text-emerald-500 flex items-center gap-1">
             <span className="w-1 h-1 rounded-full bg-emerald-500 animate-live-pulse" />
@@ -241,30 +243,31 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
 }
 
 function MedicalProfileSection({ person: p }: { person: Personnel }) {
+  const { t } = useI18n();
   return (
     <div className="p-3 border-t border-h-border" data-testid="medical-profile">
       <div className="flex items-center gap-1.5 mb-2">
         <FileText className="w-3 h-3 text-h-teal" />
-        <span className="font-mono text-[10px] tracking-[2px] text-h-teal uppercase">Medical Profile</span>
+        <span className="font-mono text-[10px] tracking-[2px] text-h-teal uppercase">{t("Medical Profile")}</span>
       </div>
       <div className="space-y-2">
         {p.illnesses && (
-          <MedicalRow icon={<ShieldAlert className="w-3 h-3 text-rose-500" />} label="Conditions" value={p.illnesses} />
+          <MedicalRow icon={<ShieldAlert className="w-3 h-3 text-rose-500" />} label={t("Conditions")} value={p.illnesses} />
         )}
         {p.medications && (
-          <MedicalRow icon={<Pill className="w-3 h-3 text-violet-500" />} label="Medications" value={p.medications} />
+          <MedicalRow icon={<Pill className="w-3 h-3 text-violet-500" />} label={t("Medications")} value={p.medications} />
         )}
         {p.medicalHistory && (
-          <MedicalRow icon={<FileText className="w-3 h-3 text-slate-500" />} label="History" value={p.medicalHistory} />
+          <MedicalRow icon={<FileText className="w-3 h-3 text-slate-500" />} label={t("History")} value={p.medicalHistory} />
         )}
         {p.nationality && (
-          <MedicalRow icon={<Globe className="w-3 h-3 text-blue-500" />} label="Nationality" value={p.nationality} />
+          <MedicalRow icon={<Globe className="w-3 h-3 text-blue-500" />} label={t("Nationality")} value={p.nationality} />
         )}
         {p.address && (
-          <MedicalRow icon={<MapPin className="w-3 h-3 text-amber-500" />} label="Address" value={p.address} />
+          <MedicalRow icon={<MapPin className="w-3 h-3 text-amber-500" />} label={t("Address")} value={p.address} />
         )}
         {p.emergencyContact && (
-          <MedicalRow icon={<Phone className="w-3 h-3 text-emerald-500" />} label="Emergency" value={p.emergencyContact} />
+          <MedicalRow icon={<Phone className="w-3 h-3 text-emerald-500" />} label={t("Emergency Contact")} value={p.emergencyContact} />
         )}
       </div>
     </div>
@@ -284,6 +287,7 @@ function MedicalRow({ icon, label, value }: { icon: ReactNode; label: string; va
 }
 
 function AiHealthAnalysisSection({ personId }: { personId: number }) {
+  const { t } = useI18n();
   const { data: analysis, isLoading } = useQuery<HealthAnalysis>({
     queryKey: ["/api/personnel", personId, "health-analysis"],
   });
@@ -321,7 +325,7 @@ function AiHealthAnalysisSection({ personId }: { personId: number }) {
       <div className="flex items-center justify-between mb-2">
         <span className="font-mono text-[10px] tracking-[2px] text-h-teal uppercase flex items-center gap-1.5">
           <Brain className="w-3 h-3" />
-          AI Health Analysis
+          {t("AI Health Analysis")}
           <Sparkles className="w-2.5 h-2.5 text-amber-500 animate-subtle-breathe" />
         </span>
         <span className={`font-mono text-[9px] px-2 py-0.5 rounded-full border font-bold ${priorityColors[analysis.priorityLevel] || ""}`}>
@@ -337,14 +341,14 @@ function AiHealthAnalysisSection({ personId }: { personId: number }) {
         <div className={`flex-1 rounded-lg p-2 border ${hc.bg} ${hc.border}`}>
           <div className="flex items-center gap-1 mb-0.5">
             <Flame className="w-3 h-3 text-orange-500" />
-            <span className="font-mono text-[9px] uppercase tracking-wider text-h-text-dim">Heat Risk</span>
+            <span className="font-mono text-[9px] uppercase tracking-wider text-h-text-dim">{t("Heat Risk")}</span>
           </div>
           <span className={`font-mono text-xs font-bold uppercase ${hc.text}`}>{analysis.heatRiskLevel}</span>
         </div>
         <div className="flex-1 rounded-lg p-2 border bg-blue-50 border-blue-200">
           <div className="flex items-center gap-1 mb-0.5">
             <Droplet className="w-3 h-3 text-blue-500" />
-            <span className="font-mono text-[9px] uppercase tracking-wider text-h-text-dim">Dehydration</span>
+            <span className="font-mono text-[9px] uppercase tracking-wider text-h-text-dim">{t("Dehydration")}</span>
           </div>
           <span className="font-mono text-[10px] font-semibold text-blue-700 leading-tight">{analysis.dehydrationRisk.split(" — ")[0]}</span>
         </div>
@@ -352,7 +356,7 @@ function AiHealthAnalysisSection({ personId }: { personId: number }) {
 
       {analysis.riskFactors.length > 0 && analysis.riskFactors[0] !== "No significant risk factors identified at this time" && (
         <div className="mb-2">
-          <div className="font-mono text-[9px] text-rose-600 uppercase tracking-wider mb-1 font-semibold">Risk Factors</div>
+          <div className="font-mono text-[9px] text-rose-600 uppercase tracking-wider mb-1 font-semibold">{t("Risk Factors")}</div>
           <div className="space-y-1">
             {analysis.riskFactors.slice(0, 3).map((rf, i) => (
               <div key={i} className="text-[10px] text-h-text leading-snug pl-3 border-l-2 border-rose-200 bg-rose-50/50 rounded-r-md py-1 pr-2">
@@ -365,7 +369,7 @@ function AiHealthAnalysisSection({ personId }: { personId: number }) {
 
       {analysis.medicationInteractions.length > 0 && (
         <div className="mb-2">
-          <div className="font-mono text-[9px] text-violet-600 uppercase tracking-wider mb-1 font-semibold">Medication Alerts</div>
+          <div className="font-mono text-[9px] text-violet-600 uppercase tracking-wider mb-1 font-semibold">{t("Medication Alerts")}</div>
           <div className="space-y-1">
             {analysis.medicationInteractions.map((mi, i) => (
               <div key={i} className="text-[10px] text-h-text leading-snug pl-3 border-l-2 border-violet-200 bg-violet-50/50 rounded-r-md py-1 pr-2">
@@ -378,7 +382,7 @@ function AiHealthAnalysisSection({ personId }: { personId: number }) {
 
       {analysis.recommendations.length > 0 && (
         <div>
-          <div className="font-mono text-[9px] text-teal-600 uppercase tracking-wider mb-1 font-semibold">Recommendations</div>
+          <div className="font-mono text-[9px] text-teal-600 uppercase tracking-wider mb-1 font-semibold">{t("Recommendations")}</div>
           <div className="space-y-1">
             {analysis.recommendations.slice(0, 3).map((rec, i) => (
               <div key={i} className="text-[10px] text-h-text leading-snug pl-3 border-l-2 border-teal-200 bg-teal-50/50 rounded-r-md py-1 pr-2">

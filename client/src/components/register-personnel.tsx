@@ -7,6 +7,7 @@ import {
   UserPlus, Watch, User, Heart, MapPin, Phone, Globe,
   Pill, FileText, ShieldAlert, CheckCircle, AlertTriangle,
 } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 import {
   Form, FormControl, FormField, FormItem, FormLabel, FormMessage,
 } from "@/components/ui/form";
@@ -42,6 +43,7 @@ const BLOOD_TYPES = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 const ZONES = ["Mina", "Arafat", "Muzdalifah", "Grand Mosque", "Jamarat"];
 
 export function RegisterPersonnel() {
+  const { t } = useI18n();
   const { toast } = useToast();
   const [success, setSuccess] = useState(false);
 
@@ -125,9 +127,9 @@ export function RegisterPersonnel() {
           </div>
           <div>
             <h2 className="font-display font-bold text-xl text-slate-900 tracking-[1px] uppercase" data-testid="text-register-title">
-              Register New Person
+              {t("Register New Person")}
             </h2>
-            <p className="text-sm text-slate-500 font-mono">Add a pilgrim or medical staff member and assign their watch device</p>
+            <p className="text-sm text-slate-500 font-mono">{t("Add a pilgrim or medical staff member")}</p>
           </div>
         </div>
 
@@ -346,7 +348,7 @@ export function RegisterPersonnel() {
                 data-testid="button-clear-form"
                 className="px-6 py-3 rounded-xl text-sm font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200 hover-elevate transition-colors cursor-pointer"
               >
-                Clear Form
+                {t("Clear Form")}
               </button>
               <button
                 type="submit"
@@ -359,7 +361,7 @@ export function RegisterPersonnel() {
                 ) : (
                   <UserPlus className="w-4 h-4" />
                 )}
-                Register Person
+                {t("Register Person")}
               </button>
             </div>
           </form>

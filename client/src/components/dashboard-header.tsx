@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
-import { Activity, Bell, Search, Radio, Zap, Shield, LogOut } from "lucide-react";
+import { Activity, Bell, Search, Radio, Zap, Shield, LogOut, Languages } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import { useI18n } from "@/lib/i18n";
 
 interface DashboardHeaderProps {
   alertCount: number;
@@ -17,6 +18,7 @@ export function DashboardHeader({ alertCount, totalPersonnel, activeTab, onTabCh
   const [time, setTime] = useState("");
   const [date, setDate] = useState("");
   const [searchValue, setSearchValue] = useState("");
+  const { t, lang, toggleLang } = useI18n();
 
   useEffect(() => {
     const update = () => {
@@ -47,10 +49,10 @@ export function DashboardHeader({ alertCount, totalPersonnel, activeTab, onTabCh
         </div>
         <div className="flex flex-col">
           <span className="font-display font-bold text-[15px] tracking-[2px] text-h-text-bright uppercase" data-testid="text-logo-title">
-            Red Crescent
+            {t("Red Crescent")}
           </span>
           <span className="font-mono text-[9px] text-h-text-dim tracking-[1.5px] uppercase">
-            Hajj Health Command Center
+            {t("Hajj Health Command Center")}
           </span>
         </div>
       </div>
@@ -67,7 +69,7 @@ export function DashboardHeader({ alertCount, totalPersonnel, activeTab, onTabCh
                 : "text-h-text-dim bg-transparent border border-transparent hover:text-h-text-bright"
             }`}
           >
-            {tab}
+            {t(tab)}
           </button>
         ))}
       </div>
@@ -77,7 +79,7 @@ export function DashboardHeader({ alertCount, totalPersonnel, activeTab, onTabCh
           <Search className="w-3.5 h-3.5 text-h-text-dim absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="search"
-            placeholder="Search..."
+            placeholder={t("Search...")}
             value={searchValue}
             onChange={(e) => handleSearchChange(e.target.value)}
             data-testid="input-search"
@@ -85,12 +87,22 @@ export function DashboardHeader({ alertCount, totalPersonnel, activeTab, onTabCh
           />
         </div>
 
+        <button
+          onClick={toggleLang}
+          data-testid="button-lang-toggle"
+          className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-mono text-[10px] font-bold text-h-text tracking-[1px] cursor-pointer hover:bg-slate-100 transition-colors"
+          title={lang === "en" ? "Switch to Arabic" : "التبديل إلى الإنجليزية"}
+        >
+          <Languages className="w-3.5 h-3.5 text-h-teal" />
+          {lang === "en" ? "عربي" : "EN"}
+        </button>
+
         <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1" data-testid="live-badge">
           <div className="relative flex items-center justify-center">
             <div className="w-2 h-2 bg-emerald-500 rounded-full" />
             <div className="absolute w-2 h-2 bg-emerald-400 rounded-full animate-pulse-ring" />
           </div>
-          <span className="font-mono text-[10px] text-emerald-700 font-bold tracking-[1.5px]">LIVE</span>
+          <span className="font-mono text-[10px] text-emerald-700 font-bold tracking-[1.5px]">{t("LIVE")}</span>
           <Radio className="w-3 h-3 text-emerald-500 animate-subtle-breathe" />
         </div>
 
@@ -104,13 +116,13 @@ export function DashboardHeader({ alertCount, totalPersonnel, activeTab, onTabCh
         <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1" data-testid="text-personnel-count">
           <Zap className="w-3 h-3 text-h-teal" />
           <span className="font-mono text-[11px] text-h-text font-semibold">{totalPersonnel}</span>
-          <span className="font-mono text-[9px] text-h-text-dim uppercase">tracked</span>
+          <span className="font-mono text-[9px] text-h-text-dim uppercase">{t("tracked")}</span>
         </div>
 
         <Link href="/admin" data-testid="link-admin">
           <button className="flex items-center gap-1.5 bg-slate-700 text-white font-mono text-[10px] uppercase tracking-[1px] px-3 py-1.5 rounded-lg transition-all cursor-pointer hover-elevate">
             <Shield className="w-3.5 h-3.5" />
-            Admin
+            {t("Admin")}
           </button>
         </Link>
 
@@ -123,7 +135,7 @@ export function DashboardHeader({ alertCount, totalPersonnel, activeTab, onTabCh
           className="flex items-center gap-1.5 bg-slate-100 text-slate-600 font-mono text-[10px] uppercase tracking-[1px] px-3 py-1.5 rounded-lg transition-all cursor-pointer hover-elevate border border-slate-200"
         >
           <LogOut className="w-3.5 h-3.5" />
-          Logout
+          {t("Logout")}
         </button>
 
         <div className="flex flex-col items-end" data-testid="text-clock">

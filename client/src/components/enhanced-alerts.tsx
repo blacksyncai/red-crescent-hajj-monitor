@@ -6,8 +6,10 @@ import {
   AlertTriangle, CircleAlert, Bell, Check, CheckCheck,
   Filter, Clock, Shield
 } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 export function EnhancedAlerts() {
+  const { t } = useI18n();
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [ackFilter, setAckFilter] = useState<string>("unacknowledged");
 
@@ -73,11 +75,11 @@ export function EnhancedAlerts() {
   return (
     <div className="flex-1 flex flex-col overflow-hidden" data-testid="enhanced-alerts">
       <div className="grid grid-cols-5 gap-3 p-4 bg-h-surface border-b border-h-border flex-shrink-0">
-        <StatCard label="Total" value={stats.total} icon={<Bell className="w-4 h-4" />} color="text-h-text-bright" bg="bg-h-surface2" />
-        <StatCard label="Critical" value={stats.critical} icon={<CircleAlert className="w-4 h-4" />} color="text-h-rose" bg="bg-h-rose/5" />
-        <StatCard label="Warning" value={stats.warning} icon={<AlertTriangle className="w-4 h-4" />} color="text-h-amber" bg="bg-h-amber/5" />
-        <StatCard label="Acknowledged" value={stats.acknowledged} icon={<Check className="w-4 h-4" />} color="text-h-emerald" bg="bg-h-emerald/5" />
-        <StatCard label="Pending" value={stats.unacknowledged} icon={<Shield className="w-4 h-4" />} color={stats.unacknowledged > 0 ? "text-h-rose" : "text-h-emerald"} bg={stats.unacknowledged > 0 ? "bg-h-rose/5" : "bg-h-emerald/5"} />
+        <StatCard label={t("Total Personnel")} value={stats.total} icon={<Bell className="w-4 h-4" />} color="text-h-text-bright" bg="bg-h-surface2" />
+        <StatCard label={t("Critical")} value={stats.critical} icon={<CircleAlert className="w-4 h-4" />} color="text-h-rose" bg="bg-h-rose/5" />
+        <StatCard label={t("Warning")} value={stats.warning} icon={<AlertTriangle className="w-4 h-4" />} color="text-h-amber" bg="bg-h-amber/5" />
+        <StatCard label={t("Acknowledged")} value={stats.acknowledged} icon={<Check className="w-4 h-4" />} color="text-h-emerald" bg="bg-h-emerald/5" />
+        <StatCard label={t("Pending Only")} value={stats.unacknowledged} icon={<Shield className="w-4 h-4" />} color={stats.unacknowledged > 0 ? "text-h-rose" : "text-h-emerald"} bg={stats.unacknowledged > 0 ? "bg-h-rose/5" : "bg-h-emerald/5"} />
       </div>
 
       <div className="flex items-center gap-3 px-4 py-2.5 bg-h-surface border-b border-h-border flex-shrink-0">
@@ -89,9 +91,9 @@ export function EnhancedAlerts() {
           data-testid="select-alert-type"
           className="bg-h-surface2 border border-h-border rounded-md px-2 py-1.5 text-xs text-h-text-bright font-mono focus:outline-none focus:border-h-teal"
         >
-          <option value="all">All Types</option>
-          <option value="critical">Critical Only</option>
-          <option value="warning">Warning Only</option>
+          <option value="all">{t("All Types")}</option>
+          <option value="critical">{t("Critical Only")}</option>
+          <option value="warning">{t("Warning Only")}</option>
         </select>
 
         <select
@@ -100,9 +102,9 @@ export function EnhancedAlerts() {
           data-testid="select-alert-ack"
           className="bg-h-surface2 border border-h-border rounded-md px-2 py-1.5 text-xs text-h-text-bright font-mono focus:outline-none focus:border-h-teal"
         >
-          <option value="all">All Alerts</option>
-          <option value="unacknowledged">Pending Only</option>
-          <option value="acknowledged">Acknowledged</option>
+          <option value="all">{t("All Types")}</option>
+          <option value="unacknowledged">{t("Pending Only")}</option>
+          <option value="acknowledged">{t("Acknowledged")}</option>
         </select>
 
         {unacknowledgedIds.length > 0 && (
@@ -113,7 +115,7 @@ export function EnhancedAlerts() {
             className="ml-auto font-mono text-[10px] px-3 py-1.5 rounded-md cursor-pointer uppercase tracking-[0.5px] border transition-all bg-h-teal/10 border-h-teal-dim text-h-teal hover-elevate flex items-center gap-1.5 disabled:opacity-50"
           >
             <CheckCheck className="w-3.5 h-3.5" />
-            Acknowledge All ({unacknowledgedIds.length})
+            {t("Acknowledge All")} ({unacknowledgedIds.length})
           </button>
         )}
 
@@ -135,7 +137,7 @@ export function EnhancedAlerts() {
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
             <Check className="w-10 h-10 text-h-emerald" />
-            <p className="font-mono text-sm text-h-text-dim">No alerts match your filters</p>
+            <p className="font-mono text-sm text-h-text-dim">{t("No active alerts")}</p>
           </div>
         ) : (
           <div className="space-y-2 max-w-4xl mx-auto">
@@ -199,7 +201,7 @@ export function EnhancedAlerts() {
                         className="font-mono text-[10px] px-2.5 py-1 rounded cursor-pointer uppercase tracking-[0.5px] border transition-all bg-h-teal/10 border-h-teal-dim text-h-teal hover-elevate flex items-center gap-1"
                       >
                         <Check className="w-3 h-3" />
-                        Acknowledge
+                        {t("Acknowledge")}
                       </button>
                     )}
                   </div>

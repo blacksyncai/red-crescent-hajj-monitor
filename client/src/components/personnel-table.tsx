@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import type { Personnel } from "@shared/schema";
 import { AiDispatchModal } from "./ai-dispatch-modal";
+import { useI18n } from "@/lib/i18n";
 
 interface PersonnelTableProps {
   onSelect: (id: number) => void;
@@ -31,6 +32,7 @@ const STATUS_STYLES: Record<string, { bg: string; text: string }> = {
 };
 
 export function PersonnelTable({ onSelect, onDoubleClick, selectedId }: PersonnelTableProps) {
+  const { t } = useI18n();
   const [sortField, setSortField] = useState<SortField>("riskScore");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -104,7 +106,7 @@ export function PersonnelTable({ onSelect, onDoubleClick, selectedId }: Personne
           <Search className="w-3.5 h-3.5 text-h-text-dim absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search name or ID..."
+            placeholder={t("Search name or ID...")}
             value={searchQuery}
             onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }}
             data-testid="input-table-search"
@@ -120,10 +122,10 @@ export function PersonnelTable({ onSelect, onDoubleClick, selectedId }: Personne
             data-testid="select-status-filter"
             className="bg-h-surface2 border border-h-border rounded-md px-2 py-1.5 text-xs text-h-text-bright font-mono focus:outline-none focus:border-h-teal"
           >
-            <option value="all">All Status</option>
-            <option value="ok">Normal</option>
-            <option value="warning">Warning</option>
-            <option value="critical">Critical</option>
+            <option value="all">{t("All Status")}</option>
+            <option value="ok">{t("Normal")}</option>
+            <option value="warning">{t("Warning")}</option>
+            <option value="critical">{t("Critical")}</option>
           </select>
 
           <select
@@ -132,11 +134,11 @@ export function PersonnelTable({ onSelect, onDoubleClick, selectedId }: Personne
             data-testid="select-role-filter"
             className="bg-h-surface2 border border-h-border rounded-md px-2 py-1.5 text-xs text-h-text-bright font-mono focus:outline-none focus:border-h-teal"
           >
-            <option value="all">All Roles</option>
-            <option value="pilgrim">Pilgrims</option>
-            <option value="paramedic">Paramedics</option>
-            <option value="doctor">Doctors</option>
-            <option value="nurse">Nurses</option>
+            <option value="all">{t("All Roles")}</option>
+            <option value="pilgrim">{t("Pilgrims")}</option>
+            <option value="paramedic">{t("Paramedics")}</option>
+            <option value="doctor">{t("Doctors")}</option>
+            <option value="nurse">{t("Nurses")}</option>
           </select>
 
           <select
@@ -145,7 +147,7 @@ export function PersonnelTable({ onSelect, onDoubleClick, selectedId }: Personne
             data-testid="select-zone-filter"
             className="bg-h-surface2 border border-h-border rounded-md px-2 py-1.5 text-xs text-h-text-bright font-mono focus:outline-none focus:border-h-teal"
           >
-            <option value="all">All Zones</option>
+            <option value="all">{t("All Zones")}</option>
             {zones.map(z => <option key={z} value={z!}>{z}</option>)}
           </select>
         </div>
@@ -156,10 +158,10 @@ export function PersonnelTable({ onSelect, onDoubleClick, selectedId }: Personne
           data-testid="button-ai-suggestion"
         >
           <Sparkles className="w-3.5 h-3.5" />
-          AI Suggestion
+          {t("AI Suggestion")}
         </button>
         <div className="font-mono text-[11px] text-h-text-dim">
-          {filtered.length} results
+          {filtered.length} {t("results")}
         </div>
       </div>
 
@@ -167,23 +169,23 @@ export function PersonnelTable({ onSelect, onDoubleClick, selectedId }: Personne
         <table className="w-full text-xs font-mono" data-testid="data-table">
           <thead className="bg-h-surface2 sticky top-0 z-10">
             <tr className="text-left">
-              <Th field="name" current={sortField} dir={sortDir} onSort={toggleSort}>Name</Th>
-              <Th field="role" current={sortField} dir={sortDir} onSort={toggleSort}>Role</Th>
-              <Th field="status" current={sortField} dir={sortDir} onSort={toggleSort}>Status</Th>
-              <Th field="zone" current={sortField} dir={sortDir} onSort={toggleSort}>Zone</Th>
+              <Th field="name" current={sortField} dir={sortDir} onSort={toggleSort}>{t("Name")}</Th>
+              <Th field="role" current={sortField} dir={sortDir} onSort={toggleSort}>{t("Role")}</Th>
+              <Th field="status" current={sortField} dir={sortDir} onSort={toggleSort}>{t("Status")}</Th>
+              <Th field="zone" current={sortField} dir={sortDir} onSort={toggleSort}>{t("Zone")}</Th>
               <Th field="hr" current={sortField} dir={sortDir} onSort={toggleSort}>
-                <Heart className="w-3 h-3 inline mr-1" />HR
+                <Heart className="w-3 h-3 inline mr-1" />{t("HR")}
               </Th>
               <Th field="spo2" current={sortField} dir={sortDir} onSort={toggleSort}>
-                <Wind className="w-3 h-3 inline mr-1" />SpO2
+                <Wind className="w-3 h-3 inline mr-1" />{t("SpO2")}
               </Th>
               <Th field="temp" current={sortField} dir={sortDir} onSort={toggleSort}>
-                <Thermometer className="w-3 h-3 inline mr-1" />Temp
+                <Thermometer className="w-3 h-3 inline mr-1" />{t("Temp")}
               </Th>
               <Th field="riskScore" current={sortField} dir={sortDir} onSort={toggleSort}>
-                <Shield className="w-3 h-3 inline mr-1" />Risk
+                <Shield className="w-3 h-3 inline mr-1" />{t("Risk")}
               </Th>
-              <Th field="battery" current={sortField} dir={sortDir} onSort={toggleSort}>Battery</Th>
+              <Th field="battery" current={sortField} dir={sortDir} onSort={toggleSort}>{t("Battery")}</Th>
             </tr>
           </thead>
           <tbody>
@@ -270,10 +272,10 @@ export function PersonnelTable({ onSelect, onDoubleClick, selectedId }: Personne
             className="font-mono text-[10px] px-2 py-1 rounded border border-h-border text-h-text-dim disabled:opacity-30 hover:bg-h-surface2 cursor-pointer"
             data-testid="button-prev-page"
           >
-            <ChevronLeft className="w-3 h-3 inline" /> Prev
+            <ChevronLeft className="w-3 h-3 inline" /> {t("Prev")}
           </button>
           <span className="font-mono text-[10px] text-h-text-dim">
-            Page {page + 1} of {totalPages}
+            {t("Page")} {page + 1} {t("of")} {totalPages}
           </span>
           <button
             onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
@@ -281,7 +283,7 @@ export function PersonnelTable({ onSelect, onDoubleClick, selectedId }: Personne
             className="font-mono text-[10px] px-2 py-1 rounded border border-h-border text-h-text-dim disabled:opacity-30 hover:bg-h-surface2 cursor-pointer"
             data-testid="button-next-page"
           >
-            Next <ChevronRight className="w-3 h-3 inline" />
+            {t("Next")} <ChevronRight className="w-3 h-3 inline" />
           </button>
         </div>
       )}

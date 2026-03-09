@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Activity, Lock, User, Eye, EyeOff, ArrowRight, Heart, Shield, MapPin } from "lucide-react";
+import { Activity, Lock, User, Eye, EyeOff, ArrowRight, Heart, Shield, MapPin, Languages } from "lucide-react";
 import {
   Form, FormControl, FormField, FormItem, FormLabel, FormMessage,
 } from "@/components/ui/form";
@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Globe } from "@/components/ui/globe";
 import { LandingFeatures } from "@/components/landing-features";
+import { useI18n } from "@/lib/i18n";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -27,6 +28,7 @@ export default function Login({ onLogin }: LoginProps) {
   const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const { t, lang, toggleLang } = useI18n();
 
   const form = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -54,33 +56,42 @@ export default function Login({ onLogin }: LoginProps) {
             <Activity className="w-5 h-5 text-white" />
           </div>
           <span className="font-display font-black text-lg text-slate-900 tracking-[2px] uppercase" data-testid="text-app-title">
-            Red Crescent
+            {t("Red Crescent")}
           </span>
         </div>
-        <button
-          onClick={() => document.getElementById("login")?.scrollIntoView({ behavior: "smooth" })}
-          className="flex items-center gap-2 bg-teal-600 text-white font-mono text-xs uppercase tracking-[1px] px-4 py-2 rounded-lg cursor-pointer hover:bg-teal-700 transition-colors"
-          data-testid="button-nav-login"
-        >
-          <Lock className="w-3.5 h-3.5" />
-          Sign In
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={toggleLang}
+            data-testid="button-landing-lang-toggle"
+            className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-3 py-2 font-mono text-xs font-bold text-slate-600 cursor-pointer hover:bg-slate-50 transition-colors"
+          >
+            <Languages className="w-3.5 h-3.5 text-teal-600" />
+            {lang === "en" ? "عربي" : "EN"}
+          </button>
+          <button
+            onClick={() => document.getElementById("login")?.scrollIntoView({ behavior: "smooth" })}
+            className="flex items-center gap-2 bg-teal-600 text-white font-mono text-xs uppercase tracking-[1px] px-4 py-2 rounded-lg cursor-pointer hover:bg-teal-700 transition-colors"
+            data-testid="button-nav-login"
+          >
+            <Lock className="w-3.5 h-3.5" />
+            {t("Sign In")}
+          </button>
+        </div>
       </nav>
 
       <section className="relative w-full max-w-6xl mx-auto overflow-hidden rounded-3xl bg-gradient-to-br from-slate-50 to-teal-50/40 border border-slate-200 shadow-xl px-8 py-16 md:px-16 md:py-24 mt-12 mx-6 md:mx-auto">
         <div className="flex flex-col-reverse items-center justify-between gap-10 md:flex-row">
           <div className="z-10 max-w-xl text-left">
             <h1 className="text-4xl md:text-5xl font-display font-black text-slate-900 tracking-[1px] leading-tight" data-testid="text-hero-title">
-              Red Crescent <span className="text-teal-600">Command Center</span>
+              {t("Red Crescent")} <span className="text-teal-600">{t("Command Center")}</span>
             </h1>
             <p className="text-lg text-slate-500 mt-4 leading-relaxed max-w-md">
-              Real-time pilgrimage health monitoring across all holy sites.
-              AI-powered risk assessment, vital sign tracking, and emergency response coordination for millions of pilgrims.
+              {t("Real-time pilgrimage health monitoring across all holy sites. AI-powered risk assessment, vital sign tracking, and emergency response coordination for millions of pilgrims.")}
             </p>
             <div className="flex items-center gap-6 mt-6">
-              <StatPill icon={<Heart className="w-3.5 h-3.5 text-rose-500" />} label="Live Vitals" />
-              <StatPill icon={<Shield className="w-3.5 h-3.5 text-teal-500" />} label="AI Risk Scoring" />
-              <StatPill icon={<MapPin className="w-3.5 h-3.5 text-amber-500" />} label="GPS Tracking" />
+              <StatPill icon={<Heart className="w-3.5 h-3.5 text-rose-500" />} label={t("Live Vitals")} />
+              <StatPill icon={<Shield className="w-3.5 h-3.5 text-teal-500" />} label={t("AI Risk Scoring")} />
+              <StatPill icon={<MapPin className="w-3.5 h-3.5 text-amber-500" />} label={t("GPS Tracking")} />
             </div>
           </div>
           <div className="relative h-[220px] md:h-[300px] w-full max-w-xl">
@@ -95,14 +106,14 @@ export default function Login({ onLogin }: LoginProps) {
         <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
           <div className="flex items-center gap-2 mb-6 pb-4 border-b border-slate-100">
             <Lock className="w-4 h-4 text-teal-600" />
-            <span className="font-mono text-xs uppercase tracking-[2px] text-slate-600">Operator Login</span>
+            <span className="font-mono text-xs uppercase tracking-[2px] text-slate-600">{t("Operator Login")}</span>
           </div>
 
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
               <FormField control={form.control} name="username" render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs font-mono uppercase tracking-wider text-slate-600">Username</FormLabel>
+                  <FormLabel className="text-xs font-mono uppercase tracking-wider text-slate-600">{t("Username")}</FormLabel>
                   <FormControl>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -121,7 +132,7 @@ export default function Login({ onLogin }: LoginProps) {
 
               <FormField control={form.control} name="password" render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs font-mono uppercase tracking-wider text-slate-600">Password</FormLabel>
+                  <FormLabel className="text-xs font-mono uppercase tracking-wider text-slate-600">{t("Password")}</FormLabel>
                   <FormControl>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -158,7 +169,7 @@ export default function Login({ onLogin }: LoginProps) {
                   <span className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full" />
                 ) : (
                   <>
-                    Access Dashboard
+                    {t("Access Dashboard")}
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
@@ -168,7 +179,7 @@ export default function Login({ onLogin }: LoginProps) {
         </div>
 
         <p className="text-center mt-6 text-xs text-slate-400 font-mono">
-          Kingdom of Saudi Arabia - Ministry of Health
+          {t("Kingdom of Saudi Arabia - Ministry of Health")}
         </p>
       </section>
     </div>
