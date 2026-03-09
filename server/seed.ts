@@ -266,9 +266,16 @@ export async function seedDatabase() {
   }
 
   const [existing] = await db.select({ count: count() }).from(personnel);
-  if (existing && existing.count > 0) {
+  if (existing && existing.count >= 200) {
     console.log(`Database already has ${existing.count} personnel, skipping seed.`);
     return;
+  }
+
+  if (existing && existing.count > 0) {
+    console.log(`Database has only ${existing.count} personnel (stale seed), re-seeding...`);
+    await db.delete(alerts);
+    await db.delete(personnel);
+    await db.delete(groups);
   }
 
   console.log("Seeding database with Hajj health monitoring data...");
