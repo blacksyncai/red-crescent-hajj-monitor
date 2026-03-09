@@ -17,14 +17,14 @@ const HOLY_SITES = {
 };
 
 const GROUP_DATA = [
-  { name: "Grand Mosque Medical", description: "Emergency response and health monitoring within Al-Masjid al-Haram", color: "#ef4444", region: "Makkah - Haram", center: HOLY_SITES.haram, count: [30, 50] },
-  { name: "Mina Camp Support", description: "General health checks and hydration monitoring in Mina tents", color: "#0ea5e9", region: "Mina", center: HOLY_SITES.mina, count: [150, 200] },
-  { name: "Arafat Health Station", description: "Heat stroke prevention and vital monitoring at Mount Arafat", color: "#f59e0b", region: "Arafat", center: HOLY_SITES.arafat, count: [120, 160] },
-  { name: "Muzdalifah Response", description: "Mobile medical units tracking pilgrims in Muzdalifah", color: "#10b981", region: "Muzdalifah", center: HOLY_SITES.muzdalifah, count: [100, 140] },
-  { name: "Jamarat Safety", description: "Crowd health and injury monitoring at the Jamarat Bridge", color: "#ec4899", region: "Makkah - Jamarat", center: HOLY_SITES.jamarat, count: [60, 80] },
-  { name: "Transport Hub Clinics", description: "Health screening at Haramain High Speed Rail and bus stations", color: "#8b5cf6", region: "Makkah - Hub", center: HOLY_SITES.hub, count: [30, 50] },
-  { name: "Volunteer Medics", description: "Coordinating volunteer medical staff across all holy sites", color: "#06b6d4", region: "Holy Sites", center: HOLY_SITES.haram, count: [40, 60] },
-  { name: "Elderly Pilgrim Care", description: "Specialized monitoring for high-risk senior pilgrims", color: "#a855f7", region: "Makkah", center: HOLY_SITES.haram, count: [50, 70] },
+  { name: "Grand Mosque Medical", description: "Emergency response and health monitoring within Al-Masjid al-Haram", color: "#ef4444", region: "Makkah - Haram", center: HOLY_SITES.haram, count: [15, 25] },
+  { name: "Mina Camp Support", description: "General health checks and hydration monitoring in Mina tents", color: "#0ea5e9", region: "Mina", center: HOLY_SITES.mina, count: [70, 90] },
+  { name: "Arafat Health Station", description: "Heat stroke prevention and vital monitoring at Mount Arafat", color: "#f59e0b", region: "Arafat", center: HOLY_SITES.arafat, count: [55, 75] },
+  { name: "Muzdalifah Response", description: "Mobile medical units tracking pilgrims in Muzdalifah", color: "#10b981", region: "Muzdalifah", center: HOLY_SITES.muzdalifah, count: [45, 60] },
+  { name: "Jamarat Safety", description: "Crowd health and injury monitoring at the Jamarat Bridge", color: "#ec4899", region: "Makkah - Jamarat", center: HOLY_SITES.jamarat, count: [25, 35] },
+  { name: "Transport Hub Clinics", description: "Health screening at Haramain High Speed Rail and bus stations", color: "#8b5cf6", region: "Makkah - Hub", center: HOLY_SITES.hub, count: [15, 25] },
+  { name: "Volunteer Medics", description: "Coordinating volunteer medical staff across all holy sites", color: "#06b6d4", region: "Holy Sites", center: HOLY_SITES.haram, count: [20, 30] },
+  { name: "Elderly Pilgrim Care", description: "Specialized monitoring for high-risk senior pilgrims", color: "#a855f7", region: "Makkah", center: HOLY_SITES.haram, count: [25, 35] },
 ];
 
 const FIRST_NAMES_M = ["Omar", "Khalid", "Yazeed", "Saleh", "Tariq", "Faisal", "Mohammed", "Abdullah", "Saud", "Nasser", "Badr", "Hamad", "Sultan", "Waleed", "Rashed", "Turki", "Majed", "Fahad", "Saad", "Nawaf", "Bandar", "Mishal", "Bader", "Abdulaziz"];
