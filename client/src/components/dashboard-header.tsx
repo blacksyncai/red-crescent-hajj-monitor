@@ -47,7 +47,7 @@ export function DashboardHeader({ alertCount, totalPersonnel, activeTab, onTabCh
         </div>
         <div className="flex flex-col">
           <span className="font-display font-bold text-[15px] tracking-[2px] text-h-text-bright uppercase" data-testid="text-logo-title">
-            HealthTrack
+            Red Crescent
           </span>
           <span className="font-mono text-[9px] text-h-text-dim tracking-[1.5px] uppercase">
             Hajj Health Command Center

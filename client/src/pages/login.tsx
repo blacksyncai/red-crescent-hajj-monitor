@@ -54,7 +54,7 @@ export default function Login({ onLogin }: LoginProps) {
             <Activity className="w-5 h-5 text-white" />
           </div>
           <span className="font-display font-black text-lg text-slate-900 tracking-[2px] uppercase" data-testid="text-app-title">
-            HealthTrack
+            Red Crescent
           </span>
         </div>
         <button
@@ -71,7 +71,7 @@ export default function Login({ onLogin }: LoginProps) {
         <div className="flex flex-col-reverse items-center justify-between gap-10 md:flex-row">
           <div className="z-10 max-w-xl text-left">
             <h1 className="text-4xl md:text-5xl font-display font-black text-slate-900 tracking-[1px] leading-tight" data-testid="text-hero-title">
-              Hajj Health <span className="text-teal-600">Command Center</span>
+              Red Crescent <span className="text-teal-600">Command Center</span>
             </h1>
             <p className="text-lg text-slate-500 mt-4 leading-relaxed max-w-md">
               Real-time pilgrimage health monitoring across all holy sites.

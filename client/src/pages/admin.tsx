@@ -126,7 +126,7 @@ export default function AdminPortal() {
         {
           id: "sys-version",
           title: "Software Version & Configuration",
-          content: `HealthTrack v2.4.0 — Hajj Season 1447H deployment. Map engine: Leaflet with CartoDB tiles. AI risk model: v3.2 (multi-variate). Timezone: AST (Asia/Riyadh). Max concurrent tracking: 10,000 devices.`,
+          content: `Red Crescent v2.4.0 — Hajj Season 1447H deployment. Map engine: Leaflet with CartoDB tiles. AI risk model: v3.2 (multi-variate). Timezone: AST (Asia/Riyadh). Max concurrent tracking: 10,000 devices.`,
         },
       ],
     },
@@ -402,7 +402,7 @@ export default function AdminPortal() {
                   Admin Portal
                 </span>
                 <span className="font-mono text-[9px] text-h-text-dim tracking-[1.5px] uppercase">
-                  HealthTrack System Administration
+                  Red Crescent System Administration
                 </span>
               </div>
             </div>
@@ -481,7 +481,7 @@ export default function AdminPortal() {
         <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BadgeCheck className="w-4 h-4 text-teal-600" />
-            <span className="font-mono text-[10px] text-h-text-dim uppercase tracking-wider">HealthTrack Admin v2.4.0</span>
+            <span className="font-mono text-[10px] text-h-text-dim uppercase tracking-wider">Red Crescent Admin v2.4.0</span>
           </div>
           <div className="flex items-center gap-4">
             <span className="font-mono text-[10px] text-h-text-dim">
