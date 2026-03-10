@@ -103,6 +103,12 @@ const ROLE_LABEL: Record<string, string> = {
   nurse: "RN",
 };
 
+const ROLE_COLOR_CLASS: Record<string, string> = {
+  paramedic: "staff-paramedic",
+  doctor: "staff-doctor",
+  nurse: "staff-nurse",
+};
+
 function createStatusIcon(p: Personnel, isSelected: boolean) {
   const colorClass = p.status === "critical" ? "marker-red" : p.status === "warning" ? "marker-amber" : "marker-green";
   const isStaff = p.role === "paramedic" || p.role === "doctor" || p.role === "nurse";
@@ -110,9 +116,10 @@ function createStatusIcon(p: Personnel, isSelected: boolean) {
   if (isStaff) {
     const svg = ROLE_SVG[p.role] || "";
     const label = ROLE_LABEL[p.role] || "";
+    const roleColor = ROLE_COLOR_CLASS[p.role] || "";
     return L.divIcon({
       className: "custom-marker-container",
-      html: `<div class="staff-marker ${colorClass} ${isSelected ? "marker-selected" : ""}">${svg}<span class="staff-label">${label}</span></div>`,
+      html: `<div class="staff-marker ${roleColor} ${isSelected ? "marker-selected" : ""}">${svg}<span class="staff-label">${label}</span></div>`,
       iconSize: [30, 30],
       iconAnchor: [15, 15],
     });
