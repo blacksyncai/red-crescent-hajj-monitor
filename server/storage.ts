@@ -315,6 +315,126 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
+  async getBIAnalytics(): Promise<{
+    conditionBreakdown: { condition: string; count: number; criticalCount: number }[];
+    ageDistribution: { range: string; count: number; criticalCount: number }[];
+    medicationUsage: { medication: string; count: number }[];
+    staffCoverage: { zone: string; pilgrims: number; staff: number; ratio: string; gap: string }[];
+    responseMetrics: { zone: string; avgAckTimeMin: number; pendingAlerts: number }[];
+    conditionsByZone: { zone: string; conditions: Record<string, number> }[];
+  }> {
+    const allPersonnel = await db.select().from(personnel);
+
+    const conditionMap = new Map<string, { count: number; criticalCount: number }>();
+    const medMap = new Map<string, number>();
+    const ageRanges: Record<string, { count: number; criticalCount: number }> = {
+      "18-30": { count: 0, criticalCount: 0 },
+      "31-45": { count: 0, criticalCount: 0 },
+      "46-60": { count: 0, criticalCount: 0 },
+      "61-75": { count: 0, criticalCount: 0 },
+      "76+": { count: 0, criticalCount: 0 },
+    };
+
+    const zoneStaffMap = new Map<string, { pilgrims: number; staff: number }>();
+    const zoneConditionMap = new Map<string, Record<string, number>>();
+
+    for (const p of allPersonnel) {
+      const age = p.age || 0;
+      const range = age <= 30 ? "18-30" : age <= 45 ? "31-45" : age <= 60 ? "46-60" : age <= 75 ? "61-75" : "76+";
+      if (ageRanges[range]) {
+        ageRanges[range].count++;
+        if (p.status === "critical") ageRanges[range].criticalCount++;
+      }
+
+      if (p.illnesses) {
+        const conditions = p.illnesses.split(",").map(s => s.trim()).filter(Boolean);
+        for (const c of conditions) {
+          const key = c.toLowerCase();
+          const existing = conditionMap.get(key) || { count: 0, criticalCount: 0 };
+          existing.count++;
+          if (p.status === "critical") existing.criticalCount++;
+          conditionMap.set(key, existing);
+        }
+
+        if (p.zone) {
+          if (!zoneConditionMap.has(p.zone)) zoneConditionMap.set(p.zone, {});
+          const zc = zoneConditionMap.get(p.zone)!;
+          for (const c of conditions) {
+            const key = c.trim();
+            zc[key] = (zc[key] || 0) + 1;
+          }
+        }
+      }
+
+      if (p.medications) {
+        const meds = p.medications.split(",").map(s => s.trim().split(" ")[0]).filter(Boolean);
+        for (const m of meds) {
+          medMap.set(m, (medMap.get(m) || 0) + 1);
+        }
+      }
+
+      if (p.zone) {
+        if (!zoneStaffMap.has(p.zone)) zoneStaffMap.set(p.zone, { pilgrims: 0, staff: 0 });
+        const z = zoneStaffMap.get(p.zone)!;
+        if (p.role === "pilgrim") z.pilgrims++;
+        else z.staff++;
+      }
+    }
+
+    const alertStatsPerZone = await db.execute(sql`
+      SELECT
+        p.zone,
+        ROUND(AVG(EXTRACT(EPOCH FROM (NOW() - a.created_at)) / 60)::numeric, 1)::float as "avgAckTimeMin",
+        COUNT(*) FILTER (WHERE a.acknowledged = false)::int as "pendingAlerts"
+      FROM alerts a
+      LEFT JOIN personnel p ON a.personnel_id = p.id
+      WHERE p.zone IS NOT NULL
+      GROUP BY p.zone
+      ORDER BY "pendingAlerts" DESC
+    `);
+
+    const conditionBreakdown = Array.from(conditionMap.entries())
+      .map(([condition, data]) => ({ condition: condition.charAt(0).toUpperCase() + condition.slice(1), ...data }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 15);
+
+    const ageDistribution = Object.entries(ageRanges).map(([range, data]) => ({ range, ...data }));
+
+    const medicationUsage = Array.from(medMap.entries())
+      .map(([medication, count]) => ({ medication, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 12);
+
+    const staffCoverage = Array.from(zoneStaffMap.entries())
+      .map(([zone, data]) => ({
+        zone,
+        pilgrims: data.pilgrims,
+        staff: data.staff,
+        ratio: data.staff > 0 ? `1:${Math.round(data.pilgrims / data.staff)}` : "No staff",
+        gap: data.staff === 0 ? "CRITICAL" : data.pilgrims / data.staff > 20 ? "HIGH" : data.pilgrims / data.staff > 10 ? "MODERATE" : "ADEQUATE",
+      }))
+      .sort((a, b) => b.pilgrims - a.pilgrims);
+
+    const responseMetrics = (alertStatsPerZone.rows as any[]).map(r => ({
+      zone: r.zone || "Unknown",
+      avgAckTimeMin: r.avgAckTimeMin || 0,
+      pendingAlerts: r.pendingAlerts || 0,
+    }));
+
+    const conditionsByZone = Array.from(zoneConditionMap.entries())
+      .map(([zone, conditions]) => ({ zone, conditions }))
+      .sort((a, b) => Object.values(b.conditions).reduce((s, v) => s + v, 0) - Object.values(a.conditions).reduce((s, v) => s + v, 0));
+
+    return {
+      conditionBreakdown,
+      ageDistribution,
+      medicationUsage,
+      staffCoverage,
+      responseMetrics,
+      conditionsByZone,
+    };
+  }
+
   async getStats(): Promise<{ total: number; active: number; ok: number; warning: number; critical: number; groupCount: number }> {
     const [totalResult] = await db.select({ count: count() }).from(personnel);
     const [activeResult] = await db.select({ count: count() }).from(personnel).where(eq(personnel.isActive, true));

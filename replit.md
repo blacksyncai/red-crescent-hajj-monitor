@@ -18,9 +18,9 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 ## Key Files
 - `shared/schema.ts` - Drizzle schema: users, groups, personnel (with role, medical fields), alerts tables + Zod insert schemas
 - `server/auth.ts` - Passport.js local auth, session setup, password hashing (scrypt), login/logout/me endpoints
-- `server/ai-health.ts` - AI health analysis engine: generates personalized HealthAnalysis from vitals + medical profile
-- `server/storage.ts` - DatabaseStorage class: CRUD ops, getNearestResponders (Haversine), getAnalytics (zone/role/risk stats)
-- `server/routes.ts` - REST API routes including /api/analytics, /api/personnel/:id/nearest-responders
+- `server/ai-health.ts` - AI health analysis engine: generates personalized HealthAnalysis from vitals + medical profile; supports 5 languages (en/ar/ur/id/ms); includes glucose monitoring, medical history insights, health record status badges
+- `server/storage.ts` - DatabaseStorage class: CRUD ops, getNearestResponders (Haversine), getAnalytics (zone/role/risk stats), getBIAnalytics (condition breakdown, age distribution, medication usage, staff coverage, response metrics, conditions by zone)
+- `server/routes.ts` - REST API routes including /api/analytics, /api/analytics/bi, /api/personnel/:id/nearest-responders, /api/personnel/:id/health-analysis?lang=
 - `server/seed.ts` - Idempotent seed: 8 Hajj groups, ~700 personnel (pilgrims + paramedics/doctors/nurses), alerts
 
 ## Frontend Components
@@ -29,7 +29,7 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - `client/src/components/paramedic-list.tsx` - Left sidebar: personnel list with vitals + role badges (EMT/DR/RN)
 - `client/src/components/map-view.tsx` - Leaflet map with markers, AI overlay, action terminal popups
 - `client/src/components/ui/interactive-map.tsx` - AdvancedMap with ClusterLayer, search, satellite, zones
-- `client/src/components/analytics-view.tsx` - Full analytics: zone health charts, risk distribution, role pie charts, top critical cases
+- `client/src/components/analytics-view.tsx` - Full analytics + BI dashboard: zone health charts, risk distribution, role pie charts, top critical cases, business intelligence tabs (operations/health/staff)
 - `client/src/components/personnel-table.tsx` - Sortable/filterable data table with pagination, role/status/zone filters
 - `client/src/components/enhanced-alerts.tsx` - Alert center with stats cards, severity filters, bulk acknowledge, timeline
 - `client/src/components/nearest-responders.tsx` - Nearest medical responders panel with distance/ETA and dispatch

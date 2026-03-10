@@ -1,7 +1,6 @@
 import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { DashboardHeader } from "@/components/dashboard-header";
-import { ParamedicList } from "@/components/paramedic-list";
 import { MapView } from "@/components/map-view";
 import { AlertPanel } from "@/components/alert-panel";
 import { DetailPanel } from "@/components/detail-panel";
@@ -83,14 +82,6 @@ export default function Dashboard() {
       <div className="flex flex-1 overflow-hidden">
         {activeTab === "Overview" && (
           <>
-            <ParamedicList
-              personnel={personnelList}
-              selectedId={selectedId}
-              onSelect={setSelectedId}
-              onDoubleClick={handleOpenDetail}
-              total={personnelTotal}
-              isLoading={personnelLoading}
-            />
             <MapView
               personnel={personnelList}
               selectedId={selectedId}

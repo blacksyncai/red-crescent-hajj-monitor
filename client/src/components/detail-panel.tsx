@@ -1,10 +1,11 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { LineChart, Line, ResponsiveContainer, YAxis } from "recharts";
 import {
   Heart, Wind, Thermometer, Droplets, Footprints, BatteryMedium,
   AlertTriangle, Hexagon, User, Radio, Pill, FileText, MapPin,
   Phone, Globe, Brain, Flame, Droplet, ShieldAlert, Sparkles,
+  Languages, Activity, Wifi, Database, Clock,
 } from "lucide-react";
 import type { Personnel } from "@shared/schema";
 import { useI18n } from "@/lib/i18n";
@@ -28,7 +29,33 @@ interface HealthAnalysis {
   dehydrationRisk: string;
   priorityLevel: number;
   hajjSpecificWarnings: string[];
+  glucoseMonitoring?: {
+    recommended: boolean;
+    frequency: string;
+    reason: string;
+  };
+  medicalHistoryInsights?: {
+    recentHospitalizations: string[];
+    surgicalHistory: string[];
+    allergyAlerts: string[];
+    recencyScore: "recent" | "moderate" | "historical";
+  };
+  healthRecordStatus?: {
+    nationalRecords: "linked" | "pending" | "unavailable";
+    partnerCountryData: "available" | "partial" | "unavailable";
+    wifiCallingCapable: boolean;
+  };
+  language: string;
+  humanAgentRequired: boolean;
 }
+
+const AI_LANGS = [
+  { code: "en", label: "English" },
+  { code: "ar", label: "العربية" },
+  { code: "ur", label: "اردو" },
+  { code: "id", label: "Bahasa ID" },
+  { code: "ms", label: "Bahasa MY" },
+];
 
 interface DetailPanelProps {
   person: Personnel | null;
@@ -288,8 +315,14 @@ function MedicalRow({ icon, label, value }: { icon: ReactNode; label: string; va
 
 function AiHealthAnalysisSection({ personId }: { personId: number }) {
   const { t } = useI18n();
+  const [aiLang, setAiLang] = useState("en");
   const { data: analysis, isLoading } = useQuery<HealthAnalysis>({
-    queryKey: ["/api/personnel", personId, "health-analysis"],
+    queryKey: ["/api/personnel", personId, "health-analysis", aiLang],
+    queryFn: async () => {
+      const res = await fetch(`/api/personnel/${personId}/health-analysis?lang=${aiLang}`);
+      if (!res.ok) throw new Error("Failed");
+      return res.json();
+    },
   });
 
   if (isLoading) {
@@ -318,6 +351,20 @@ function AiHealthAnalysisSection({ personId }: { personId: number }) {
     5: "text-emerald-600 bg-emerald-50 border-emerald-200",
   };
 
+  const recencyColors: Record<string, string> = {
+    recent: "bg-rose-50 text-rose-700 border-rose-200",
+    moderate: "bg-amber-50 text-amber-700 border-amber-200",
+    historical: "bg-slate-50 text-slate-600 border-slate-200",
+  };
+
+  const statusColors: Record<string, string> = {
+    linked: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    available: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    pending: "bg-amber-50 text-amber-700 border-amber-200",
+    partial: "bg-amber-50 text-amber-700 border-amber-200",
+    unavailable: "bg-slate-50 text-slate-500 border-slate-200",
+  };
+
   const hc = heatColors[analysis.heatRiskLevel] || heatColors.low;
 
   return (
@@ -328,10 +375,36 @@ function AiHealthAnalysisSection({ personId }: { personId: number }) {
           {t("AI Health Analysis")}
           <Sparkles className="w-2.5 h-2.5 text-amber-500 animate-subtle-breathe" />
         </span>
-        <span className={`font-mono text-[9px] px-2 py-0.5 rounded-full border font-bold ${priorityColors[analysis.priorityLevel] || ""}`}>
-          P{analysis.priorityLevel}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-0.5" data-testid="ai-lang-selector">
+            <Languages className="w-3 h-3 text-h-text-dim" />
+            {AI_LANGS.map(l => (
+              <button
+                key={l.code}
+                onClick={() => setAiLang(l.code)}
+                data-testid={`button-ai-lang-${l.code}`}
+                className={`font-mono text-[8px] px-1.5 py-0.5 rounded cursor-pointer border transition-all ${
+                  aiLang === l.code
+                    ? "bg-h-teal/10 text-h-teal-bright border-h-teal-dim font-bold"
+                    : "bg-h-surface2 text-h-text-dim border-h-border"
+                }`}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+          <span className={`font-mono text-[9px] px-2 py-0.5 rounded-full border font-bold ${priorityColors[analysis.priorityLevel] || ""}`}>
+            P{analysis.priorityLevel}
+          </span>
+        </div>
       </div>
+
+      {analysis.humanAgentRequired && (
+        <div className="mb-2 px-2.5 py-1.5 bg-amber-50 border border-amber-200 rounded-lg flex items-center gap-2">
+          <AlertTriangle className="w-3 h-3 text-amber-600 flex-shrink-0" />
+          <span className="font-mono text-[10px] text-amber-700">{t("Language not fully supported. Human agent routing recommended.")}</span>
+        </div>
+      )}
 
       <div className="text-[11px] text-h-text leading-relaxed p-2.5 bg-gradient-to-r from-slate-50 to-white rounded-lg border border-slate-200 border-l-2 border-l-h-teal mb-2" data-testid="text-ai-assessment">
         {analysis.overallAssessment}
@@ -353,6 +426,17 @@ function AiHealthAnalysisSection({ personId }: { personId: number }) {
           <span className="font-mono text-[10px] font-semibold text-blue-700 leading-tight">{analysis.dehydrationRisk.split(" — ")[0]}</span>
         </div>
       </div>
+
+      {analysis.glucoseMonitoring?.recommended && (
+        <div className="mb-2 rounded-lg p-2 border bg-violet-50 border-violet-200">
+          <div className="flex items-center gap-1 mb-0.5">
+            <Activity className="w-3 h-3 text-violet-500" />
+            <span className="font-mono text-[9px] uppercase tracking-wider text-violet-600 font-semibold">{t("Glucose Monitoring")}</span>
+          </div>
+          <div className="font-mono text-[10px] text-violet-700 font-bold">{analysis.glucoseMonitoring.frequency}</div>
+          <div className="font-mono text-[9px] text-violet-600 mt-0.5">{analysis.glucoseMonitoring.reason}</div>
+        </div>
+      )}
 
       {analysis.riskFactors.length > 0 && analysis.riskFactors[0] !== "No significant risk factors identified at this time" && (
         <div className="mb-2">
@@ -381,7 +465,7 @@ function AiHealthAnalysisSection({ personId }: { personId: number }) {
       )}
 
       {analysis.recommendations.length > 0 && (
-        <div>
+        <div className="mb-2">
           <div className="font-mono text-[9px] text-teal-600 uppercase tracking-wider mb-1 font-semibold">{t("Recommendations")}</div>
           <div className="space-y-1">
             {analysis.recommendations.slice(0, 3).map((rec, i) => (
@@ -389,6 +473,56 @@ function AiHealthAnalysisSection({ personId }: { personId: number }) {
                 {rec}
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {analysis.medicalHistoryInsights && (analysis.medicalHistoryInsights.recentHospitalizations.length > 0 || analysis.medicalHistoryInsights.surgicalHistory.length > 0 || analysis.medicalHistoryInsights.allergyAlerts.length > 0) && (
+        <div className="mb-2">
+          <div className="flex items-center gap-1.5 mb-1">
+            <Clock className="w-3 h-3 text-slate-500" />
+            <span className="font-mono text-[9px] text-slate-600 uppercase tracking-wider font-semibold">{t("Medical History Insights")}</span>
+            <span className={`font-mono text-[8px] px-1.5 py-0.5 rounded-full border font-bold ${recencyColors[analysis.medicalHistoryInsights.recencyScore]}`}>
+              {analysis.medicalHistoryInsights.recencyScore.toUpperCase()}
+            </span>
+          </div>
+          {analysis.medicalHistoryInsights.allergyAlerts.map((a, i) => (
+            <div key={`a-${i}`} className="text-[10px] text-rose-700 leading-snug pl-3 border-l-2 border-rose-300 bg-rose-50 rounded-r-md py-1 pr-2 mb-1 font-semibold">
+              {a}
+            </div>
+          ))}
+          {analysis.medicalHistoryInsights.surgicalHistory.map((s, i) => (
+            <div key={`s-${i}`} className="text-[10px] text-h-text leading-snug pl-3 border-l-2 border-slate-200 bg-slate-50 rounded-r-md py-1 pr-2 mb-1">
+              {s}
+            </div>
+          ))}
+          {analysis.medicalHistoryInsights.recentHospitalizations.map((h, i) => (
+            <div key={`h-${i}`} className="text-[10px] text-h-text leading-snug pl-3 border-l-2 border-amber-200 bg-amber-50/50 rounded-r-md py-1 pr-2 mb-1">
+              {h}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {analysis.healthRecordStatus && (
+        <div className="mt-2 pt-2 border-t border-h-border">
+          <div className="flex items-center gap-1.5 mb-1.5">
+            <Database className="w-3 h-3 text-h-teal" />
+            <span className="font-mono text-[9px] text-h-teal uppercase tracking-wider font-semibold">{t("Health Records")}</span>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <span className={`font-mono text-[8px] px-2 py-0.5 rounded-full border font-bold ${statusColors[analysis.healthRecordStatus.nationalRecords]}`} data-testid="badge-national-records">
+              {t("National Records")}: {analysis.healthRecordStatus.nationalRecords.toUpperCase()}
+            </span>
+            <span className={`font-mono text-[8px] px-2 py-0.5 rounded-full border font-bold ${statusColors[analysis.healthRecordStatus.partnerCountryData]}`} data-testid="badge-partner-data">
+              {t("Partner Data")}: {analysis.healthRecordStatus.partnerCountryData.toUpperCase()}
+            </span>
+            {analysis.healthRecordStatus.wifiCallingCapable && (
+              <span className="font-mono text-[8px] px-2 py-0.5 rounded-full border font-bold bg-blue-50 text-blue-700 border-blue-200 flex items-center gap-1" data-testid="badge-wifi-calling">
+                <Wifi className="w-2.5 h-2.5" />
+                {t("WiFi Calling")}
+              </span>
+            )}
           </div>
         </div>
       )}

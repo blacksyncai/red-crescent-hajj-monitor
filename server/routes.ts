@@ -24,6 +24,11 @@ export async function registerRoutes(
     res.json(analytics);
   });
 
+  app.get("/api/analytics/bi", async (_req, res) => {
+    const bi = await storage.getBIAnalytics();
+    res.json(bi);
+  });
+
   app.get("/api/groups", async (_req, res) => {
     const groups = await storage.getGroups();
     res.json(groups);
@@ -77,7 +82,8 @@ export async function registerRoutes(
   app.get("/api/personnel/:id/health-analysis", async (req, res) => {
     const p = await storage.getPersonnelById(parseInt(req.params.id));
     if (!p) return res.status(404).json({ message: "Personnel not found" });
-    const analysis = generateHealthAnalysis(p);
+    const lang = (req.query.lang as string) || "en";
+    const analysis = generateHealthAnalysis(p, lang as any);
     res.json(analysis);
   });
 
