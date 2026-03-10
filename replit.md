@@ -24,8 +24,8 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - `server/seed.ts` - Idempotent seed: 8 Hajj groups, ~700 personnel (pilgrims + paramedics/doctors/nurses), alerts
 
 ## Frontend Components
-- `client/src/pages/dashboard.tsx` - Main dashboard with 5 tabs: Overview, Personnel, Groups, Alerts, Analytics
-- `client/src/components/dashboard-header.tsx` - Top nav: logo, 5 tabs, search, live indicator, clock
+- `client/src/pages/dashboard.tsx` - Main dashboard with vertical icon sidebar (6 tabs: Overview, Personnel, Groups, Alerts, Analytics, Register) + content area
+- `client/src/components/dashboard-header.tsx` - Slim top bar: logo text, search, language toggle, LIVE badge, alert count, clock (no tabs — tabs moved to left sidebar)
 - `client/src/components/paramedic-list.tsx` - Left sidebar: personnel list with vitals + role badges (EMT/DR/RN)
 - `client/src/components/map-view.tsx` - Leaflet map with markers, AI overlay, action terminal popups
 - `client/src/components/ui/interactive-map.tsx` - AdvancedMap with ClusterLayer, search, satellite, zones
@@ -77,7 +77,8 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - CSS utilities: glass-panel, glass-panel-strong (frosted glass), card-premium (shadow+lift), vital-glow-critical/warning/ok (status shadows), hover-elevate
 - CSS animations: animate-scan-line (header), animate-pulse-ring (LIVE badge), animate-data-stream (status bar), animate-subtle-breathe (AI labels), fade-in-up
 - Personnel sidebar: slow marquee scroll (600s/650s), border-l accent bars (rose/amber/emerald), pulsing dot on critical
-- Header: AST timezone clock, pill-style nav tabs, LIVE badge with pulse ring, scan-line at bottom
+- Left sidebar: dark (slate-900) icon-only vertical nav rail (52px), teal logo icon at top, 6 nav icons, admin (amber) + logout (rose) at bottom
+- Header: slim h-12 bar with logo text, search, LIVE badge with pulse ring, AST timezone clock, scan-line at bottom
 - Status bar: system health icons, uptime counter, data-stream animation, last-sync time
 - Fonts: Share Tech Mono (mono), Barlow Condensed (display), Barlow (body)
 - Leaflet map: CartoDB light_all tiles with white-background markers, satellite toggle, colored pill stat badges
