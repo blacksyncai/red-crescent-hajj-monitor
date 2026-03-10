@@ -81,7 +81,8 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - Header: slim h-12 bar with logo text, search, LIVE badge with pulse ring, AST timezone clock, scan-line at bottom
 - Status bar: system health icons, uptime counter, data-stream animation, last-sync time
 - Fonts: Share Tech Mono (mono), Barlow Condensed (display), Barlow (body)
-- Leaflet map: CartoDB light_all tiles with white-background markers, satellite toggle, colored pill stat badges
+- Leaflet map: CartoDB light_all tiles, satellite toggle, colored pill stat badges
+- Map markers: pilgrims = small circular dots (20px) with short ID; staff = larger rounded-rect icons (30px) with role SVG + label (EMT/DR/RN)
 - Action Terminal popups with 8+ response actions, rounded-lg buttons, rose/emerald color scheme
 - Double-click on map markers, sidebar cards, or table rows opens full-screen person detail overlay
 

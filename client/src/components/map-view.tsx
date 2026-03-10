@@ -91,10 +91,34 @@ function buildActionTerminalPopup(p: Personnel) {
   `;
 }
 
+const ROLE_SVG: Record<string, string> = {
+  paramedic: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="role-svg"><path d="M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M5 17H3v-4a1 1 0 0 1 1-1h2"/><path d="M9 17h6"/><path d="M19 17h1a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-3.316-1.106V7a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1v5"/><line x1="12" y1="7" x2="12" y2="11"/><line x1="10" y1="9" x2="14" y2="9"/></svg>`,
+  doctor: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="role-svg"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>`,
+  nurse: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="role-svg"><path d="M12 2L12 6"/><path d="M10 4h4"/><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 12v6"/><path d="M8 18h8"/><circle cx="12" cy="20" r="2"/></svg>`,
+};
+
+const ROLE_LABEL: Record<string, string> = {
+  paramedic: "EMT",
+  doctor: "DR",
+  nurse: "RN",
+};
+
 function createStatusIcon(p: Personnel, isSelected: boolean) {
   const colorClass = p.status === "critical" ? "marker-red" : p.status === "warning" ? "marker-amber" : "marker-green";
-  const shortId = p.externalId?.replace("HC-", "") || "";
+  const isStaff = p.role === "paramedic" || p.role === "doctor" || p.role === "nurse";
 
+  if (isStaff) {
+    const svg = ROLE_SVG[p.role] || "";
+    const label = ROLE_LABEL[p.role] || "";
+    return L.divIcon({
+      className: "custom-marker-container",
+      html: `<div class="staff-marker ${colorClass} ${isSelected ? "marker-selected" : ""}">${svg}<span class="staff-label">${label}</span></div>`,
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+    });
+  }
+
+  const shortId = p.externalId?.replace("HC-", "") || "";
   return L.divIcon({
     className: "custom-marker-container",
     html: `<div class="custom-marker ${colorClass} ${isSelected ? "marker-selected" : ""}">${shortId}</div>`,

@@ -326,6 +326,53 @@
   50% { box-shadow: 0 1px 4px rgba(239,68,68,0.3), 0 0 28px rgba(239,68,68,0.5); }
 }
 
+.staff-marker {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 2px solid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+  transition: all 0.2s;
+  background: white !important;
+  position: relative;
+}
+
+.staff-marker .role-svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.staff-marker .staff-label {
+  font-size: 6px;
+  font-family: 'Share Tech Mono', monospace;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
+
+.staff-marker:hover {
+  opacity: 0.85;
+  transform: scale(1.15);
+}
+
+.staff-marker.marker-selected {
+  z-index: 1000 !important;
+  transform: scale(1.5);
+  filter: brightness(1.2);
+  border-width: 2.5px;
+}
+
+.staff-marker.marker-green { border-color: #10b981; color: #10b981; box-shadow: 0 1px 6px rgba(16,185,129,0.25), 0 0 12px rgba(16,185,129,0.15); }
+.staff-marker.marker-amber { border-color: #f59e0b; color: #f59e0b; box-shadow: 0 1px 6px rgba(245,158,11,0.3), 0 0 12px rgba(245,158,11,0.2); }
+.staff-marker.marker-red { border-color: #ef4444; color: #ef4444; box-shadow: 0 1px 6px rgba(239,68,68,0.3), 0 0 14px rgba(239,68,68,0.25); animation: markerPulse 2s infinite; }
+
 .cmd-tooltip {
   background: rgba(255,255,255,0.97) !important;
   border: 1px solid #e2e8f0 !important;
