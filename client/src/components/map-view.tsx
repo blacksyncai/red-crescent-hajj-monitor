@@ -139,6 +139,7 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
   const [activeControl, setActiveControl] = useState("Live Track");
   const [showZones, setShowZones] = useState(true);
   const [useSatellite, setUseSatellite] = useState(false);
+  const [showOnlyAlerts, setShowOnlyAlerts] = useState(false);
   const controls = ["Live Track", "Heatmap", "Zones", "Satellite"];
   const { toast } = useToast();
 
@@ -173,19 +174,21 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
   }, [toast]);
 
   const markers = useMemo(() => {
-    return personnel
-      .filter((p) => p.lat && p.lng)
-      .map((p) => ({
-        id: p.id,
-        position: [p.lat!, p.lng!] as [number, number],
-        icon: createStatusIcon(p, p.id === selectedId),
-        popup: {
-          title: `${p.name} (${p.externalId})`,
-          content: `Zone: ${p.zone || "N/A"} · HR: ${p.hr} BPM · SpO2: ${p.spo2}% · Status: ${p.status.toUpperCase()}`,
-          richHtml: buildActionTerminalPopup(p),
-        },
-      }));
-  }, [personnel, selectedId]);
+    let filtered = personnel.filter((p) => p.lat && p.lng);
+    if (showOnlyAlerts) {
+      filtered = filtered.filter((p) => p.status === "critical" || p.status === "warning");
+    }
+    return filtered.map((p) => ({
+      id: p.id,
+      position: [p.lat!, p.lng!] as [number, number],
+      icon: createStatusIcon(p, p.id === selectedId),
+      popup: {
+        title: `${p.name} (${p.externalId})`,
+        content: `Zone: ${p.zone || "N/A"} · HR: ${p.hr} BPM · SpO2: ${p.spo2}% · Status: ${p.status.toUpperCase()}`,
+        richHtml: buildActionTerminalPopup(p),
+      },
+    }));
+  }, [personnel, selectedId, showOnlyAlerts]);
 
   const zoneSeverityData = useMemo(() => {
     const zoneMap = new Map<string, { lats: number[]; lngs: number[]; critical: number; warning: number; ok: number; total: number }>();
@@ -308,6 +311,18 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
               </button>
             );
           })}
+          <button
+            onClick={() => setShowOnlyAlerts(!showOnlyAlerts)}
+            data-testid="button-map-alerts-only"
+            title="Show only critical and warning cases"
+            className={`font-mono text-[10px] tracking-[1px] px-2.5 py-1.5 rounded-md cursor-pointer uppercase transition-all border ${
+              showOnlyAlerts
+                ? "bg-rose-50 text-rose-700 border-rose-300"
+                : "bg-h-surface2 text-h-text-dim border-h-border hover-elevate"
+            }`}
+          >
+            Alerts Only
+          </button>
         </div>
       </div>
 

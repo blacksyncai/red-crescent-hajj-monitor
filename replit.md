@@ -83,6 +83,7 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - Fonts: Share Tech Mono (mono), Barlow Condensed (display), Barlow (body)
 - Leaflet map: CartoDB light_all tiles, satellite toggle, colored pill stat badges
 - Map markers: pilgrims = small circular dots (20px) with short ID; staff = larger rounded-rect icons (30px) with role SVG + label (EMT/DR/RN)
+- Map control buttons: Live Track, Heatmap, Zones, Satellite, plus "Alerts Only" filter (shows only critical/warning personnel when active)
 - Action Terminal popups with 8+ response actions, rounded-lg buttons, rose/emerald color scheme
 - Double-click on map markers, sidebar cards, or table rows opens full-screen person detail overlay
 
