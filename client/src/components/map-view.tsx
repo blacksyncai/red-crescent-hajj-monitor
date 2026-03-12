@@ -139,7 +139,7 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
   const [activeControl, setActiveControl] = useState("Live Track");
   const [showZones, setShowZones] = useState(true);
   const [useSatellite, setUseSatellite] = useState(true);
-  const [showOnlyAlerts, setShowOnlyAlerts] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<"all" | "ok" | "warning" | "critical">("all");
   const controls = ["Live Track", "Heatmap", "Zones", "Satellite"];
   const { toast } = useToast();
 
@@ -175,8 +175,8 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
 
   const markers = useMemo(() => {
     let filtered = personnel.filter((p) => p.lat && p.lng);
-    if (showOnlyAlerts) {
-      filtered = filtered.filter((p) => p.status === "critical" || p.status === "warning");
+    if (statusFilter !== "all") {
+      filtered = filtered.filter((p) => p.status === statusFilter);
     }
     return filtered.map((p) => ({
       id: p.id,
@@ -188,7 +188,7 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
         richHtml: buildActionTerminalPopup(p),
       },
     }));
-  }, [personnel, selectedId, showOnlyAlerts]);
+  }, [personnel, selectedId, statusFilter]);
 
   const zoneSeverityData = useMemo(() => {
     const zoneMap = new Map<string, { lats: number[]; lngs: number[]; critical: number; warning: number; ok: number; total: number }>();
@@ -284,11 +284,45 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
   return (
     <div className="flex flex-col overflow-hidden relative flex-1" data-testid="map-panel">
       <div className="flex items-center justify-between px-4 py-2.5 glass-panel-strong border-b border-h-border flex-shrink-0 z-10">
-        <div className="flex gap-4" data-testid="map-stats">
-          <StatBadge value={stats.ok} label="Normal" color="text-emerald-600" bgColor="bg-emerald-50" borderColor="border-emerald-200" />
-          <StatBadge value={stats.warning} label="Warning" color="text-amber-600" bgColor="bg-amber-50" borderColor="border-amber-200" />
-          <StatBadge value={stats.critical} label="Critical" color="text-rose-600" bgColor="bg-rose-50" borderColor="border-rose-200" pulse={stats.critical > 0} />
-          <StatBadge value={stats.active} label="Active" color="text-teal-600" bgColor="bg-teal-50" borderColor="border-teal-200" />
+        <div className="flex items-center gap-3" data-testid="map-stats">
+          <StatBadge
+            value={stats.ok} label="Normal"
+            color="text-emerald-600" bgColor="bg-emerald-50" borderColor="border-emerald-200"
+            isActive={statusFilter === "ok"}
+            onClick={() => setStatusFilter(f => f === "ok" ? "all" : "ok")}
+          />
+          <StatBadge
+            value={stats.warning} label="Warning"
+            color="text-amber-600" bgColor="bg-amber-50" borderColor="border-amber-200"
+            isActive={statusFilter === "warning"}
+            onClick={() => setStatusFilter(f => f === "warning" ? "all" : "warning")}
+          />
+          <StatBadge
+            value={stats.critical} label="Critical"
+            color="text-rose-600" bgColor="bg-rose-50" borderColor="border-rose-200"
+            pulse={stats.critical > 0}
+            isActive={statusFilter === "critical"}
+            onClick={() => setStatusFilter(f => f === "critical" ? "all" : "critical")}
+          />
+          <StatBadge
+            value={stats.active} label="Active"
+            color="text-teal-600" bgColor="bg-teal-50" borderColor="border-teal-200"
+            isActive={statusFilter === "all"}
+            onClick={() => setStatusFilter("all")}
+          />
+          {statusFilter !== "all" && (
+            <button
+              onClick={() => setStatusFilter("all")}
+              data-testid="button-clear-filter"
+              className="flex items-center gap-1 text-[10px] font-mono tracking-wide px-2 py-1 rounded-md bg-slate-800 text-white border border-slate-700 transition-all"
+            >
+              <span className="text-slate-300">Showing:</span>
+              <span className="font-bold uppercase">
+                {statusFilter === "ok" ? "Normal" : statusFilter === "warning" ? "Warning" : "Critical"}
+              </span>
+              <span className="ml-0.5 text-slate-400 text-[9px]">✕</span>
+            </button>
+          )}
         </div>
         <div className="flex gap-1.5" data-testid="map-controls">
           {controls.map((c) => {
@@ -311,18 +345,6 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
               </button>
             );
           })}
-          <button
-            onClick={() => setShowOnlyAlerts(!showOnlyAlerts)}
-            data-testid="button-map-alerts-only"
-            title="Show only critical and warning cases"
-            className={`font-mono text-[10px] tracking-[1px] px-2.5 py-1.5 rounded-md cursor-pointer uppercase transition-all border ${
-              showOnlyAlerts
-                ? "bg-rose-50 text-rose-700 border-rose-300"
-                : "bg-h-surface2 text-h-text-dim border-h-border hover-elevate"
-            }`}
-          >
-            Alerts Only
-          </button>
         </div>
       </div>
 
@@ -391,15 +413,37 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
   );
 }
 
-function StatBadge({ value, label, color, bgColor, borderColor, pulse }: { value: number; label: string; color: string; bgColor: string; borderColor: string; pulse?: boolean }) {
+function StatBadge({
+  value, label, color, bgColor, borderColor, pulse, isActive, onClick,
+}: {
+  value: number; label: string; color: string; bgColor: string; borderColor: string;
+  pulse?: boolean; isActive?: boolean; onClick?: () => void;
+}) {
   return (
-    <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${bgColor} ${borderColor} ${pulse ? "animate-alert-glow" : ""}`} data-testid={`text-stat-${label.toLowerCase()}`}>
-      <span className={`font-mono text-lg font-bold leading-none ${color}`}>
-        {value}
-      </span>
-      <span className={`font-display text-[10px] tracking-[1px] uppercase ${color} font-semibold`}>
-        {label}
-      </span>
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      data-testid={`button-stat-${label.toLowerCase()}`}
+      title={isActive ? `Clear filter` : `Show ${label.toLowerCase()} only`}
+      className={[
+        "flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-all",
+        bgColor, borderColor,
+        pulse ? "animate-alert-glow" : "",
+        isActive
+          ? "ring-2 ring-offset-1 shadow-md scale-105 " + borderColor.replace("border-", "ring-")
+          : "opacity-80 hover:opacity-100 hover:scale-[1.02]",
+        onClick ? "cursor-pointer" : "cursor-default",
+      ].join(" ")}
+    >
+      <span className={`font-mono text-lg font-bold leading-none ${color}`}>{value}</span>
+      <div className="flex flex-col items-start">
+        <span className={`font-display text-[10px] tracking-[1px] uppercase ${color} font-semibold leading-none`}>
+          {label}
+        </span>
+        {isActive && (
+          <span className={`text-[8px] ${color} opacity-60 leading-none mt-0.5`}>active filter</span>
+        )}
+      </div>
+    </button>
   );
 }
