@@ -1,9 +1,24 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import path from "path";
+import fs from "fs";
+import multer from "multer";
 import { storage } from "./storage";
-import { insertGroupSchema, insertPersonnelSchema, insertAlertSchema } from "@shared/schema";
+import { insertGroupSchema, insertPersonnelSchema, insertAlertSchema, insertTicketSchema } from "@shared/schema";
 import { generateHealthAnalysis } from "./ai-health";
 import { requireAuth } from "./auth";
+
+const uploadDir = path.resolve("public/uploads");
+if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+
+const diskStorage = multer.diskStorage({
+  destination: uploadDir,
+  filename: (_req, file, cb) => {
+    const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+    cb(null, unique + path.extname(file.originalname));
+  },
+});
+const upload = multer({ storage: diskStorage, limits: { fileSize: 100 * 1024 * 1024 } });
 
 export async function registerRoutes(
   httpServer: Server,
@@ -145,6 +160,53 @@ export async function registerRoutes(
     if (!Array.isArray(ids)) return res.status(400).json({ message: "ids must be an array" });
     const count = await storage.bulkAcknowledgeAlerts(ids);
     res.json({ acknowledged: count });
+  });
+
+  // File upload
+  app.post("/api/upload", requireAuth, upload.single("file"), (req, res) => {
+    if (!req.file) return res.status(400).json({ message: "No file uploaded" });
+    res.json({
+      url: `/uploads/${req.file.filename}`,
+      originalName: req.file.originalname,
+      size: req.file.size,
+      mimetype: req.file.mimetype,
+    });
+  });
+
+  // Tickets CRUD
+  app.get("/api/tickets", requireAuth, async (req, res) => {
+    const status = req.query.status as string | undefined;
+    const list = await storage.getTickets(status ? { status } : undefined);
+    res.json(list);
+  });
+
+  app.get("/api/tickets/:id", requireAuth, async (req, res) => {
+    const ticket = await storage.getTicket(parseInt(req.params.id));
+    if (!ticket) return res.status(404).json({ message: "Ticket not found" });
+    res.json(ticket);
+  });
+
+  app.post("/api/tickets", requireAuth, async (req, res) => {
+    const now = new Date();
+    const dateStr = now.toISOString().slice(0, 10).replace(/-/g, "");
+    const rand = String(Math.floor(Math.random() * 9000) + 1000);
+    const autoNumber = `TKT-${dateStr}-${rand}`;
+    const body = { ...req.body, ticketNumber: req.body.ticketNumber || autoNumber };
+    const parsed = insertTicketSchema.safeParse(body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+    const ticket = await storage.createTicket(parsed.data);
+    res.status(201).json(ticket);
+  });
+
+  app.patch("/api/tickets/:id", requireAuth, async (req, res) => {
+    const ticket = await storage.updateTicket(parseInt(req.params.id), req.body);
+    if (!ticket) return res.status(404).json({ message: "Ticket not found" });
+    res.json(ticket);
+  });
+
+  app.delete("/api/tickets/:id", requireAuth, async (req, res) => {
+    await storage.deleteTicket(parseInt(req.params.id));
+    res.json({ success: true });
   });
 
   return httpServer;

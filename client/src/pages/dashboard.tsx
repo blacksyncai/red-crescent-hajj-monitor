@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import {
   Map, Users, Layers, Bell, BarChart3, UserPlus,
-  Shield, Settings, LogOut, Activity,
+  Shield, Settings, LogOut, Activity, PhoneCall,
 } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { MapView } from "@/components/map-view";
@@ -16,6 +16,7 @@ import { PersonnelTable } from "@/components/personnel-table";
 import { EnhancedAlerts } from "@/components/enhanced-alerts";
 import { PersonDetailPage } from "@/components/person-detail-page";
 import { RegisterPersonnel } from "@/components/register-personnel";
+import { OutboundTickets } from "@/components/outbound-tickets";
 import { apiRequest } from "@/lib/queryClient";
 import { useI18n } from "@/lib/i18n";
 import type { Personnel, Alert } from "@shared/schema";
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
   { key: "Groups", icon: Layers },
   { key: "Alerts", icon: Bell },
   { key: "Analytics", icon: BarChart3 },
+  { key: "Tickets", icon: PhoneCall },
   { key: "Register", icon: UserPlus },
 ];
 
@@ -193,6 +195,8 @@ export default function Dashboard() {
           {activeTab === "Alerts" && <EnhancedAlerts />}
 
           {activeTab === "Analytics" && <AnalyticsView />}
+
+          {activeTab === "Tickets" && <OutboundTickets />}
 
           {activeTab === "Register" && <RegisterPersonnel />}
         </div>

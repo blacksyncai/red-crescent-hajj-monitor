@@ -2,11 +2,12 @@ import { eq, like, desc, asc, and, sql, count, ne } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import {
-  users, groups, personnel, alerts,
+  users, groups, personnel, alerts, tickets,
   type User, type InsertUser,
   type Group, type InsertGroup,
   type Personnel, type InsertPersonnel,
   type Alert, type InsertAlert,
+  type Ticket, type InsertTicket,
 } from "@shared/schema";
 
 export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
@@ -52,6 +53,12 @@ export interface IStorage {
     critical: number;
     groupCount: number;
   }>;
+
+  getTickets(opts?: { status?: string }): Promise<Ticket[]>;
+  getTicket(id: number): Promise<Ticket | undefined>;
+  createTicket(t: InsertTicket): Promise<Ticket>;
+  updateTicket(id: number, t: Partial<InsertTicket>): Promise<Ticket | undefined>;
+  deleteTicket(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -451,6 +458,32 @@ export class DatabaseStorage implements IStorage {
       critical: critResult?.count ?? 0,
       groupCount: groupResult?.count ?? 0,
     };
+  }
+
+  async getTickets(opts?: { status?: string }): Promise<Ticket[]> {
+    let query = db.select().from(tickets).$dynamic();
+    if (opts?.status) query = query.where(eq(tickets.status, opts.status));
+    return query.orderBy(desc(tickets.createdAt));
+  }
+
+  async getTicket(id: number): Promise<Ticket | undefined> {
+    const [ticket] = await db.select().from(tickets).where(eq(tickets.id, id));
+    return ticket;
+  }
+
+  async createTicket(t: InsertTicket): Promise<Ticket> {
+    const [ticket] = await db.insert(tickets).values(t).returning();
+    return ticket;
+  }
+
+  async updateTicket(id: number, t: Partial<InsertTicket>): Promise<Ticket | undefined> {
+    const [ticket] = await db.update(tickets).set({ ...t, updatedAt: new Date() }).where(eq(tickets.id, id)).returning();
+    return ticket;
+  }
+
+  async deleteTicket(id: number): Promise<boolean> {
+    await db.delete(tickets).where(eq(tickets.id, id));
+    return true;
   }
 }
 

@@ -66,9 +66,32 @@ export const alerts = pgTable("alerts", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const tickets = pgTable("tickets", {
+  id: serial("id").primaryKey(),
+  ticketNumber: varchar("ticket_number", { length: 20 }).notNull().unique(),
+  title: text("title").notNull(),
+  callerName: text("caller_name"),
+  callerContact: text("caller_contact"),
+  description: text("description").notNull(),
+  status: varchar("status", { length: 30 }).notNull().default("not_emergency"),
+  priority: varchar("priority", { length: 10 }).notNull().default("medium"),
+  zone: text("zone"),
+  personnelId: integer("personnel_id").references(() => personnel.id),
+  dispatchedTo: text("dispatched_to"),
+  notes: text("notes"),
+  audioUrl: text("audio_url"),
+  audioName: text("audio_name"),
+  transcriptText: text("transcript_text"),
+  transcriptUrl: text("transcript_url"),
+  transcriptName: text("transcript_name"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertGroupSchema = createInsertSchema(groups).omit({ id: true, createdAt: true });
 export const insertPersonnelSchema = createInsertSchema(personnel).omit({ id: true, lastUpdated: true });
 export const insertAlertSchema = createInsertSchema(alerts).omit({ id: true, createdAt: true });
+export const insertTicketSchema = createInsertSchema(tickets).omit({ id: true, createdAt: true, updatedAt: true });
 
 export type InsertGroup = z.infer<typeof insertGroupSchema>;
 export type Group = typeof groups.$inferSelect;
@@ -76,3 +99,5 @@ export type InsertPersonnel = z.infer<typeof insertPersonnelSchema>;
 export type Personnel = typeof personnel.$inferSelect;
 export type InsertAlert = z.infer<typeof insertAlertSchema>;
 export type Alert = typeof alerts.$inferSelect;
+export type InsertTicket = z.infer<typeof insertTicketSchema>;
+export type Ticket = typeof tickets.$inferSelect;
