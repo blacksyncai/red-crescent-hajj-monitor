@@ -79,8 +79,7 @@ function buildActionTerminalPopup(p: Personnel) {
       </div>
 
       <div class="grid grid-cols-2 gap-1.5 border-t border-slate-200 pt-3">
-        <button class="action-terminal-btn bg-rose-600 text-white p-1.5 rounded-lg transition-colors text-center font-semibold" data-action="dispatch-paramedic" data-person-id="${p.id}" data-person-name="${p.name}">Dispatch Paramedic</button>
-        <button class="action-terminal-btn bg-slate-700 text-white p-1.5 rounded-lg transition-colors text-center" data-action="send-aed" data-person-id="${p.id}" data-person-name="${p.name}">AED Drone</button>
+        <button class="action-terminal-btn bg-rose-600 text-white p-1.5 rounded-lg transition-colors text-center font-semibold col-span-2" data-action="dispatch-paramedic" data-person-id="${p.id}" data-person-name="${p.name}">Dispatch Paramedic</button>
         <button class="action-terminal-btn bg-slate-100 text-slate-800 p-1.5 rounded-lg transition-colors text-center" data-action="emergency-contact" data-person-id="${p.id}" data-person-name="${p.name}">Emergency Contact</button>
         <button class="action-terminal-btn bg-slate-100 text-slate-800 p-1.5 rounded-lg transition-colors text-center" data-action="request-evac" data-person-id="${p.id}" data-person-name="${p.name}">Med-Evac</button>
         <button class="action-terminal-btn border border-emerald-300 text-emerald-700 bg-emerald-50 p-1.5 rounded-lg transition-colors text-center" data-action="share-vitals" data-person-id="${p.id}" data-person-name="${p.name}">Share Vitals</button>
@@ -146,7 +145,6 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
   useEffect(() => {
     const actionMessages: Record<string, (name: string) => { title: string; description: string }> = {
       "dispatch-paramedic": (n) => ({ title: "Paramedic Dispatched", description: `Nearest available paramedic unit routed to ${n}'s location. ETA calculating...` }),
-      "send-aed": (n) => ({ title: "AED Drone Deployed", description: `Automated External Defibrillator drone launched toward ${n}. Arrival in ~3 min.` }),
       "emergency-contact": (n) => ({ title: "Emergency Contact Notified", description: `Automated alert sent to ${n}'s registered emergency contact via SMS and call.` }),
       "request-evac": (n) => ({ title: "Medical Evacuation Requested", description: `Ground transport team dispatched to ${n}'s coordinates. Command notified.` }),
       "share-vitals": (n) => ({ title: "Live Vitals Streaming", description: `Real-time vitals feed for ${n} now streaming to on-call physician dashboard.` }),
