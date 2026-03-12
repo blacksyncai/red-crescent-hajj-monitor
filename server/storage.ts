@@ -2,12 +2,14 @@ import { eq, like, desc, asc, and, sql, count, ne } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import {
-  users, groups, personnel, alerts, tickets,
+  users, groups, personnel, alerts, tickets, leads, leadCalls,
   type User, type InsertUser,
   type Group, type InsertGroup,
   type Personnel, type InsertPersonnel,
   type Alert, type InsertAlert,
   type Ticket, type InsertTicket,
+  type Lead, type InsertLead,
+  type LeadCall, type InsertLeadCall,
 } from "@shared/schema";
 
 export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
@@ -59,6 +61,18 @@ export interface IStorage {
   createTicket(t: InsertTicket): Promise<Ticket>;
   updateTicket(id: number, t: Partial<InsertTicket>): Promise<Ticket | undefined>;
   deleteTicket(id: number): Promise<boolean>;
+
+  getLeads(): Promise<Lead[]>;
+  getLead(id: number): Promise<Lead | undefined>;
+  createLead(l: InsertLead): Promise<Lead>;
+  updateLead(id: number, l: Partial<InsertLead>): Promise<Lead | undefined>;
+  deleteLead(id: number): Promise<boolean>;
+
+  getLeadCalls(leadId: number): Promise<LeadCall[]>;
+  getLeadCall(id: number): Promise<LeadCall | undefined>;
+  createLeadCall(c: InsertLeadCall): Promise<LeadCall>;
+  updateLeadCall(id: number, c: Partial<InsertLeadCall>): Promise<LeadCall | undefined>;
+  deleteLeadCall(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -483,6 +497,54 @@ export class DatabaseStorage implements IStorage {
 
   async deleteTicket(id: number): Promise<boolean> {
     await db.delete(tickets).where(eq(tickets.id, id));
+    return true;
+  }
+
+  async getLeads(): Promise<Lead[]> {
+    return db.select().from(leads).orderBy(desc(leads.createdAt));
+  }
+
+  async getLead(id: number): Promise<Lead | undefined> {
+    const [lead] = await db.select().from(leads).where(eq(leads.id, id));
+    return lead;
+  }
+
+  async createLead(l: InsertLead): Promise<Lead> {
+    const [lead] = await db.insert(leads).values(l).returning();
+    return lead;
+  }
+
+  async updateLead(id: number, data: Partial<InsertLead>): Promise<Lead | undefined> {
+    const [lead] = await db.update(leads).set(data).where(eq(leads.id, id)).returning();
+    return lead;
+  }
+
+  async deleteLead(id: number): Promise<boolean> {
+    await db.delete(leads).where(eq(leads.id, id));
+    return true;
+  }
+
+  async getLeadCalls(leadId: number): Promise<LeadCall[]> {
+    return db.select().from(leadCalls).where(eq(leadCalls.leadId, leadId)).orderBy(desc(leadCalls.createdAt));
+  }
+
+  async getLeadCall(id: number): Promise<LeadCall | undefined> {
+    const [call] = await db.select().from(leadCalls).where(eq(leadCalls.id, id));
+    return call;
+  }
+
+  async createLeadCall(c: InsertLeadCall): Promise<LeadCall> {
+    const [call] = await db.insert(leadCalls).values(c).returning();
+    return call;
+  }
+
+  async updateLeadCall(id: number, data: Partial<InsertLeadCall>): Promise<LeadCall | undefined> {
+    const [call] = await db.update(leadCalls).set(data).where(eq(leadCalls.id, id)).returning();
+    return call;
+  }
+
+  async deleteLeadCall(id: number): Promise<boolean> {
+    await db.delete(leadCalls).where(eq(leadCalls.id, id));
     return true;
   }
 }

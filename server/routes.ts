@@ -4,7 +4,7 @@ import path from "path";
 import fs from "fs";
 import multer from "multer";
 import { storage } from "./storage";
-import { insertGroupSchema, insertPersonnelSchema, insertAlertSchema, insertTicketSchema } from "@shared/schema";
+import { insertGroupSchema, insertPersonnelSchema, insertAlertSchema, insertTicketSchema, insertLeadSchema, insertLeadCallSchema } from "@shared/schema";
 import { generateHealthAnalysis } from "./ai-health";
 import { requireAuth } from "./auth";
 
@@ -206,6 +206,73 @@ export async function registerRoutes(
 
   app.delete("/api/tickets/:id", requireAuth, async (req, res) => {
     await storage.deleteTicket(parseInt(req.params.id));
+    res.json({ success: true });
+  });
+
+  // Leads CRUD
+  app.get("/api/leads", requireAuth, async (_req, res) => {
+    const list = await storage.getLeads();
+    res.json(list);
+  });
+
+  app.get("/api/leads/:id", requireAuth, async (req, res) => {
+    const lead = await storage.getLead(parseInt(req.params.id));
+    if (!lead) return res.status(404).json({ message: "Lead not found" });
+    res.json(lead);
+  });
+
+  app.post("/api/leads", requireAuth, async (req, res) => {
+    const parsed = insertLeadSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+    const lead = await storage.createLead(parsed.data);
+    res.status(201).json(lead);
+  });
+
+  app.patch("/api/leads/:id", requireAuth, async (req, res) => {
+    const parsed = insertLeadSchema.partial().safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+    const lead = await storage.updateLead(parseInt(req.params.id), parsed.data);
+    if (!lead) return res.status(404).json({ message: "Lead not found" });
+    res.json(lead);
+  });
+
+  app.delete("/api/leads/:id", requireAuth, async (req, res) => {
+    await storage.deleteLead(parseInt(req.params.id));
+    res.json({ success: true });
+  });
+
+  // Lead Calls CRUD
+  app.get("/api/leads/:leadId/calls", requireAuth, async (req, res) => {
+    const list = await storage.getLeadCalls(parseInt(req.params.leadId));
+    res.json(list);
+  });
+
+  app.post("/api/leads/:leadId/calls", requireAuth, async (req, res) => {
+    const body = { ...req.body, leadId: parseInt(req.params.leadId) };
+    const parsed = insertLeadCallSchema.safeParse(body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+    const call = await storage.createLeadCall(parsed.data);
+    res.status(201).json(call);
+  });
+
+  app.patch("/api/leads/:leadId/calls/:id", requireAuth, async (req, res) => {
+    const callId = parseInt(req.params.id);
+    const leadId = parseInt(req.params.leadId);
+    const existing = await storage.getLeadCall(callId);
+    if (!existing || existing.leadId !== leadId) return res.status(404).json({ message: "Call not found" });
+    const { leadId: _ignored, ...body } = req.body;
+    const parsed = insertLeadCallSchema.partial().safeParse(body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+    const call = await storage.updateLeadCall(callId, parsed.data);
+    res.json(call);
+  });
+
+  app.delete("/api/leads/:leadId/calls/:id", requireAuth, async (req, res) => {
+    const callId = parseInt(req.params.id);
+    const leadId = parseInt(req.params.leadId);
+    const existing = await storage.getLeadCall(callId);
+    if (!existing || existing.leadId !== leadId) return res.status(404).json({ message: "Call not found" });
+    await storage.deleteLeadCall(callId);
     res.json({ success: true });
   });
 

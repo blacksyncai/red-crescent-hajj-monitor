@@ -16,7 +16,7 @@ import { PersonnelTable } from "@/components/personnel-table";
 import { EnhancedAlerts } from "@/components/enhanced-alerts";
 import { PersonDetailPage } from "@/components/person-detail-page";
 import { RegisterPersonnel } from "@/components/register-personnel";
-import { OutboundTickets } from "@/components/outbound-tickets";
+import { LeadsCRM } from "@/components/leads-crm";
 import { N8nWorkflowBlock } from "@/components/ui/n8n-workflow-block-shadcnui";
 import { apiRequest } from "@/lib/queryClient";
 import { useI18n } from "@/lib/i18n";
@@ -198,7 +198,7 @@ export default function Dashboard() {
 
           {activeTab === "Analytics" && <AnalyticsView />}
 
-          {activeTab === "Tickets" && <OutboundTickets />}
+          {activeTab === "Tickets" && <LeadsCRM />}
 
           {activeTab === "Register" && <RegisterPersonnel />}
 

@@ -16,7 +16,7 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - Operator: username `operator`, password `operator123`
 
 ## Key Files
-- `shared/schema.ts` - Drizzle schema: users, groups, personnel (with role, medical fields), alerts tables + Zod insert schemas
+- `shared/schema.ts` - Drizzle schema: users, groups, personnel (with role, medical fields), alerts, tickets, leads, lead_calls tables + Zod insert schemas
 - `server/auth.ts` - Passport.js local auth, session setup, password hashing (scrypt), login/logout/me endpoints
 - `server/ai-health.ts` - AI health analysis engine: generates personalized HealthAnalysis from vitals + medical profile; supports 5 languages (en/ar/ur/id/ms); includes glucose monitoring, medical history insights, health record status badges
 - `server/storage.ts` - DatabaseStorage class: CRUD ops, getNearestResponders (Haversine), getAnalytics (zone/role/risk stats), getBIAnalytics (condition breakdown, age distribution, medication usage, staff coverage, response metrics, conditions by zone)
@@ -39,6 +39,7 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - `client/src/components/detail-panel.tsx` - Full vitals grid, AI risk score, HR sparkline, nearest responders
 - `client/src/pages/admin.tsx` - Admin portal with system info, personnel stats, operations, and configuration in multi-level accordions
 - `client/src/components/ui/accordion-multi-level.tsx` - Reusable multi-level accordion component (accordion + collapsible)
+- `client/src/components/leads-crm.tsx` - CRM-style leads management: two-pane layout with lead list (search, status badges) and detail view (call timeline with audio player, transcript, notes, quick stats); replaces outbound-tickets in Tickets tab
 - `client/src/components/register-personnel.tsx` - Registration form: add new pilgrim/staff with watch ID, personal info, medical data, group/zone assignment
 - `client/src/components/groups-panel.tsx` - Group CRUD management panel
 - `client/src/pages/login.tsx` - Landing page with globe hero, features section, and login form

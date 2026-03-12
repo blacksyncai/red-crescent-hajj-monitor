@@ -88,10 +88,34 @@ export const tickets = pgTable("tickets", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const leads = pgTable("leads", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  phone: text("phone").notNull(),
+  address: text("address"),
+  watchId: text("watch_id"),
+  status: varchar("status", { length: 30 }).notNull().default("new_lead"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const leadCalls = pgTable("lead_calls", {
+  id: serial("id").primaryKey(),
+  leadId: integer("lead_id").notNull().references(() => leads.id, { onDelete: "cascade" }),
+  audioUrl: text("audio_url"),
+  audioName: text("audio_name"),
+  audioLength: integer("audio_length"),
+  transcriptText: text("transcript_text"),
+  callStatus: varchar("call_status", { length: 30 }).notNull().default("completed"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertGroupSchema = createInsertSchema(groups).omit({ id: true, createdAt: true });
 export const insertPersonnelSchema = createInsertSchema(personnel).omit({ id: true, lastUpdated: true });
 export const insertAlertSchema = createInsertSchema(alerts).omit({ id: true, createdAt: true });
 export const insertTicketSchema = createInsertSchema(tickets).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertLeadSchema = createInsertSchema(leads).omit({ id: true, createdAt: true });
+export const insertLeadCallSchema = createInsertSchema(leadCalls).omit({ id: true, createdAt: true });
 
 export type InsertGroup = z.infer<typeof insertGroupSchema>;
 export type Group = typeof groups.$inferSelect;
@@ -101,3 +125,7 @@ export type InsertAlert = z.infer<typeof insertAlertSchema>;
 export type Alert = typeof alerts.$inferSelect;
 export type InsertTicket = z.infer<typeof insertTicketSchema>;
 export type Ticket = typeof tickets.$inferSelect;
+export type InsertLead = z.infer<typeof insertLeadSchema>;
+export type Lead = typeof leads.$inferSelect;
+export type InsertLeadCall = z.infer<typeof insertLeadCallSchema>;
+export type LeadCall = typeof leadCalls.$inferSelect;
