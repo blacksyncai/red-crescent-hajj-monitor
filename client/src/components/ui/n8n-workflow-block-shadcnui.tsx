@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Plus,
   Play,
@@ -13,7 +13,13 @@ import {
   GripVertical,
   X,
   ChevronRight,
+  Phone,
+  Truck,
+  GitBranch,
+  ArrowRightLeft,
+  AlertTriangle,
 } from "lucide-react";
+import { SiWhatsapp } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,11 +33,14 @@ interface WorkflowNode {
   icon: keyof typeof NODE_ICONS;
   color: string;
   description: string;
+  detail?: string;
 }
 
 interface Connection {
   from: string;
   to: string;
+  label?: string;
+  labelColor?: string;
 }
 
 const NODE_ICONS = {
@@ -43,40 +52,97 @@ const NODE_ICONS = {
   globe: Globe,
   message: MessageSquare,
   zap: Zap,
+  phone: Phone,
+  truck: Truck,
+  gitBranch: GitBranch,
+  whatsapp: SiWhatsapp,
+  arrowRightLeft: ArrowRightLeft,
+  alertTriangle: AlertTriangle,
 };
 
 const NODE_TEMPLATES: { label: string; icon: keyof typeof NODE_ICONS; color: string; description: string }[] = [
-  { label: "HTTP Request", icon: "globe", color: "bg-blue-500", description: "Send HTTP request" },
+  { label: "SMS", icon: "message", color: "bg-green-500", description: "Send SMS message" },
+  { label: "Phone Call", icon: "phone", color: "bg-blue-500", description: "Automated outbound call" },
+  { label: "AI Dispatch", icon: "truck", color: "bg-orange-500", description: "Route to responder" },
+  { label: "WhatsApp", icon: "whatsapp", color: "bg-emerald-500", description: "Send WhatsApp message" },
+  { label: "Route / Branch", icon: "gitBranch", color: "bg-violet-500", description: "Branch workflow" },
   { label: "AI Agent", icon: "brain", color: "bg-purple-500", description: "Process with AI" },
-  { label: "Filter", icon: "filter", color: "bg-amber-500", description: "Filter data" },
+  { label: "HTTP Request", icon: "globe", color: "bg-blue-500", description: "Send HTTP request" },
   { label: "Database", icon: "database", color: "bg-emerald-500", description: "Query database" },
   { label: "Email", icon: "mail", color: "bg-rose-500", description: "Send email" },
   { label: "Webhook", icon: "zap", color: "bg-orange-500", description: "Trigger webhook" },
-  { label: "Chat", icon: "message", color: "bg-cyan-500", description: "Send message" },
 ];
 
+const SMS_ARABIC_TEMPLATE = `عزيزي/عزيزتي {{first_name}}،
+
+تم رصد تغيّر في قراءة {{metric_name}} الخاصة بك.
+
+الحالة: {{status}}
+القيمة: {{metric_value}} {{metric_unit}}
+
+يرجى الرد برقم من 1 إلى 10 لتقييم حالتك الصحية الحالية.
+
+الهلال الأحمر - خدمات الرعاية الصحية`;
+
+const NODE_DETAILS: Record<string, string> = {
+  "trigger": "Monitors patient health metrics in real-time. Triggers when a vital sign reading exceeds the configured threshold (e.g., heart rate > 120 bpm, blood pressure > 180/120).",
+  "ai-classify": "AI model analyzes the incoming health metric and patient history to classify risk level into three categories:\n• Low Risk — minor deviation, patient can self-manage\n• Medium Risk — moderate concern, requires follow-up\n• Critical — immediate intervention needed",
+  "sms-low": SMS_ARABIC_TEMPLATE,
+  "call-medium": "Initiates an automated AI-powered outbound phone call to the patient. The AI agent explains the detected health metric change, asks about symptoms, and records the patient's verbal response for analysis.",
+  "call-critical": "Immediately initiates a PRIORITY outbound call to the patient. Bypasses normal queue. AI agent uses urgent tone, gathers critical symptom information, and keeps the line open for potential transfer to emergency services.",
+  "ai-analyze": "Processes the patient's response from SMS (1–10 score) or phone call transcript. Uses NLP to assess:\n• Current symptom severity\n• Patient's self-reported condition\n• Whether escalation is needed\n• Recommended responder type",
+  "ai-dispatch": "Routes to the closest available responder based on analysis result and patient GPS location:\n• Volunteer — for low-severity check-ins\n• Ambulance — for transport needs\n• Paramedic — for on-site medical care\n• ER — for critical/life-threatening situations",
+  "dispatch-volunteer": "Deploys the nearest available volunteer to the patient's location for low-severity check-ins and wellness monitoring. Volunteer receives patient summary and basic instructions.",
+  "dispatch-ambulance": "Dispatches the closest available ambulance unit for patient transport. Includes patient vitals, location, and hospital destination recommendations.",
+  "dispatch-paramedic": "Sends a paramedic team for on-site medical care. Team receives full patient history, current vitals, and recommended treatment protocols.",
+  "dispatch-er": "Routes to the nearest emergency room for critical/life-threatening situations. ER is pre-notified with patient details, ETA, and required preparations.",
+  "whatsapp-location": "Sends the patient's GPS coordinates to the dispatched responder via WhatsApp. Includes:\n• Patient name and ID\n• Live location pin\n• Summary of health alert\n• Estimated distance and route",
+  "transfer-call": "AI transfers the live call to the correct department or person based on dispatch decision. Provides a warm handoff with patient context and alert summary to the receiving party.",
+};
+
 const INITIAL_NODES: WorkflowNode[] = [
-  { id: "trigger", type: "trigger", label: "Trigger", x: 60, y: 200, icon: "play", color: "bg-teal-500", description: "Start workflow" },
-  { id: "ai-classify", type: "process", label: "AI Classify", x: 300, y: 120, icon: "brain", color: "bg-purple-500", description: "Classify with AI" },
-  { id: "filter", type: "process", label: "Filter", x: 300, y: 300, icon: "filter", color: "bg-amber-500", description: "Filter results" },
-  { id: "db-lookup", type: "process", label: "DB Lookup", x: 540, y: 120, icon: "database", color: "bg-emerald-500", description: "Query records" },
-  { id: "notify", type: "action", label: "Notify", x: 540, y: 300, icon: "mail", color: "bg-rose-500", description: "Send alert" },
-  { id: "webhook", type: "action", label: "Webhook", x: 780, y: 200, icon: "zap", color: "bg-orange-500", description: "Post result" },
+  { id: "trigger", type: "trigger", label: "Health Alert Received", x: 30, y: 280, icon: "play", color: "bg-teal-500", description: "Patient metric threshold exceeded" },
+  { id: "ai-classify", type: "process", label: "Risk Classification", x: 270, y: 280, icon: "brain", color: "bg-purple-500", description: "AI classifies: Low / Medium / Critical" },
+  { id: "sms-low", type: "action", label: "Send SMS", x: 520, y: 120, icon: "message", color: "bg-green-500", description: "Arabic SMS template to patient" },
+  { id: "call-medium", type: "action", label: "AI Phone Call", x: 520, y: 280, icon: "phone", color: "bg-blue-500", description: "Automated outbound call" },
+  { id: "call-critical", type: "action", label: "AI Phone Call (Priority)", x: 520, y: 440, icon: "phone", color: "bg-rose-500", description: "Immediate priority outbound call" },
+  { id: "ai-analyze", type: "process", label: "AI Analyze Response", x: 780, y: 280, icon: "brain", color: "bg-violet-500", description: "Process SMS reply or call outcome" },
+  { id: "ai-dispatch", type: "process", label: "AI Dispatch", x: 1040, y: 280, icon: "truck", color: "bg-orange-500", description: "Route to closest responder" },
+  { id: "dispatch-volunteer", type: "action", label: "Volunteer", x: 1300, y: 100, icon: "play", color: "bg-lime-500", description: "Deploy nearby volunteer" },
+  { id: "dispatch-ambulance", type: "action", label: "Ambulance", x: 1300, y: 210, icon: "truck", color: "bg-red-500", description: "Dispatch ambulance unit" },
+  { id: "dispatch-paramedic", type: "action", label: "Paramedic", x: 1300, y: 320, icon: "truck", color: "bg-amber-500", description: "Send paramedic team" },
+  { id: "dispatch-er", type: "action", label: "ER", x: 1300, y: 430, icon: "alertTriangle", color: "bg-rose-600", description: "Route to emergency room" },
+  { id: "whatsapp-location", type: "action", label: "WhatsApp Location Drop", x: 1560, y: 210, icon: "whatsapp", color: "bg-emerald-500", description: "Send GPS to responder" },
+  { id: "transfer-call", type: "action", label: "Transfer Call", x: 1560, y: 370, icon: "arrowRightLeft", color: "bg-sky-500", description: "Transfer to department" },
 ];
 
 const INITIAL_CONNECTIONS: Connection[] = [
   { from: "trigger", to: "ai-classify" },
-  { from: "trigger", to: "filter" },
-  { from: "ai-classify", to: "db-lookup" },
-  { from: "filter", to: "notify" },
-  { from: "db-lookup", to: "webhook" },
-  { from: "notify", to: "webhook" },
+  { from: "ai-classify", to: "sms-low", label: "Low Risk", labelColor: "bg-green-100 text-green-700 border-green-300 dark:bg-green-900/40 dark:text-green-300 dark:border-green-700" },
+  { from: "ai-classify", to: "call-medium", label: "Medium Risk", labelColor: "bg-amber-100 text-amber-700 border-amber-300 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-700" },
+  { from: "ai-classify", to: "call-critical", label: "Critical", labelColor: "bg-rose-100 text-rose-700 border-rose-300 dark:bg-rose-900/40 dark:text-rose-300 dark:border-rose-700" },
+  { from: "sms-low", to: "ai-analyze" },
+  { from: "call-medium", to: "ai-analyze" },
+  { from: "call-critical", to: "ai-analyze" },
+  { from: "ai-analyze", to: "ai-dispatch" },
+  { from: "ai-dispatch", to: "dispatch-volunteer", label: "Volunteer", labelColor: "bg-lime-100 text-lime-700 border-lime-300 dark:bg-lime-900/40 dark:text-lime-300 dark:border-lime-700" },
+  { from: "ai-dispatch", to: "dispatch-ambulance", label: "Ambulance", labelColor: "bg-red-100 text-red-700 border-red-300 dark:bg-red-900/40 dark:text-red-300 dark:border-red-700" },
+  { from: "ai-dispatch", to: "dispatch-paramedic", label: "Paramedic", labelColor: "bg-amber-100 text-amber-700 border-amber-300 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-700" },
+  { from: "ai-dispatch", to: "dispatch-er", label: "ER", labelColor: "bg-rose-100 text-rose-700 border-rose-300 dark:bg-rose-900/40 dark:text-rose-300 dark:border-rose-700" },
+  { from: "dispatch-volunteer", to: "whatsapp-location" },
+  { from: "dispatch-ambulance", to: "whatsapp-location" },
+  { from: "dispatch-paramedic", to: "whatsapp-location" },
+  { from: "dispatch-er", to: "whatsapp-location" },
+  { from: "dispatch-volunteer", to: "transfer-call" },
+  { from: "dispatch-ambulance", to: "transfer-call" },
+  { from: "dispatch-paramedic", to: "transfer-call" },
+  { from: "dispatch-er", to: "transfer-call" },
 ];
 
-const NODE_WIDTH = 180;
+const NODE_WIDTH = 200;
 const NODE_HEIGHT = 72;
 
-function ConnectionLine({ from, to, nodes }: { from: string; to: string; nodes: WorkflowNode[] }) {
+function ConnectionLine({ from, to, nodes, label, labelColor }: { from: string; to: string; nodes: WorkflowNode[]; label?: string; labelColor?: string }) {
   const fromNode = nodes.find((n) => n.id === from);
   const toNode = nodes.find((n) => n.id === to);
   if (!fromNode || !toNode) return null;
@@ -90,6 +156,9 @@ function ConnectionLine({ from, to, nodes }: { from: string; to: string; nodes: 
 
   const pathD = `M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}`;
 
+  const labelX = x1 + (x2 - x1) * 0.5;
+  const labelY = y1 + (y2 - y1) * 0.5;
+
   return (
     <g>
       <path d={pathD} stroke="currentColor" className="text-slate-300 dark:text-slate-600" strokeWidth={2} fill="none" />
@@ -102,7 +171,96 @@ function ConnectionLine({ from, to, nodes }: { from: string; to: string; nodes: 
         transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
         style={{ offsetPath: `path('${pathD}')` }}
       />
+      {label && (
+        <foreignObject x={labelX - 50} y={labelY - 12} width={100} height={24} className="overflow-visible">
+          <div className="flex items-center justify-center">
+            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${labelColor || "bg-slate-100 text-slate-600 border-slate-300"} whitespace-nowrap`}>
+              {label}
+            </span>
+          </div>
+        </foreignObject>
+      )}
     </g>
+  );
+}
+
+function NodeDetailPanel({ node, onClose }: { node: WorkflowNode; onClose: () => void }) {
+  const Icon = NODE_ICONS[node.icon] || Zap;
+  const detail = NODE_DETAILS[node.id] || node.description;
+  const isSmsNode = node.id === "sms-low";
+
+  const highlightPlaceholders = (text: string) => {
+    const parts = text.split(/({{[^}]+}})/g);
+    return parts.map((part, i) => {
+      if (part.match(/^{{[^}]+}}$/)) {
+        return (
+          <span key={i} className="inline-block bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 px-1.5 py-0.5 rounded font-mono text-xs mx-0.5">
+            {part}
+          </span>
+        );
+      }
+      return <span key={i}>{part}</span>;
+    });
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 20 }}
+      className="absolute right-4 top-4 bottom-4 w-80 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl z-50 flex flex-col overflow-hidden"
+      data-testid="node-detail-panel"
+    >
+      <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-700">
+        <div className="flex items-center gap-2">
+          <div className={`w-8 h-8 rounded-lg ${node.color} flex items-center justify-center`}>
+            <Icon className="w-4 h-4 text-white" />
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{node.label}</h3>
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">{node.description}</p>
+          </div>
+        </div>
+        <button
+          onClick={onClose}
+          data-testid="close-detail-panel"
+          className="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 dark:hover:text-slate-300"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+      <div className="flex-1 overflow-auto p-4">
+        <div className="space-y-3">
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
+              {isSmsNode ? "SMS Template (Arabic)" : "Configuration"}
+            </div>
+            {isSmsNode ? (
+              <div className="bg-slate-50 dark:bg-slate-900 rounded-lg p-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300 whitespace-pre-wrap" dir="rtl" data-testid="sms-template-content">
+                {highlightPlaceholders(detail)}
+              </div>
+            ) : (
+              <div className="text-sm leading-relaxed text-slate-700 dark:text-slate-300 whitespace-pre-wrap" data-testid="node-detail-content">
+                {detail}
+              </div>
+            )}
+          </div>
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Node Info</div>
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs">
+                <span className="text-slate-500 dark:text-slate-400">Type</span>
+                <span className="text-slate-700 dark:text-slate-300 font-medium">{node.type}</span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-slate-500 dark:text-slate-400">ID</span>
+                <span className="text-slate-700 dark:text-slate-300 font-mono text-[11px]">{node.id}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.div>
   );
 }
 
@@ -122,6 +280,7 @@ function DraggableNode({
   const Icon = NODE_ICONS[node.icon] || Zap;
   const dragRef = useRef<{ startX: number; startY: number; nodeX: number; nodeY: number } | null>(null);
   const nodeRef = useRef<HTMLDivElement>(null);
+  const isCritical = node.id === "call-critical";
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent) => {
@@ -156,11 +315,19 @@ function DraggableNode({
       className={`absolute select-none cursor-grab active:cursor-grabbing group`}
       style={{ left: node.x, top: node.y, width: NODE_WIDTH }}
       data-testid={`workflow-node-${node.id}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect(node.id);
+      }}
     >
       <Card
         className={`border-2 transition-colors shadow-md ${
+          isCritical ? "ring-2 ring-rose-400/30" : ""
+        } ${
           isSelected
             ? "border-teal-500 shadow-teal-500/20"
+            : isCritical
+            ? "border-rose-300 dark:border-rose-700 hover:border-rose-400"
             : "border-slate-200 dark:border-slate-700 hover:border-teal-400"
         }`}
       >
@@ -206,6 +373,8 @@ export function N8nWorkflowBlock() {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [showAddMenu, setShowAddMenu] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
+
+  const selectedNode = nodes.find((n) => n.id === selectedNodeId) || null;
 
   const handleDrag = useCallback((id: string, x: number, y: number) => {
     setNodes((prev) => prev.map((n) => (n.id === id ? { ...n, x: Math.max(0, x), y: Math.max(0, y) } : n)));
@@ -336,13 +505,13 @@ export function N8nWorkflowBlock() {
           backgroundSize: "24px 24px",
         }}
       >
-        <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ minWidth: 1200, minHeight: 600 }}>
+        <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ minWidth: 1900, minHeight: 600 }}>
           {connections.map((conn) => (
-            <ConnectionLine key={`${conn.from}-${conn.to}`} from={conn.from} to={conn.to} nodes={nodes} />
+            <ConnectionLine key={`${conn.from}-${conn.to}`} from={conn.from} to={conn.to} nodes={nodes} label={conn.label} labelColor={conn.labelColor} />
           ))}
         </svg>
 
-        <div className="relative" style={{ minWidth: 1200, minHeight: 600 }}>
+        <div className="relative" style={{ minWidth: 1900, minHeight: 600 }}>
           {nodes.map((node) => (
             <DraggableNode
               key={node.id}
@@ -354,11 +523,21 @@ export function N8nWorkflowBlock() {
             />
           ))}
         </div>
+
+        <AnimatePresence>
+          {selectedNode && (
+            <NodeDetailPanel
+              key={selectedNode.id}
+              node={selectedNode}
+              onClose={() => setSelectedNodeId(null)}
+            />
+          )}
+        </AnimatePresence>
       </div>
 
       <div className="px-4 py-2 border-t border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm flex items-center justify-between text-xs text-slate-500 dark:text-slate-400" data-testid="workflow-footer">
         <span>{nodes.length} nodes &middot; {connections.length} connections</span>
-        <span>Drag nodes to reposition &middot; Click + to add</span>
+        <span>Click a node for details &middot; Drag to reposition &middot; Click + to add</span>
       </div>
     </div>
   );
