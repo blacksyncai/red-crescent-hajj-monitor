@@ -138,7 +138,7 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
   const { t } = useI18n();
   const [activeControl, setActiveControl] = useState("Live Track");
   const [showZones, setShowZones] = useState(true);
-  const [useSatellite, setUseSatellite] = useState(false);
+  const [useSatellite, setUseSatellite] = useState(true);
   const [showOnlyAlerts, setShowOnlyAlerts] = useState(false);
   const controls = ["Live Track", "Heatmap", "Zones", "Satellite"];
   const { toast } = useToast();
