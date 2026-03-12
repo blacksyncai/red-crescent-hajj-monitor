@@ -24,22 +24,23 @@ import {
 } from "lucide-react";
 import type { Lead, LeadCall } from "@shared/schema";
 
-const LEAD_STATUSES = [
-  { key: "new_lead", label: "New Lead", color: "bg-blue-100 text-blue-700 border-blue-200" },
-  { key: "contacted", label: "Contacted", color: "bg-amber-100 text-amber-700 border-amber-200" },
-  { key: "appointment_booked", label: "Appointment Booked", color: "bg-emerald-100 text-emerald-700 border-emerald-200" },
-  { key: "closed", label: "Closed", color: "bg-slate-100 text-slate-600 border-slate-200" },
+const CASE_STATUSES = [
+  { key: "not_emergency", label: "Not Emergency", color: "bg-slate-100 text-slate-600 border-slate-200" },
+  { key: "dispatched_paramedic", label: "Dispatched Paramedic", color: "bg-blue-100 text-blue-700 border-blue-200" },
+  { key: "dispatched_ambulance", label: "Dispatched Ambulance", color: "bg-rose-100 text-rose-700 border-rose-200" },
+  { key: "dispatched_volunteer", label: "Dispatched Volunteer", color: "bg-amber-100 text-amber-700 border-amber-200" },
+  { key: "resolved", label: "Resolved", color: "bg-emerald-100 text-emerald-700 border-emerald-200" },
 ];
 
 const CALL_STATUSES = [
   { key: "completed", label: "Completed", color: "bg-emerald-100 text-emerald-700" },
   { key: "no_answer", label: "No Answer", color: "bg-amber-100 text-amber-700" },
   { key: "voicemail", label: "Voicemail", color: "bg-blue-100 text-blue-700" },
-  { key: "scheduled", label: "Scheduled", color: "bg-purple-100 text-purple-700" },
+  { key: "follow_up_needed", label: "Follow-Up Needed", color: "bg-rose-100 text-rose-700" },
 ];
 
 function getStatusDef(key: string) {
-  return LEAD_STATUSES.find(s => s.key === key) || LEAD_STATUSES[0];
+  return CASE_STATUSES.find(s => s.key === key) || CASE_STATUSES[0];
 }
 
 function getCallStatusDef(key: string) {
@@ -70,7 +71,7 @@ const leadFormSchema = z.object({
   phone: z.string().min(1, "Phone is required"),
   address: z.string().optional(),
   watchId: z.string().optional(),
-  status: z.string().default("new_lead"),
+  status: z.string().default("not_emergency"),
 });
 type LeadFormValues = z.infer<typeof leadFormSchema>;
 
@@ -205,7 +206,7 @@ function LeadFormDialog({
       phone: editLead?.phone || "",
       address: editLead?.address || "",
       watchId: editLead?.watchId || "",
-      status: editLead?.status || "new_lead",
+      status: editLead?.status || "not_emergency",
     },
   });
 
@@ -230,7 +231,7 @@ function LeadFormDialog({
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{editLead ? "Edit Lead" : "New Lead"}</DialogTitle>
+          <DialogTitle>{editLead ? "Edit Case" : "New Case"}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -272,7 +273,7 @@ function LeadFormDialog({
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {LEAD_STATUSES.map(s => (
+                    {CASE_STATUSES.map(s => (
                       <SelectItem key={s.key} value={s.key}>{s.label}</SelectItem>
                     ))}
                   </SelectContent>
@@ -391,7 +392,7 @@ function UploadCallDialog({
           <div>
             <label className="text-sm font-medium text-slate-700 block mb-1.5">Transcript (optional)</label>
             <Textarea
-              placeholder={"Agent: Hello, this is...\nCaller: Hi, I'm interested in..."}
+              placeholder={"Agent: Hello, emergency line...\nCaller: I need help, my pilgrim..."}
               value={transcriptText}
               onChange={e => setTranscriptText(e.target.value)}
               rows={5}
@@ -426,15 +427,15 @@ function LeadListPanel({
     <div className="w-[320px] flex-shrink-0 border-r border-slate-200 flex flex-col bg-white" data-testid="lead-list-panel">
       <div className="p-3 border-b border-slate-200 space-y-2">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-sm text-slate-800">Leads</h2>
+          <h2 className="font-semibold text-sm text-slate-800">Cases</h2>
           <Button size="sm" onClick={onNewLead} className="h-7 text-xs gap-1" data-testid="button-new-lead">
-            <Plus className="h-3.5 w-3.5" /> New Lead
+            <Plus className="h-3.5 w-3.5" /> New Case
           </Button>
         </div>
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
           <Input
-            placeholder="Search leads..."
+            placeholder="Search cases..."
             value={searchQuery}
             onChange={e => onSearchChange(e.target.value)}
             className="h-8 pl-8 text-xs"
@@ -445,7 +446,7 @@ function LeadListPanel({
       <div className="flex-1 overflow-y-auto">
         {filtered.length === 0 ? (
           <div className="p-6 text-center text-xs text-slate-400">
-            {leads.length === 0 ? "No leads yet. Create one to get started." : "No leads match your search."}
+            {leads.length === 0 ? "No cases yet. Create one to get started." : "No cases match your search."}
           </div>
         ) : (
           filtered.map(lead => {
@@ -518,7 +519,7 @@ function LeadDetailPanel({
   });
 
   const status = getStatusDef(lead.status);
-  const appointmentsCount = calls.filter(c => c.callStatus === "scheduled" || c.callStatus === "completed").length;
+  const completedCallsCount = calls.filter(c => c.callStatus === "completed").length;
 
   return (
     <div className="flex-1 flex overflow-hidden" data-testid="lead-detail-panel">
@@ -563,7 +564,7 @@ function LeadDetailPanel({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {LEAD_STATUSES.map(s => (
+                {CASE_STATUSES.map(s => (
                   <SelectItem key={s.key} value={s.key}>{s.label}</SelectItem>
                 ))}
               </SelectContent>
@@ -634,7 +635,7 @@ function LeadDetailPanel({
             value={notes}
             onChange={e => { setNotes(e.target.value); setNotesEdited(true); }}
             onBlur={() => { if (notesEdited) updateNotesMutation.mutate(notes); }}
-            placeholder="Add notes about this lead..."
+            placeholder="Add notes about this case..."
             rows={6}
             className="text-xs resize-none"
             data-testid="textarea-lead-notes"
@@ -661,8 +662,8 @@ function LeadDetailPanel({
                 <BarChart3 className="h-4 w-4 text-emerald-600" />
               </div>
               <div>
-                <div className="text-lg font-bold text-slate-800" data-testid="text-appointments-count">{appointmentsCount}</div>
-                <div className="text-[10px] text-slate-500">Appointments</div>
+                <div className="text-lg font-bold text-slate-800" data-testid="text-appointments-count">{completedCallsCount}</div>
+                <div className="text-[10px] text-slate-500">Completed Calls</div>
               </div>
             </div>
             <div className="bg-white border border-slate-200 rounded-lg p-3 flex items-center gap-3">
@@ -736,7 +737,7 @@ export function LeadsCRM() {
           calls={calls}
           isLoadingCalls={callsLoading}
           onEdit={() => setEditLead(selectedLead)}
-          onDelete={() => { if (confirm("Delete this lead and all its calls?")) deleteMutation.mutate(selectedLead.id); }}
+          onDelete={() => { if (confirm("Delete this case and all its calls?")) deleteMutation.mutate(selectedLead.id); }}
           onStatusChange={(status) => statusMutation.mutate({ id: selectedLead.id, status })}
           onUploadCall={() => setShowUploadCall(true)}
         />
@@ -746,8 +747,8 @@ export function LeadsCRM() {
             <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto">
               <User className="h-8 w-8 text-slate-300" />
             </div>
-            <p className="text-sm text-slate-500">Select a lead to view details</p>
-            <p className="text-xs text-slate-400">or create a new lead to get started</p>
+            <p className="text-sm text-slate-500">Select a case to view details</p>
+            <p className="text-xs text-slate-400">or create a new case to get started</p>
           </div>
         </div>
       )}

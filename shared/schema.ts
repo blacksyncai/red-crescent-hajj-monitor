@@ -94,7 +94,7 @@ export const leads = pgTable("leads", {
   phone: text("phone").notNull(),
   address: text("address"),
   watchId: text("watch_id"),
-  status: varchar("status", { length: 30 }).notNull().default("new_lead"),
+  status: varchar("status", { length: 30 }).notNull().default("not_emergency"),
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
 });
