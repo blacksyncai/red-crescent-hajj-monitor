@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import {
   Map, Users, Layers, Bell, BarChart3, UserPlus,
-  Shield, Settings, LogOut, Activity, PhoneCall,
+  Shield, Settings, LogOut, Activity, PhoneCall, Bot,
 } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { MapView } from "@/components/map-view";
@@ -17,6 +17,7 @@ import { EnhancedAlerts } from "@/components/enhanced-alerts";
 import { PersonDetailPage } from "@/components/person-detail-page";
 import { RegisterPersonnel } from "@/components/register-personnel";
 import { OutboundTickets } from "@/components/outbound-tickets";
+import { N8nWorkflowBlock } from "@/components/ui/n8n-workflow-block-shadcnui";
 import { apiRequest } from "@/lib/queryClient";
 import { useI18n } from "@/lib/i18n";
 import type { Personnel, Alert } from "@shared/schema";
@@ -29,6 +30,7 @@ const NAV_ITEMS = [
   { key: "Analytics", icon: BarChart3 },
   { key: "Tickets", icon: PhoneCall },
   { key: "Register", icon: UserPlus },
+  { key: "AI Automation", icon: Bot },
 ];
 
 export default function Dashboard() {
@@ -99,7 +101,7 @@ export default function Dashboard() {
             <button
               key={key}
               onClick={() => setActiveTab(key)}
-              data-testid={`nav-${key.toLowerCase()}`}
+              data-testid={`nav-${key.toLowerCase().replace(/\s+/g, "-")}`}
               title={t(key)}
               aria-label={t(key)}
               className={`w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 ${
@@ -199,6 +201,8 @@ export default function Dashboard() {
           {activeTab === "Tickets" && <OutboundTickets />}
 
           {activeTab === "Register" && <RegisterPersonnel />}
+
+          {activeTab === "AI Automation" && <N8nWorkflowBlock />}
         </div>
 
         <StatusBar />

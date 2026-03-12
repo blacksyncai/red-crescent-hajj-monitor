@@ -24,7 +24,8 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - `server/seed.ts` - Idempotent seed: 8 Hajj groups, ~700 personnel (pilgrims + paramedics/doctors/nurses), alerts
 
 ## Frontend Components
-- `client/src/pages/dashboard.tsx` - Main dashboard with vertical icon sidebar (6 tabs: Overview, Personnel, Groups, Alerts, Analytics, Register) + content area
+- `client/src/pages/dashboard.tsx` - Main dashboard with vertical icon sidebar (8 tabs: Overview, Personnel, Groups, Alerts, Analytics, Tickets, Register, AI Automation) + content area
+- `client/src/components/ui/n8n-workflow-block-shadcnui.tsx` - Interactive n8n-style workflow builder with draggable nodes, animated connections, add/remove nodes, live node/connection counts
 - `client/src/components/dashboard-header.tsx` - Slim top bar: logo text, search, language toggle, LIVE badge, alert count, clock (no tabs — tabs moved to left sidebar)
 - `client/src/components/paramedic-list.tsx` - Left sidebar: personnel list with vitals + role badges (EMT/DR/RN)
 - `client/src/components/map-view.tsx` - Leaflet map with markers, AI overlay, action terminal popups
