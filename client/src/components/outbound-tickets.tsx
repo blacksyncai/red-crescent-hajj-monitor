@@ -614,7 +614,7 @@ export function OutboundTickets() {
           data-testid="button-new-ticket"
         >
           <Plus className="h-4 w-4 mr-1" />
-          {t("newTicket")}
+          Add Patient
         </Button>
       </div>
 
@@ -623,21 +623,21 @@ export function OutboundTickets() {
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
         </div>
       ) : (
-        <div className="flex-1 overflow-x-auto">
-          <div className="flex gap-3 h-full p-4 min-w-max">
+        <div className="flex-1 overflow-hidden">
+          <div className="flex gap-2 h-full p-3">
             {STATUSES.map(col => {
               const colTickets = byStatus(col.key);
               return (
                 <div
                   key={col.key}
-                  className={`flex flex-col w-72 rounded-xl border ${col.color}`}
+                  className={`flex flex-col flex-1 min-w-0 rounded-xl border ${col.color}`}
                   data-testid={`column-${col.key}`}
                 >
-                  <div className={`${col.headerColor} text-white rounded-t-xl px-3 py-2 flex items-center justify-between`}>
-                    <span className="text-sm font-semibold">
+                  <div className={`${col.headerColor} text-white rounded-t-xl px-2.5 py-2 flex items-center justify-between gap-1`}>
+                    <span className="text-xs font-semibold truncate">
                       {lang === "ar" ? col.labelAr : col.label}
                     </span>
-                    <span className="bg-white/20 text-xs font-bold px-2 py-0.5 rounded-full">
+                    <span className="bg-white/20 text-xs font-bold px-1.5 py-0.5 rounded-full shrink-0">
                       {colTickets.length}
                     </span>
                   </div>
