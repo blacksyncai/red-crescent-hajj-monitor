@@ -23,6 +23,7 @@ import {
   ChevronRight, Trash2, Pencil, Play, Pause, X,
 } from "lucide-react";
 import type { Ticket } from "@shared/schema";
+import { AIAssistant } from "@/components/ui/ai-assistant";
 
 const STATUSES = [
   { key: "not_emergency", label: "Not Emergency", labelAr: "غير طارئ", color: "bg-slate-100 border-slate-200", headerColor: "bg-slate-700", badge: "bg-slate-200 text-slate-700" },
@@ -651,7 +652,8 @@ export function OutboundTickets() {
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
         </div>
       ) : (
-        <div className="flex-1 overflow-hidden">
+        <div className="flex-1 flex overflow-hidden">
+          <div className="flex-1 overflow-hidden flex flex-col">
           <div className="flex gap-2 h-full p-3">
             {STATUSES.map(col => {
               const colTickets = byStatus(col.key);
@@ -690,6 +692,8 @@ export function OutboundTickets() {
               );
             })}
           </div>
+          </div>
+          <AIAssistant />
         </div>
       )}
 
