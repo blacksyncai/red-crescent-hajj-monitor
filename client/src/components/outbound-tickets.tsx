@@ -102,6 +102,7 @@ function FileUploadField({
   onClear: () => void;
 }) {
   const [uploading, setUploading] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleFile = async (file: File) => {
@@ -118,6 +119,13 @@ function FileUploadField({
     }
   };
 
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) handleFile(file);
+  };
+
   return (
     <div className="space-y-1.5">
       <span className="text-sm font-medium text-slate-700">{label}</span>
@@ -131,14 +139,34 @@ function FileUploadField({
         </div>
       ) : (
         <div
-          className="border-2 border-dashed border-slate-200 rounded-lg p-3 text-center cursor-pointer hover:border-blue-400 transition-colors"
+          className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition-colors ${
+            dragging
+              ? "border-blue-500 bg-blue-50"
+              : "border-slate-200 hover:border-blue-400 bg-white"
+          }`}
           onClick={() => inputRef.current?.click()}
+          onDragOver={e => { e.preventDefault(); setDragging(true); }}
+          onDragEnter={e => { e.preventDefault(); setDragging(true); }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={handleDrop}
           data-testid={`upload-${label.toLowerCase().replace(/\s+/g, "-")}`}
         >
-          {uploading
-            ? <span className="text-xs text-slate-500">Uploading...</span>
-            : <span className="text-xs text-slate-400">Click to upload {label.toLowerCase()}</span>
-          }
+          {uploading ? (
+            <div className="flex flex-col items-center gap-1.5">
+              <div className="animate-spin rounded-full h-5 w-5 border-2 border-blue-500 border-t-transparent" />
+              <span className="text-xs text-slate-500">Uploading...</span>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-1.5">
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${dragging ? "bg-blue-100" : "bg-slate-100"}`}>
+                <FileText className={`h-4 w-4 ${dragging ? "text-blue-500" : "text-slate-400"}`} />
+              </div>
+              <span className={`text-xs font-medium ${dragging ? "text-blue-600" : "text-slate-500"}`}>
+                {dragging ? "Drop to upload" : "Drag & drop or click to upload"}
+              </span>
+              <span className="text-[10px] text-slate-400">{label}</span>
+            </div>
+          )}
           <input
             ref={inputRef}
             type="file"
