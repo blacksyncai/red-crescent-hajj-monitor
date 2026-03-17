@@ -2,15 +2,13 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Activity, Lock, User, Eye, EyeOff, ArrowRight, Heart, Shield, MapPin, Languages } from "lucide-react";
+import { Lock, User, Eye, EyeOff, ArrowRight, Heart, Shield, MapPin, Languages, Activity, Users, AlertTriangle } from "lucide-react";
 import {
   Form, FormControl, FormField, FormItem, FormLabel, FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Globe } from "@/components/ui/globe";
-import { LandingFeatures } from "@/components/landing-features";
 import { useI18n } from "@/lib/i18n";
 
 const loginSchema = z.object({
@@ -23,6 +21,13 @@ type LoginForm = z.infer<typeof loginSchema>;
 interface LoginProps {
   onLogin: (user: { id: number; username: string; displayName: string; role: string }) => void;
 }
+
+const STATS = [
+  { icon: Users, value: "2.5M+", label: "Pilgrims Monitored" },
+  { icon: Activity, value: "Real-time", label: "Vital Tracking" },
+  { icon: AlertTriangle, value: "< 3 min", label: "Response Time" },
+  { icon: MapPin, value: "8 Zones", label: "Holy Sites" },
+];
 
 export default function Login({ onLogin }: LoginProps) {
   const { toast } = useToast();
@@ -49,148 +54,194 @@ export default function Login({ onLogin }: LoginProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/20 to-white flex flex-col" data-testid="login-page">
-      <nav className="flex items-center justify-between px-8 py-5 border-b border-slate-100 bg-white/60 backdrop-blur-md sticky top-0 z-50">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-teal-600 rounded-xl flex items-center justify-center">
-            <Activity className="w-5 h-5 text-white" />
-          </div>
-          <span className="font-display font-black text-lg text-slate-900 tracking-[2px] uppercase" data-testid="text-app-title">
-            {t("Red Crescent")}
-          </span>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={toggleLang}
-            data-testid="button-landing-lang-toggle"
-            className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-3 py-2 font-mono text-xs font-bold text-slate-600 cursor-pointer hover:bg-slate-50 transition-colors"
-          >
-            <Languages className="w-3.5 h-3.5 text-teal-600" />
-            {lang === "en" ? "عربي" : "EN"}
-          </button>
-          <button
-            onClick={() => document.getElementById("login")?.scrollIntoView({ behavior: "smooth" })}
-            className="flex items-center gap-2 bg-teal-600 text-white font-mono text-xs uppercase tracking-[1px] px-4 py-2 rounded-lg cursor-pointer hover:bg-teal-700 transition-colors"
-            data-testid="button-nav-login"
-          >
-            <Lock className="w-3.5 h-3.5" />
-            {t("Sign In")}
-          </button>
-        </div>
-      </nav>
+    <div className="min-h-screen flex" style={{ background: "#cccccc" }} data-testid="login-page">
+      <div className="hidden lg:flex lg:w-[55%] relative flex-col" style={{ background: "#1a0a0a" }}>
+        <div className="absolute inset-0" style={{
+          background: "radial-gradient(ellipse at 30% 50%, rgba(183,28,28,0.35) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(85,107,47,0.15) 0%, transparent 50%)",
+        }} />
 
-      <section className="relative w-full max-w-6xl mx-auto overflow-hidden rounded-3xl bg-gradient-to-br from-slate-50 to-teal-50/40 border border-slate-200 shadow-xl px-8 py-16 md:px-16 md:py-24 mt-12 mx-6 md:mx-auto">
-        <div className="flex flex-col-reverse items-center justify-between gap-10 md:flex-row">
-          <div className="z-10 max-w-xl text-left">
-            <h1 className="text-4xl md:text-5xl font-display font-black text-slate-900 tracking-[1px] leading-tight" data-testid="text-hero-title">
-              {t("Red Crescent")} <span className="text-teal-600">{t("Command Center")}</span>
-            </h1>
-            <p className="text-lg text-slate-500 mt-4 leading-relaxed max-w-md">
-              {t("Real-time pilgrimage health monitoring across all holy sites. AI-powered risk assessment, vital sign tracking, and emergency response coordination for millions of pilgrims.")}
-            </p>
-            <div className="flex items-center gap-6 mt-6">
-              <StatPill icon={<Heart className="w-3.5 h-3.5 text-rose-500" />} label={t("Live Vitals")} />
-              <StatPill icon={<Shield className="w-3.5 h-3.5 text-teal-500" />} label={t("AI Risk Scoring")} />
-              <StatPill icon={<MapPin className="w-3.5 h-3.5 text-amber-500" />} label={t("GPS Tracking")} />
+        <div
+          className="absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage: "linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)",
+            backgroundSize: "40px 40px",
+          }}
+        />
+
+        <div className="relative z-10 flex flex-col h-full p-12">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white/20 shadow-[0_0_30px_rgba(183,28,28,0.5)]">
+              <img src="/srca-logo.png" alt="SRCA" className="w-full h-full object-cover" />
+            </div>
+            <div>
+              <div className="text-white font-bold text-sm tracking-[3px] uppercase">Saudi Red Crescent</div>
+              <div className="text-white/50 text-[10px] font-mono tracking-[2px] uppercase">هيئة الهلال الأحمر السعودي</div>
             </div>
           </div>
-          <div className="relative h-[220px] md:h-[300px] w-full max-w-xl">
-            <Globe className="absolute -bottom-24 -right-32 md:-bottom-32 md:-right-40 scale-[1.3] md:scale-150" />
+
+          <div className="flex-1 flex flex-col justify-center">
+            <div className="mb-3">
+              <span className="inline-block px-3 py-1 rounded-full text-[10px] font-mono tracking-[2px] uppercase border" style={{ color: "#b71c1c", borderColor: "rgba(183,28,28,0.4)", background: "rgba(183,28,28,0.1)" }}>
+                Hajj Season 2026 — Active
+              </span>
+            </div>
+            <h1 className="text-5xl font-black text-white leading-tight tracking-tight mb-2">
+              Hajj Health<br />
+              <span style={{ color: "#b71c1c" }}>Command</span> Center
+            </h1>
+            <p className="text-white/50 text-sm leading-relaxed max-w-sm mt-4">
+              AI-powered health monitoring platform for the Kingdom of Saudi Arabia. Real-time vital tracking, risk scoring, and emergency response across all holy sites.
+            </p>
+
+            <div className="grid grid-cols-2 gap-3 mt-10">
+              {STATS.map(({ icon: Icon, value, label }) => (
+                <div key={label} className="rounded-xl p-4 border border-white/10" style={{ background: "rgba(255,255,255,0.05)" }}>
+                  <Icon className="w-4 h-4 mb-2" style={{ color: "#b71c1c" }} />
+                  <div className="text-white font-bold text-lg">{value}</div>
+                  <div className="text-white/40 text-[11px] font-mono mt-0.5">{label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+            <span className="text-white/40 text-[11px] font-mono tracking-wider uppercase">All Systems Operational</span>
           </div>
         </div>
-      </section>
 
-      <LandingFeatures />
+        <div className="absolute right-0 top-0 bottom-0 w-px" style={{ background: "linear-gradient(to bottom, transparent, rgba(183,28,28,0.4), transparent)" }} />
+      </div>
 
-      <section className="max-w-md mx-auto mt-12 mb-16 px-6 w-full" id="login">
-        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
-          <div className="flex items-center gap-2 mb-6 pb-4 border-b border-slate-100">
-            <Lock className="w-4 h-4 text-teal-600" />
-            <span className="font-mono text-xs uppercase tracking-[2px] text-slate-600">{t("Operator Login")}</span>
+      <div className="flex-1 flex flex-col" style={{ background: "#cccccc" }}>
+        <div className="flex items-center justify-between px-8 py-5 border-b" style={{ borderColor: "rgba(80,80,80,0.3)", background: "rgba(192,192,192,0.8)" }}>
+          <div className="flex items-center gap-3 lg:hidden">
+            <div className="w-8 h-8 rounded-full overflow-hidden border" style={{ borderColor: "rgba(80,80,80,0.4)" }}>
+              <img src="/srca-logo.png" alt="SRCA" className="w-full h-full object-cover" />
+            </div>
+            <span className="font-bold text-sm tracking-[2px] uppercase" style={{ color: "#1f1f1f" }}>Red Crescent</span>
           </div>
-
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-              <FormField control={form.control} name="username" render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-xs font-mono uppercase tracking-wider text-slate-600">{t("Username")}</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                      <Input
-                        {...field}
-                        placeholder="Enter username"
-                        className="pl-10 h-12 rounded-xl border-slate-200 focus:border-teal-400 focus:ring-teal-400"
-                        data-testid="input-username"
-                        autoComplete="username"
-                      />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-
-              <FormField control={form.control} name="password" render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-xs font-mono uppercase tracking-wider text-slate-600">{t("Password")}</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                      <Input
-                        {...field}
-                        type={showPassword ? "text" : "password"}
-                        placeholder="Enter password"
-                        className="pl-10 pr-10 h-12 rounded-xl border-slate-200 focus:border-teal-400 focus:ring-teal-400"
-                        data-testid="input-password"
-                        autoComplete="current-password"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                        data-testid="button-toggle-password"
-                        tabIndex={-1}
-                      >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )} />
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                data-testid="button-login"
-                className="w-full h-12 rounded-xl bg-teal-600 text-white font-bold text-sm uppercase tracking-[2px] hover:bg-teal-700 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-              >
-                {isLoading ? (
-                  <span className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full" />
-                ) : (
-                  <>
-                    {t("Access Dashboard")}
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </form>
-          </Form>
+          <div className="lg:ml-auto">
+            <button
+              onClick={toggleLang}
+              data-testid="button-landing-lang-toggle"
+              className="flex items-center gap-1.5 rounded-lg px-3 py-2 font-mono text-xs font-bold transition-colors cursor-pointer border"
+              style={{ background: "#b0b0b0", borderColor: "rgba(80,80,80,0.4)", color: "#1f1f1f" }}
+            >
+              <Languages className="w-3.5 h-3.5" style={{ color: "#b71c1c" }} />
+              {lang === "en" ? "عربي" : "EN"}
+            </button>
+          </div>
         </div>
 
-        <p className="text-center mt-6 text-xs text-slate-400 font-mono">
-          {t("Kingdom of Saudi Arabia - Ministry of Health")}
-        </p>
-      </section>
-    </div>
-  );
-}
+        <div className="flex-1 flex items-center justify-center p-8">
+          <div className="w-full max-w-sm">
+            <div className="text-center mb-8">
+              <div className="w-16 h-16 rounded-full overflow-hidden mx-auto mb-4 border-2 shadow-lg" style={{ borderColor: "rgba(183,28,28,0.3)", boxShadow: "0 4px 20px rgba(183,28,28,0.2)" }}>
+                <img src="/srca-logo.png" alt="SRCA" className="w-full h-full object-cover" />
+              </div>
+              <h2 className="text-xl font-bold tracking-tight" style={{ color: "#1f1f1f" }}>Operator Access</h2>
+              <p className="text-sm mt-1 font-mono" style={{ color: "#4a4a4a" }}>Sign in to the command center</p>
+            </div>
 
-function StatPill({ icon, label }: { icon: React.ReactNode; label: string }) {
-  return (
-    <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-full px-3 py-1.5 shadow-sm">
-      {icon}
-      <span className="text-xs font-mono text-slate-600 font-semibold">{label}</span>
+            <div className="rounded-2xl p-8 border shadow-md" style={{ background: "#b0b0b0", borderColor: "rgba(80,80,80,0.4)" }}>
+              <div className="flex items-center gap-2 mb-6 pb-5 border-b" style={{ borderColor: "rgba(80,80,80,0.3)" }}>
+                <Lock className="w-3.5 h-3.5" style={{ color: "#b71c1c" }} />
+                <span className="font-mono text-[10px] uppercase tracking-[2px]" style={{ color: "#4a4a4a" }}>{t("Operator Login")}</span>
+              </div>
+
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  <FormField control={form.control} name="username" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-[11px] font-mono uppercase tracking-wider" style={{ color: "#4a4a4a" }}>{t("Username")}</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#4a4a4a" }} />
+                          <Input
+                            {...field}
+                            placeholder="Enter username"
+                            className="pl-10 h-11 rounded-xl border font-mono text-sm"
+                            style={{ background: "#cccccc", borderColor: "rgba(80,80,80,0.5)", color: "#1f1f1f" }}
+                            data-testid="input-username"
+                            autoComplete="username"
+                          />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+
+                  <FormField control={form.control} name="password" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-[11px] font-mono uppercase tracking-wider" style={{ color: "#4a4a4a" }}>{t("Password")}</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#4a4a4a" }} />
+                          <Input
+                            {...field}
+                            type={showPassword ? "text" : "password"}
+                            placeholder="Enter password"
+                            className="pl-10 pr-10 h-11 rounded-xl border font-mono text-sm"
+                            style={{ background: "#cccccc", borderColor: "rgba(80,80,80,0.5)", color: "#1f1f1f" }}
+                            data-testid="input-password"
+                            autoComplete="current-password"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer transition-opacity hover:opacity-70"
+                            style={{ color: "#4a4a4a" }}
+                            data-testid="button-toggle-password"
+                            tabIndex={-1}
+                          >
+                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          </button>
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    data-testid="button-login"
+                    className="w-full h-11 rounded-xl font-bold text-sm uppercase tracking-[2px] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-white mt-2"
+                    style={{ background: "#b71c1c" }}
+                  >
+                    {isLoading ? (
+                      <span className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full" />
+                    ) : (
+                      <>
+                        {t("Access Dashboard")}
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </form>
+              </Form>
+            </div>
+
+            <div className="mt-6 grid grid-cols-3 gap-2">
+              {[
+                { icon: Heart, label: t("Live Vitals"), color: "#b71c1c" },
+                { icon: Shield, label: t("AI Risk Scoring"), color: "#556b2f" },
+                { icon: MapPin, label: t("GPS Tracking"), color: "#4682b4" },
+              ].map(({ icon: Icon, label, color }) => (
+                <div key={label} className="flex flex-col items-center gap-1 rounded-xl p-3 border text-center" style={{ background: "#b0b0b0", borderColor: "rgba(80,80,80,0.3)" }}>
+                  <Icon className="w-3.5 h-3.5" style={{ color }} />
+                  <span className="text-[9px] font-mono leading-tight" style={{ color: "#4a4a4a" }}>{label}</span>
+                </div>
+              ))}
+            </div>
+
+            <p className="text-center mt-6 text-[10px] font-mono tracking-wider" style={{ color: "#4a4a4a" }}>
+              {t("Kingdom of Saudi Arabia - Ministry of Health")}
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

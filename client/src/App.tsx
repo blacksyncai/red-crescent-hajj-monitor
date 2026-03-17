@@ -45,8 +45,13 @@ function App() {
 
   if (checking) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-3 border-teal-600 border-t-transparent rounded-full" />
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "#cccccc" }}>
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-12 h-12 rounded-full overflow-hidden shadow-lg">
+            <img src="/srca-logo.png" alt="SRCA" className="w-full h-full object-cover" />
+          </div>
+          <div className="animate-spin w-6 h-6 border-2 rounded-full" style={{ borderColor: "#b71c1c", borderTopColor: "transparent" }} />
+        </div>
       </div>
     );
   }
