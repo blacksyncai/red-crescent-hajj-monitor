@@ -58,7 +58,7 @@ export function GroupsPanel({ selectedGroupId, onSelectGroup }: GroupsPanelProps
   const colors = ["#0d9488", "#0ea5e9", "#8b5cf6", "#f59e0b", "#10b981", "#ec4899", "#06b6d4", "#ef4444", "#a855f7", "#f97316"];
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden card-premium" data-testid="groups-panel">
+    <div className="bg-[#b0b0b0] border border-[#505050]/40 rounded-xl overflow-hidden card-premium" data-testid="groups-panel">
       <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-slate-50 to-white">
         <span className="font-display font-bold text-sm tracking-[1.5px] uppercase text-h-text-dim flex items-center gap-2">
           <FolderOpen className="w-4 h-4 text-h-teal" />

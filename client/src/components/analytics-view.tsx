@@ -296,7 +296,7 @@ export function AnalyticsView() {
 
         {bi && (
           <>
-            <div className="border-t-2 border-slate-200 pt-6 mt-2">
+            <div className="border-t-2 border-[#505050]/40 pt-6 mt-2">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-display font-bold text-lg text-h-text-bright tracking-[1px] uppercase flex items-center gap-2">
                   <FileBarChart className="w-5 h-5 text-h-teal" />
@@ -373,13 +373,13 @@ export function AnalyticsView() {
                   <ChartCard title={t("Top Medications")} icon={<Pill className="w-4 h-4 text-violet-500" />}>
                     <div className="space-y-1.5 max-h-[260px] overflow-y-auto scrollbar-thin">
                       {bi.medicationUsage.map((m, i) => (
-                        <div key={m.medication} className="flex items-center gap-3 px-2 py-1.5 rounded-md hover:bg-slate-50 transition-colors">
+                        <div key={m.medication} className="flex items-center gap-3 px-2 py-1.5 rounded-md hover:bg-[#b8b8b8] transition-colors">
                           <span className="font-mono text-[10px] text-h-text-dim w-5 text-right">{i + 1}.</span>
                           <div className="flex-1 min-w-0">
                             <div className="font-mono text-[11px] text-h-text-bright truncate">{m.medication}</div>
                           </div>
                           <div className="flex items-center gap-2">
-                            <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div className="w-16 h-1.5 bg-[#aaaaaa] rounded-full overflow-hidden">
                               <div
                                 className="h-full rounded-full bg-violet-400"
                                 style={{ width: `${Math.min(100, (m.count / (bi.medicationUsage[0]?.count || 1)) * 100)}%` }}
@@ -397,11 +397,11 @@ export function AnalyticsView() {
                       {bi.conditionsByZone.map(({ zone, conditions }) => {
                         const top3 = Object.entries(conditions).sort((a, b) => b[1] - a[1]).slice(0, 3);
                         return (
-                          <div key={zone} className="px-2 py-2 rounded-lg bg-slate-50 border border-slate-100">
+                          <div key={zone} className="px-2 py-2 rounded-lg bg-[#b8b8b8] border border-[#505050]/25">
                             <div className="font-mono text-[11px] font-bold text-h-text-bright mb-1">{zone}</div>
                             <div className="flex flex-wrap gap-1">
                               {top3.map(([cond, cnt]) => (
-                                <span key={cond} className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-h-text">
+                                <span key={cond} className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-[#b0b0b0] border border-[#505050]/40 text-h-text">
                                   {cond} <span className="font-bold text-h-teal">{cnt}</span>
                                 </span>
                               ))}
@@ -489,7 +489,7 @@ export function AnalyticsView() {
 
 function SummaryCard({ icon, label, value, accent, bg }: { icon: React.ReactNode; label: string; value: number; accent: string; bg: string }) {
   return (
-    <div className={`${bg} border border-slate-200 rounded-xl p-4 flex flex-col gap-2 card-premium`} data-testid={`summary-${label.toLowerCase().replace(/\s/g, "-")}`}>
+    <div className={`${bg} border border-[#505050]/40 rounded-xl p-4 flex flex-col gap-2 card-premium`} data-testid={`summary-${label.toLowerCase().replace(/\s/g, "-")}`}>
       <div className={`${accent} flex items-center gap-2`}>
         {icon}
         <span className="font-display text-[11px] tracking-[1px] uppercase text-h-text-dim font-semibold">{label}</span>
@@ -501,8 +501,8 @@ function SummaryCard({ icon, label, value, accent, bg }: { icon: React.ReactNode
 
 function ChartCard({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden card-premium">
-      <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2 bg-gradient-to-r from-slate-50 to-white">
+    <div className="bg-[#b0b0b0] border border-[#505050]/40 rounded-xl overflow-hidden card-premium">
+      <div className="px-4 py-3 border-b border-[#505050]/25 flex items-center gap-2 bg-gradient-to-r from-slate-50 to-white">
         {icon}
         <span className="font-display font-bold text-sm tracking-[1px] uppercase text-h-text-bright">{title}</span>
       </div>
@@ -513,7 +513,7 @@ function ChartCard({ title, icon, children }: { title: string; icon: React.React
 
 function AlertStatBox({ label, value, color }: { label: string; value: number; color: string }) {
   return (
-    <div className="text-center p-3 bg-slate-50 rounded-lg border border-slate-100">
+    <div className="text-center p-3 bg-[#b8b8b8] rounded-lg border border-[#505050]/25">
       <div className={`font-mono text-3xl font-bold ${color}`}>{value}</div>
       <div className="font-mono text-[10px] text-h-text-dim uppercase tracking-wider mt-1 font-semibold">{label}</div>
     </div>

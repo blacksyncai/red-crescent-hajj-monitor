@@ -19,7 +19,7 @@ type SortField = "name" | "status" | "hr" | "spo2" | "temp" | "riskScore" | "zon
 type SortDir = "asc" | "desc";
 
 const ROLE_STYLES: Record<string, { bg: string; text: string; label: string }> = {
-  pilgrim: { bg: "bg-slate-100", text: "text-slate-600", label: "Pilgrim" },
+  pilgrim: { bg: "bg-[#aaaaaa]", text: "text-slate-600", label: "Pilgrim" },
   paramedic: { bg: "bg-red-50", text: "text-red-600", label: "Paramedic" },
   doctor: { bg: "bg-blue-50", text: "text-blue-600", label: "Doctor" },
   nurse: { bg: "bg-purple-50", text: "text-purple-600", label: "Nurse" },

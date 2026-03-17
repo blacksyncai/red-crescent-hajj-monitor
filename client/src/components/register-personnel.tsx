@@ -346,7 +346,7 @@ export function RegisterPersonnel() {
                 type="button"
                 onClick={() => form.reset()}
                 data-testid="button-clear-form"
-                className="px-6 py-3 rounded-xl text-sm font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200 hover-elevate transition-colors cursor-pointer"
+                className="px-6 py-3 rounded-xl text-sm font-bold uppercase tracking-wider bg-[#aaaaaa] text-slate-600 border border-[#505050]/40 hover-elevate transition-colors cursor-pointer"
               >
                 {t("Clear Form")}
               </button>
@@ -373,8 +373,8 @@ export function RegisterPersonnel() {
 
 function SectionCard({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-      <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+    <div className="bg-[#b0b0b0] rounded-xl border border-[#505050]/40 p-5 shadow-sm">
+      <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[#505050]/25">
         {icon}
         <span className="font-display font-bold text-sm uppercase tracking-[1px] text-slate-700">{title}</span>
       </div>

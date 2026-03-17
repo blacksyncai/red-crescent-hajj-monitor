@@ -78,7 +78,7 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
   if (!person) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-6 gap-3">
-        <div className="w-12 h-12 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center">
+        <div className="w-12 h-12 rounded-full bg-[#b8b8b8] border border-[#505050]/40 flex items-center justify-center">
           <User className="w-6 h-6 text-slate-300" />
         </div>
         <p className="font-mono text-xs text-h-text-dim tracking-[1px] text-center">
@@ -222,7 +222,7 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
             <span className="text-sm text-h-text-dim">/100</span>
           </span>
         </div>
-        <div className="h-2 bg-slate-100 rounded-full overflow-hidden mb-2 border border-slate-200">
+        <div className="h-2 bg-[#aaaaaa] rounded-full overflow-hidden mb-2 border border-[#505050]/40">
           <div
             className="h-full rounded-full transition-all duration-700 ease-out"
             style={{
@@ -231,7 +231,7 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
             }}
           />
         </div>
-        <div className="text-[11px] text-h-text leading-relaxed p-3 bg-gradient-to-r from-slate-50 to-white rounded-lg border border-slate-200 border-l-2 border-l-h-teal">
+        <div className="text-[11px] text-h-text leading-relaxed p-3 bg-gradient-to-r from-slate-50 to-white rounded-lg border border-[#505050]/40 border-l-2 border-l-h-teal">
           {getAiInsight(p)}
         </div>
       </div>
@@ -246,7 +246,7 @@ export function DetailPanel({ person, isLoading }: DetailPanelProps) {
             STREAMING
           </span>
         </div>
-        <div className="h-16 bg-slate-50 rounded-lg border border-slate-100 p-1">
+        <div className="h-16 bg-[#b8b8b8] rounded-lg border border-[#505050]/25 p-1">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={hrData}>
               <YAxis hide domain={["dataMin - 10", "dataMax + 10"]} />
@@ -303,7 +303,7 @@ function MedicalProfileSection({ person: p }: { person: Personnel }) {
 
 function MedicalRow({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
-    <div className="flex gap-2 items-start bg-slate-50 rounded-lg p-2 border border-slate-100">
+    <div className="flex gap-2 items-start bg-[#b8b8b8] rounded-lg p-2 border border-[#505050]/25">
       <div className="mt-0.5 flex-shrink-0">{icon}</div>
       <div className="min-w-0">
         <div className="font-mono text-[9px] text-h-text-dim uppercase tracking-wider">{label}</div>
@@ -328,8 +328,8 @@ function AiHealthAnalysisSection({ personId }: { personId: number }) {
   if (isLoading) {
     return (
       <div className="p-3 border-t border-h-border animate-pulse">
-        <div className="h-4 bg-slate-100 rounded w-40 mb-3" />
-        <div className="h-20 bg-slate-50 rounded-lg" />
+        <div className="h-4 bg-[#aaaaaa] rounded w-40 mb-3" />
+        <div className="h-20 bg-[#b8b8b8] rounded-lg" />
       </div>
     );
   }
@@ -354,7 +354,7 @@ function AiHealthAnalysisSection({ personId }: { personId: number }) {
   const recencyColors: Record<string, string> = {
     recent: "bg-rose-50 text-rose-700 border-rose-200",
     moderate: "bg-amber-50 text-amber-700 border-amber-200",
-    historical: "bg-slate-50 text-slate-600 border-slate-200",
+    historical: "bg-[#b8b8b8] text-slate-600 border-[#505050]/40",
   };
 
   const statusColors: Record<string, string> = {
@@ -362,7 +362,7 @@ function AiHealthAnalysisSection({ personId }: { personId: number }) {
     available: "bg-emerald-50 text-emerald-700 border-emerald-200",
     pending: "bg-amber-50 text-amber-700 border-amber-200",
     partial: "bg-amber-50 text-amber-700 border-amber-200",
-    unavailable: "bg-slate-50 text-slate-500 border-slate-200",
+    unavailable: "bg-[#b8b8b8] text-slate-500 border-[#505050]/40",
   };
 
   const hc = heatColors[analysis.heatRiskLevel] || heatColors.low;
@@ -406,7 +406,7 @@ function AiHealthAnalysisSection({ personId }: { personId: number }) {
         </div>
       )}
 
-      <div className="text-[11px] text-h-text leading-relaxed p-2.5 bg-gradient-to-r from-slate-50 to-white rounded-lg border border-slate-200 border-l-2 border-l-h-teal mb-2" data-testid="text-ai-assessment">
+      <div className="text-[11px] text-h-text leading-relaxed p-2.5 bg-gradient-to-r from-slate-50 to-white rounded-lg border border-[#505050]/40 border-l-2 border-l-h-teal mb-2" data-testid="text-ai-assessment">
         {analysis.overallAssessment}
       </div>
 
@@ -492,7 +492,7 @@ function AiHealthAnalysisSection({ personId }: { personId: number }) {
             </div>
           ))}
           {analysis.medicalHistoryInsights.surgicalHistory.map((s, i) => (
-            <div key={`s-${i}`} className="text-[10px] text-h-text leading-snug pl-3 border-l-2 border-slate-200 bg-slate-50 rounded-r-md py-1 pr-2 mb-1">
+            <div key={`s-${i}`} className="text-[10px] text-h-text leading-snug pl-3 border-l-2 border-[#505050]/40 bg-[#b8b8b8] rounded-r-md py-1 pr-2 mb-1">
               {s}
             </div>
           ))}
@@ -556,7 +556,7 @@ function VitalCard({ icon, label, value, unit, trend, trendDir, statusClass, bar
   const trendColor = trendDir === "up" ? "text-rose-600" : trendDir === "down" ? "text-emerald-600" : "text-h-text-dim";
 
   return (
-    <div className={`bg-white border border-slate-200 rounded-lg p-2.5 px-3 relative overflow-hidden ${glowClass || ""}`}>
+    <div className={`bg-[#b0b0b0] border border-[#505050]/40 rounded-lg p-2.5 px-3 relative overflow-hidden ${glowClass || ""}`}>
       <div
         className="absolute bottom-0 left-0 right-0 h-1 rounded-b-lg"
         style={{ backgroundColor: barColor, opacity: barColor === "#f43f5e" ? 0.7 : barColor === "#f59e0b" ? 0.5 : 0.2 }}

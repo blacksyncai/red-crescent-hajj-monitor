@@ -145,12 +145,12 @@ export function EnhancedAlerts() {
               <div
                 key={a.id}
                 data-testid={`alert-row-${a.id}`}
-                className={`bg-white border rounded-xl p-4 flex items-start gap-3 transition-all card-premium ${
-                  a.acknowledged ? "opacity-50 border-slate-200" : "animate-fade-in-up"
+                className={`bg-[#b0b0b0] border rounded-xl p-4 flex items-start gap-3 transition-all card-premium ${
+                  a.acknowledged ? "opacity-50 border-[#505050]/40" : "animate-fade-in-up"
                 } ${
                   a.type === "critical"
-                    ? "border-l-4 border-l-rose-500 border-slate-200"
-                    : "border-l-4 border-l-amber-500 border-slate-200"
+                    ? "border-l-4 border-l-rose-500 border-[#505050]/40"
+                    : "border-l-4 border-l-amber-500 border-[#505050]/40"
                 } ${!a.acknowledged && a.type === "critical" ? "vital-glow-critical" : ""}`}
               >
                 <div className="flex-shrink-0 mt-0.5">
@@ -217,7 +217,7 @@ export function EnhancedAlerts() {
 
 function StatCard({ label, value, icon, color, bg }: { label: string; value: number; icon: React.ReactNode; color: string; bg: string }) {
   return (
-    <div className={`${bg} border border-slate-200 rounded-xl p-3 flex items-center gap-3 card-premium`}>
+    <div className={`${bg} border border-[#505050]/40 rounded-xl p-3 flex items-center gap-3 card-premium`}>
       <div className={`${color} p-2 rounded-lg ${bg}`}>{icon}</div>
       <div>
         <div className={`font-mono text-2xl font-bold ${color}`}>{value}</div>

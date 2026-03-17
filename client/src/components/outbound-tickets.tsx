@@ -26,7 +26,7 @@ import type { Ticket } from "@shared/schema";
 import { AIAssistant } from "@/components/ui/ai-assistant";
 
 const STATUSES = [
-  { key: "not_emergency", label: "Not Emergency", labelAr: "غير طارئ", color: "bg-slate-100 border-slate-200", headerColor: "bg-slate-700", badge: "bg-slate-200 text-slate-700" },
+  { key: "not_emergency", label: "Not Emergency", labelAr: "غير طارئ", color: "bg-[#aaaaaa] border-[#505050]/40", headerColor: "bg-slate-700", badge: "bg-slate-200 text-slate-700" },
   { key: "dispatched_paramedic", label: "Dispatched — Paramedic", labelAr: "تم إرسال المسعف", color: "bg-blue-50 border-blue-100", headerColor: "bg-blue-700", badge: "bg-blue-100 text-blue-700" },
   { key: "dispatched_ambulance", label: "Dispatched — Ambulance", labelAr: "تم إرسال سيارة إسعاف", color: "bg-rose-50 border-rose-100", headerColor: "bg-rose-700", badge: "bg-rose-100 text-rose-700" },
   { key: "dispatched_volunteer", label: "Dispatched — Volunteer", labelAr: "تم إرسال متطوع", color: "bg-amber-50 border-amber-100", headerColor: "bg-amber-700", badge: "bg-amber-100 text-amber-700" },
@@ -34,7 +34,7 @@ const STATUSES = [
 ];
 
 const PRIORITY_STYLES: Record<string, { badge: string; label: string; labelAr: string }> = {
-  low:      { badge: "bg-slate-100 text-slate-700", label: "Low", labelAr: "منخفض" },
+  low:      { badge: "bg-[#aaaaaa] text-slate-700", label: "Low", labelAr: "منخفض" },
   medium:   { badge: "bg-amber-100 text-amber-700", label: "Medium", labelAr: "متوسط" },
   high:     { badge: "bg-orange-100 text-orange-700", label: "High", labelAr: "عالٍ" },
   critical: { badge: "bg-rose-100 text-rose-700", label: "Critical", labelAr: "حرج" },
@@ -131,7 +131,7 @@ function FileUploadField({
     <div className="space-y-1.5">
       <span className="text-sm font-medium text-slate-700">{label}</span>
       {current ? (
-        <div className="flex items-center gap-2 border border-slate-200 rounded-lg px-3 py-2 bg-slate-50">
+        <div className="flex items-center gap-2 border border-[#505050]/40 rounded-lg px-3 py-2 bg-[#b8b8b8]">
           <FileText className="h-4 w-4 text-slate-500 shrink-0" />
           <span className="text-xs text-slate-600 truncate flex-1">{currentName || current}</span>
           <button type="button" onClick={onClear} className="text-slate-400 hover:text-rose-500">
@@ -143,7 +143,7 @@ function FileUploadField({
           className={`border-2 border-dashed rounded-lg p-4 text-center cursor-pointer transition-colors ${
             dragging
               ? "border-blue-500 bg-blue-50"
-              : "border-slate-200 hover:border-blue-400 bg-white"
+              : "border-[#505050]/40 hover:border-blue-400 bg-[#b0b0b0]"
           }`}
           onClick={() => inputRef.current?.click()}
           onDragOver={e => { e.preventDefault(); setDragging(true); }}
@@ -159,7 +159,7 @@ function FileUploadField({
             </div>
           ) : (
             <div className="flex flex-col items-center gap-1.5">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${dragging ? "bg-blue-100" : "bg-slate-100"}`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${dragging ? "bg-blue-100" : "bg-[#aaaaaa]"}`}>
                 <FileText className={`h-4 w-4 ${dragging ? "text-blue-500" : "text-slate-400"}`} />
               </div>
               <span className={`text-xs font-medium ${dragging ? "text-blue-600" : "text-slate-500"}`}>
@@ -192,7 +192,7 @@ function TicketCard({
 
   return (
     <div
-      className="bg-white border border-slate-200 rounded-xl p-3 shadow-sm cursor-pointer group"
+      className="bg-[#b0b0b0] border border-[#505050]/40 rounded-xl p-3 shadow-sm cursor-pointer group"
       data-testid={`card-ticket-${ticket.id}`}
       onClick={onClick}
     >
@@ -225,14 +225,14 @@ function TicketCard({
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 mt-2.5 pt-2 border-t border-slate-100">
+      <div className="flex items-center gap-1.5 mt-2.5 pt-2 border-t border-[#505050]/25">
         {ticket.audioUrl && (
           <span className="inline-flex items-center gap-0.5 text-[10px] bg-blue-50 text-blue-600 rounded px-1.5 py-0.5">
             <Mic className="h-2.5 w-2.5" /> Audio
           </span>
         )}
         {(ticket.transcriptUrl || ticket.transcriptText) && (
-          <span className="inline-flex items-center gap-0.5 text-[10px] bg-slate-50 text-slate-500 rounded px-1.5 py-0.5">
+          <span className="inline-flex items-center gap-0.5 text-[10px] bg-[#b8b8b8] text-slate-500 rounded px-1.5 py-0.5">
             <FileText className="h-2.5 w-2.5" /> Transcript
           </span>
         )}
@@ -246,11 +246,11 @@ function TicketCard({
             Move <ChevronRight className="h-3 w-3" />
           </button>
           {showMove && (
-            <div className="absolute bottom-6 right-0 z-20 bg-white border border-slate-200 rounded-lg shadow-lg w-52 py-1">
+            <div className="absolute bottom-6 right-0 z-20 bg-[#b0b0b0] border border-[#505050]/40 rounded-lg shadow-lg w-52 py-1">
               {STATUSES.filter(s => s.key !== ticket.status).map(s => (
                 <button
                   key={s.key}
-                  className="w-full text-left px-3 py-1.5 text-xs hover:bg-slate-50 text-slate-700"
+                  className="w-full text-left px-3 py-1.5 text-xs hover:bg-[#b8b8b8] text-slate-700"
                   onClick={() => { onMove(s.key); setShowMove(false); }}
                   data-testid={`button-status-${s.key}`}
                 >
@@ -328,13 +328,13 @@ function TicketDetailDialog({
 
           <div>
             <span className="text-xs text-slate-400 block mb-1">{t("description")}</span>
-            <p className="text-sm text-slate-700 bg-slate-50 rounded-lg p-3 whitespace-pre-wrap">{ticket.description}</p>
+            <p className="text-sm text-slate-700 bg-[#b8b8b8] rounded-lg p-3 whitespace-pre-wrap">{ticket.description}</p>
           </div>
 
           {ticket.notes && (
             <div>
               <span className="text-xs text-slate-400 block mb-1">{t("notes")}</span>
-              <p className="text-sm text-slate-700 bg-slate-50 rounded-lg p-3 whitespace-pre-wrap">{ticket.notes}</p>
+              <p className="text-sm text-slate-700 bg-[#b8b8b8] rounded-lg p-3 whitespace-pre-wrap">{ticket.notes}</p>
             </div>
           )}
 
@@ -363,7 +363,7 @@ function TicketDetailDialog({
           {ticket.transcriptText && (
             <div>
               <span className="text-xs text-slate-400 block mb-1">{t("transcriptText")}</span>
-              <p className="text-sm text-slate-600 bg-slate-50 rounded-lg p-3 whitespace-pre-wrap font-mono text-xs leading-relaxed max-h-48 overflow-y-auto">
+              <p className="text-sm text-slate-600 bg-[#b8b8b8] rounded-lg p-3 whitespace-pre-wrap font-mono text-xs leading-relaxed max-h-48 overflow-y-auto">
                 {ticket.transcriptText}
               </p>
             </div>
@@ -570,7 +570,7 @@ function TicketFormDialog({
               </FormItem>
             )} />
 
-            <div className="space-y-3 border-t border-slate-100 pt-3">
+            <div className="space-y-3 border-t border-[#505050]/25 pt-3">
               <p className="text-sm font-medium text-slate-600">{t("attachments")}</p>
               <FileUploadField
                 label={lang === "ar" ? "تسجيل صوتي" : "Audio Recording"}
@@ -630,11 +630,11 @@ export function OutboundTickets() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex items-center justify-between px-5 py-3 border-b border-slate-200 bg-white">
+      <div className="flex items-center justify-between px-5 py-3 border-b border-[#505050]/40 bg-[#b0b0b0]">
         <div className="flex items-center gap-2">
           <PhoneCall className="h-5 w-5 text-blue-600" />
           <h2 className="text-base font-bold text-slate-800">{t("outboundTickets")}</h2>
-          <Badge className="bg-slate-100 text-slate-600 ml-1">{tickets.length}</Badge>
+          <Badge className="bg-[#aaaaaa] text-slate-600 ml-1">{tickets.length}</Badge>
         </div>
         <Button
           size="sm"
@@ -667,7 +667,7 @@ export function OutboundTickets() {
                     <span className="text-xs font-semibold truncate">
                       {lang === "ar" ? col.labelAr : col.label}
                     </span>
-                    <span className="bg-white/20 text-xs font-bold px-1.5 py-0.5 rounded-full shrink-0">
+                    <span className="bg-[#b0b0b0]/20 text-xs font-bold px-1.5 py-0.5 rounded-full shrink-0">
                       {colTickets.length}
                     </span>
                   </div>
