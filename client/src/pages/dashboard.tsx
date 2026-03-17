@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import {
   Map, Users, Layers, Bell, BarChart3, UserPlus,
-  Shield, Settings, LogOut, Activity, PhoneCall, Bot,
+  Shield, LogOut, PhoneCall, Bot,
 } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { MapView } from "@/components/map-view";
@@ -94,8 +94,8 @@ export default function Dashboard() {
     <div className="h-screen flex bg-h-bg overflow-hidden" data-testid="dashboard">
       <nav className="w-[52px] flex-shrink-0 bg-slate-900 flex flex-col items-center justify-between py-3 z-50" data-testid="nav-sidebar">
         <div className="flex flex-col items-center gap-1">
-          <div className="w-8 h-8 bg-gradient-to-br from-teal-500 to-teal-700 rounded-lg flex items-center justify-center mb-3 shadow-[0_2px_12px_rgba(13,148,136,0.4)]" data-testid="logo">
-            <Activity className="w-4.5 h-4.5 text-white" />
+          <div className="w-9 h-9 rounded-full overflow-hidden mb-3 border-2 border-white/30 shadow-[0_2px_12px_rgba(183,28,28,0.4)]" data-testid="logo">
+            <img src="/srca-logo.png" alt="Saudi Red Crescent Authority" className="w-full h-full object-cover" />
           </div>
           {NAV_ITEMS.map(({ key, icon: Icon }) => (
             <button
@@ -104,9 +104,9 @@ export default function Dashboard() {
               data-testid={`nav-${key.toLowerCase().replace(/\s+/g, "-")}`}
               title={t(key)}
               aria-label={t(key)}
-              className={`w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 ${
+              className={`w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 ${
                 activeTab === key
-                  ? "bg-slate-700/80 text-white border border-slate-600"
+                  ? "bg-red-900/80 text-white border border-red-800"
                   : "text-slate-400 hover:text-slate-200 hover:bg-slate-800 border border-transparent"
               }`}
             >

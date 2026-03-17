@@ -32,17 +32,20 @@ export function DashboardHeader({ alertCount, totalPersonnel, onSearch }: Dashbo
 
   return (
     <header className="flex items-center justify-between px-5 h-12 glass-panel-strong border-b border-h-border flex-shrink-0 relative z-50" data-testid="header">
-      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-h-teal to-transparent opacity-40" />
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-red-800 to-transparent opacity-40" />
       <div className="absolute bottom-0 left-0 right-0 h-px overflow-hidden">
-        <div className="h-full w-1/3 bg-gradient-to-r from-transparent via-teal-400/60 to-transparent animate-scan-line" />
+        <div className="h-full w-1/3 bg-gradient-to-r from-transparent via-red-700/60 to-transparent animate-scan-line" />
       </div>
 
-      <div className="flex items-center gap-3" data-testid="logo">
+      <div className="flex items-center gap-2.5" data-testid="logo">
+        <div className="w-8 h-8 rounded-full overflow-hidden border border-[#505050]/40 shadow-sm flex-shrink-0">
+          <img src="/srca-logo.png" alt="SRCA" className="w-full h-full object-cover" />
+        </div>
         <div className="flex flex-col">
           <span className="font-display font-bold text-[14px] tracking-[2px] text-h-text-bright uppercase" data-testid="text-logo-title">
             {t("Red Crescent")}
           </span>
-          <span className="font-mono text-[8px] text-h-text-dim tracking-[1.5px] uppercase">
+          <span className="font-mono text-[8px] text-h-text tracking-[1.5px] uppercase">
             {t("Hajj Health Command Center")}
           </span>
         </div>
