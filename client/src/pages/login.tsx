@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Lock, User, Eye, EyeOff, ArrowRight, Heart, Shield, MapPin, Languages, Activity, Users, AlertTriangle } from "lucide-react";
+import { Lock, User, Eye, EyeOff, ArrowRight, Languages, Activity, Users, Clock, Building2, Wifi, Navigation } from "lucide-react";
 import {
   Form, FormControl, FormField, FormItem, FormLabel, FormMessage,
 } from "@/components/ui/form";
@@ -23,10 +23,9 @@ interface LoginProps {
 }
 
 const STATS = [
-  { icon: Users, value: "2.5M+", label: "Pilgrims Monitored" },
-  { icon: Activity, value: "Real-time", label: "Vital Tracking" },
-  { icon: AlertTriangle, value: "< 3 min", label: "Response Time" },
-  { icon: MapPin, value: "8 Zones", label: "Holy Sites" },
+  { icon: Users, value: "2.5M", label: "Pilgrims" },
+  { icon: Clock, value: "<90s", label: "Response" },
+  { icon: Building2, value: "4", label: "Departments" },
 ];
 
 export default function Login({ onLogin }: LoginProps) {
@@ -55,18 +54,56 @@ export default function Login({ onLogin }: LoginProps) {
 
   return (
     <div className="min-h-screen flex" style={{ background: "#cccccc" }} data-testid="login-page">
-      <div className="hidden lg:flex lg:w-[55%] relative flex-col" style={{ background: "#1a0a0a" }}>
-        <div className="absolute inset-0" style={{
-          background: "radial-gradient(ellipse at 30% 50%, rgba(183,28,28,0.35) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(85,107,47,0.15) 0%, transparent 50%)",
-        }} />
+      <style>{`
+        @keyframes map-drift {
+          0%   { transform: translate(0, 0) scale(1.08); }
+          33%  { transform: translate(-18px, 12px) scale(1.12); }
+          66%  { transform: translate(10px, -16px) scale(1.06); }
+          100% { transform: translate(0, 0) scale(1.08); }
+        }
+        @keyframes pulse-dot {
+          0%, 100% { opacity: 0.18; }
+          50%       { opacity: 0.38; }
+        }
+        .map-drift { animation: map-drift 28s ease-in-out infinite; }
+        .pulse-dot { animation: pulse-dot 3s ease-in-out infinite; }
+      `}</style>
 
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage: "linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
+      <div className="hidden lg:flex lg:w-[55%] relative flex-col overflow-hidden" style={{ background: "#0d0505" }}>
+        <div className="map-drift absolute inset-[-10%] pointer-events-none" style={{ willChange: "transform" }}>
+          <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style={{ opacity: 0.07 }}>
+            <defs>
+              <pattern id="mapdots" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
+                <circle cx="16" cy="16" r="1.2" fill="#ffffff" />
+              </pattern>
+              <pattern id="mapgrid" x="0" y="0" width="128" height="128" patternUnits="userSpaceOnUse">
+                <rect width="128" height="128" fill="url(#mapdots)" />
+                <rect width="128" height="1" y="63" fill="rgba(255,255,255,0.06)" />
+                <rect width="1" height="128" x="63" fill="rgba(255,255,255,0.06)" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#mapgrid)" />
+            {[
+              { cx: "22%", cy: "38%" }, { cx: "48%", cy: "52%" },
+              { cx: "65%", cy: "30%" }, { cx: "35%", cy: "65%" },
+              { cx: "78%", cy: "60%" }, { cx: "55%", cy: "75%" },
+            ].map(({ cx, cy }, i) => (
+              <g key={i}>
+                <circle cx={cx} cy={cy} r="18" fill="rgba(183,28,28,0.12)" className="pulse-dot" style={{ animationDelay: `${i * 0.6}s` }} />
+                <circle cx={cx} cy={cy} r="4" fill="rgba(183,28,28,0.35)" />
+                <circle cx={cx} cy={cy} r="1.5" fill="#b71c1c" />
+              </g>
+            ))}
+            <line x1="22%" y1="38%" x2="48%" y2="52%" stroke="rgba(183,28,28,0.18)" strokeWidth="1" strokeDasharray="4 4" />
+            <line x1="48%" y1="52%" x2="65%" y2="30%" stroke="rgba(183,28,28,0.18)" strokeWidth="1" strokeDasharray="4 4" />
+            <line x1="48%" y1="52%" x2="35%" y2="65%" stroke="rgba(183,28,28,0.18)" strokeWidth="1" strokeDasharray="4 4" />
+            <line x1="48%" y1="52%" x2="78%" y2="60%" stroke="rgba(183,28,28,0.18)" strokeWidth="1" strokeDasharray="4 4" />
+          </svg>
+        </div>
+
+        <div className="absolute inset-0" style={{
+          background: "radial-gradient(ellipse at 25% 55%, rgba(183,28,28,0.28) 0%, transparent 55%), radial-gradient(ellipse at 85% 15%, rgba(85,107,47,0.10) 0%, transparent 45%), radial-gradient(ellipse at 50% 100%, rgba(0,0,0,0.7) 0%, transparent 60%)",
+        }} />
 
         <div className="relative z-10 flex flex-col h-full p-12">
           <div className="flex items-center gap-4">
@@ -90,15 +127,17 @@ export default function Login({ onLogin }: LoginProps) {
               <span style={{ color: "#b71c1c" }}>Command</span> Center
             </h1>
             <p className="text-white/50 text-sm leading-relaxed max-w-sm mt-4">
-              AI-powered health monitoring platform for the Kingdom of Saudi Arabia. Real-time vital tracking, risk scoring, and emergency response across all holy sites.
+              AI-powered health monitoring for the Kingdom of Saudi Arabia. Real-time vital tracking, risk scoring, and emergency dispatch across all holy sites.
             </p>
 
-            <div className="grid grid-cols-2 gap-3 mt-10">
+            <div className="flex gap-5 mt-10">
               {STATS.map(({ icon: Icon, value, label }) => (
-                <div key={label} className="rounded-xl p-4 border border-white/10" style={{ background: "rgba(255,255,255,0.05)" }}>
-                  <Icon className="w-4 h-4 mb-2" style={{ color: "#b71c1c" }} />
-                  <div className="text-white font-bold text-lg">{value}</div>
-                  <div className="text-white/40 text-[11px] font-mono mt-0.5">{label}</div>
+                <div key={label} className="flex-1 rounded-2xl p-5 border border-white/10 text-center" style={{ background: "rgba(255,255,255,0.05)" }}>
+                  <div className="text-3xl font-black text-white tracking-tight">{value}</div>
+                  <div className="flex items-center justify-center gap-1 mt-2">
+                    <Icon className="w-3 h-3" style={{ color: "#b71c1c" }} />
+                    <span className="text-[10px] font-mono uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.4)" }}>{label}</span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -223,15 +262,15 @@ export default function Login({ onLogin }: LoginProps) {
               </Form>
             </div>
 
-            <div className="mt-6 grid grid-cols-3 gap-2">
+            <div className="mt-5 flex items-center justify-center gap-0 rounded-xl overflow-hidden border" style={{ borderColor: "rgba(80,80,80,0.35)", background: "#b0b0b0" }}>
               {[
-                { icon: Heart, label: t("Live Vitals"), color: "#b71c1c" },
-                { icon: Shield, label: t("AI Risk Scoring"), color: "#556b2f" },
-                { icon: MapPin, label: t("GPS Tracking"), color: "#4682b4" },
-              ].map(({ icon: Icon, label, color }) => (
-                <div key={label} className="flex flex-col items-center gap-1 rounded-xl p-3 border text-center" style={{ background: "#b0b0b0", borderColor: "rgba(80,80,80,0.3)" }}>
-                  <Icon className="w-3.5 h-3.5" style={{ color }} />
-                  <span className="text-[9px] font-mono leading-tight" style={{ color: "#4a4a4a" }}>{label}</span>
+                { icon: Activity, label: "AI Dispatch", color: "#b71c1c" },
+                { icon: Wifi, label: "eSIM Voice", color: "#556b2f" },
+                { icon: Navigation, label: "GPS Tracking", color: "#4682b4" },
+              ].map(({ icon: Icon, label, color }, i) => (
+                <div key={label} className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 ${i < 2 ? "border-r" : ""}`} style={{ borderColor: "rgba(80,80,80,0.3)" }}>
+                  <Icon className="w-3 h-3 flex-shrink-0" style={{ color }} />
+                  <span className="text-[10px] font-mono font-semibold" style={{ color: "#1f1f1f" }}>{label}</span>
                 </div>
               ))}
             </div>
