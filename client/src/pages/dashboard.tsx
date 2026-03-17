@@ -2,15 +2,14 @@ import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import {
-  Map, Users, Layers, Bell, BarChart3, UserPlus,
-  Shield, LogOut, PhoneCall, Bot,
+  Map, Users, Bell, BarChart3, UserPlus,
+  Shield, LogOut, PhoneCall, Bot, Filter,
 } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { MapView } from "@/components/map-view";
 import { AlertPanel } from "@/components/alert-panel";
 import { DetailPanel } from "@/components/detail-panel";
 import { StatusBar } from "@/components/status-bar";
-import { GroupsPanel } from "@/components/groups-panel";
 import { AnalyticsView } from "@/components/analytics-view";
 import { PersonnelTable } from "@/components/personnel-table";
 import { EnhancedAlerts } from "@/components/enhanced-alerts";
@@ -20,12 +19,11 @@ import { OutboundTickets } from "@/components/outbound-tickets";
 import { N8nWorkflowBlock } from "@/components/ui/n8n-workflow-block-shadcnui";
 import { apiRequest } from "@/lib/queryClient";
 import { useI18n } from "@/lib/i18n";
-import type { Personnel, Alert } from "@shared/schema";
+import type { Personnel, Alert, Group } from "@shared/schema";
 
 const NAV_ITEMS = [
   { key: "Overview", icon: Map },
   { key: "Personnel", icon: Users },
-  { key: "Groups", icon: Layers },
   { key: "Alerts", icon: Bell },
   { key: "Analytics", icon: BarChart3 },
   { key: "Tickets", icon: PhoneCall },
@@ -62,6 +60,10 @@ export default function Dashboard() {
 
   const { data: alertsList = [], isLoading: alertsLoading } = useQuery<Alert[]>({
     queryKey: ["/api/alerts"],
+  });
+
+  const { data: groups = [] } = useQuery<Group[]>({
+    queryKey: ["/api/groups"],
   });
 
   const personnelList = personnelResult?.data || [];
@@ -164,8 +166,42 @@ export default function Dashboard() {
                 }}
               />
               <aside className="glass-panel-strong border-l border-slate-200 flex flex-col overflow-hidden w-[320px] flex-shrink-0" data-testid="sidebar-right">
-                <div className="px-3 py-2 border-b border-slate-200">
-                  <GroupsPanel selectedGroupId={selectedGroupId} onSelectGroup={setSelectedGroupId} />
+                <div className="px-3 py-2.5 border-b border-[#505050]/30 flex-shrink-0" style={{ background: "#b8b8b8" }}>
+                  <div className="flex items-center gap-2">
+                    <Filter className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "#b71c1c" }} />
+                    <span className="font-mono text-[10px] uppercase tracking-[1.5px] font-bold" style={{ color: "#4a4a4a" }}>Filter Group</span>
+                  </div>
+                  <div className="relative mt-2">
+                    <select
+                      value={selectedGroupId ?? ""}
+                      onChange={(e) => setSelectedGroupId(e.target.value ? Number(e.target.value) : null)}
+                      data-testid="select-group-filter"
+                      className="w-full rounded-lg px-3 py-1.5 text-[11px] font-mono border appearance-none cursor-pointer pr-7 focus:outline-none"
+                      style={{ background: "#cccccc", borderColor: "rgba(80,80,80,0.45)", color: "#1f1f1f" }}
+                    >
+                      <option value="">All Groups</option>
+                      {groups.map((g) => (
+                        <option key={g.id} value={g.id}>{g.name}</option>
+                      ))}
+                    </select>
+                    <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2">
+                      <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
+                        <path d="M1 1l4 4 4-4" stroke="#4a4a4a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </div>
+                    {selectedGroupId && (
+                      <div className="absolute left-2.5 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full pointer-events-none" style={{ backgroundColor: groups.find(g => g.id === selectedGroupId)?.color || "#b71c1c" }} />
+                    )}
+                  </div>
+                  {selectedGroupId && (
+                    <button
+                      onClick={() => setSelectedGroupId(null)}
+                      className="mt-1.5 w-full text-[10px] font-mono cursor-pointer text-center py-0.5 rounded transition-opacity hover:opacity-70"
+                      style={{ color: "#b71c1c" }}
+                    >
+                      Clear filter
+                    </button>
+                  )}
                 </div>
                 <AlertPanel alerts={activeAlerts.slice(0, 10)} isLoading={alertsLoading} />
                 <DetailPanel person={selectedPerson} isLoading={personnelLoading} />
@@ -175,23 +211,6 @@ export default function Dashboard() {
 
           {activeTab === "Personnel" && (
             <PersonnelTable onSelect={handlePersonnelSelect} selectedId={selectedId} onDoubleClick={handleOpenDetail} />
-          )}
-
-          {activeTab === "Groups" && (
-            <div className="flex-1 p-6 overflow-y-auto">
-              <div className="max-w-3xl mx-auto">
-                <h2 className="font-display font-bold text-xl text-h-text-bright tracking-[1px] uppercase mb-4">
-                  {t("Group Management")}
-                </h2>
-                <GroupsPanel
-                  selectedGroupId={selectedGroupId}
-                  onSelectGroup={(id) => {
-                    setSelectedGroupId(id);
-                    setActiveTab("Overview");
-                  }}
-                />
-              </div>
-            </div>
           )}
 
           {activeTab === "Alerts" && <EnhancedAlerts />}
