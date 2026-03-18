@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import {
   Map as MapIcon, Users, Bell, BarChart3, UserPlus,
-  Shield, LogOut, PhoneCall, Bot, Filter,
+  Shield, LogOut, PhoneCall, Bot, Filter, SlidersHorizontal, X,
 } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { MapView } from "@/components/map-view";
@@ -32,6 +32,8 @@ const NAV_ITEMS = [
   { key: "AI Automation", icon: Bot },
 ];
 
+const MOBILE_NAV = NAV_ITEMS.slice(0, 5);
+
 export default function Dashboard() {
   const { t } = useI18n();
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -40,6 +42,7 @@ export default function Dashboard() {
   const [selectedZone, setSelectedZone] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("Overview");
   const [searchQuery, setSearchQuery] = useState("");
+  const [mobileRightOpen, setMobileRightOpen] = useState(false);
 
   const { data: stats } = useQuery<{
     total: number; active: number; ok: number; warning: number; critical: number; groupCount: number;
@@ -88,30 +91,75 @@ export default function Dashboard() {
     return zoneMap;
   }, [allPersonnel]);
 
-  const handleSearch = useCallback((query: string) => {
-    setSearchQuery(query);
-  }, []);
-
+  const handleSearch = useCallback((query: string) => setSearchQuery(query), []);
   const activeAlerts = alertsList.filter((a) => !a.acknowledged);
 
   const handlePersonnelSelect = useCallback((id: number) => {
     setSelectedId(id);
-    if (activeTab === "Personnel") {
-      setActiveTab("Overview");
-    }
+    if (activeTab === "Personnel") setActiveTab("Overview");
   }, [activeTab]);
 
-  const handleOpenDetail = useCallback((id: number) => {
-    setDetailPersonId(id);
-  }, []);
+  const handleOpenDetail = useCallback((id: number) => setDetailPersonId(id), []);
+  const handleCloseDetail = useCallback(() => setDetailPersonId(null), []);
 
-  const handleCloseDetail = useCallback(() => {
-    setDetailPersonId(null);
-  }, []);
+  const RightPanelContent = (
+    <>
+      <div className="px-3 py-2 border-b border-h-border flex-shrink-0 space-y-2">
+        <div className="flex items-center gap-1.5">
+          <Filter className="w-3 h-3 flex-shrink-0 text-h-text-dim" />
+          <span className="font-display font-bold text-[10px] tracking-[2px] uppercase text-h-text-dim">Groups</span>
+        </div>
+        <GroupsPanelCompact selectedGroupId={selectedGroupId} onSelectGroup={setSelectedGroupId} />
+        <div className="pt-1 border-t border-h-border">
+          <span className="font-display font-bold text-[10px] tracking-[2px] uppercase text-h-text-dim block mb-1.5">Zones</span>
+          <div className="flex flex-col gap-0.5" data-testid="zone-selector">
+            <button
+              onClick={() => setSelectedZone(null)}
+              data-testid="button-zone-all"
+              aria-pressed={selectedZone === null}
+              className={`flex items-center gap-2 px-2 py-1 rounded cursor-pointer text-left transition-all ${
+                selectedZone === null ? "bg-h-teal/10 text-h-teal-bright" : "text-h-text-dim hover:text-h-text-bright hover:bg-h-surface2"
+              }`}
+            >
+              <span className="w-2 h-2 rounded-full bg-slate-400 flex-shrink-0" />
+              <span className="font-mono text-[10px] uppercase tracking-[1px]">All Zones</span>
+            </button>
+            {Array.from(zoneSeverityData.entries())
+              .sort((a, b) => b[1].critical - a[1].critical || b[1].warning - a[1].warning)
+              .map(([zone, data]) => {
+                const severity = data.critical > 0 ? "critical" : data.warning > 0 ? "warning" : "ok";
+                const dotColor = severity === "critical" ? "bg-rose-500" : severity === "warning" ? "bg-amber-500" : "bg-emerald-500";
+                const textColor = severity === "critical" ? "text-rose-500" : severity === "warning" ? "text-amber-500" : "text-emerald-500";
+                const isActive = selectedZone === zone;
+                return (
+                  <button
+                    key={zone}
+                    onClick={() => setSelectedZone(isActive ? null : zone)}
+                    data-testid={`button-zone-${zone.replace(/\s/g, "-").toLowerCase()}`}
+                    aria-pressed={isActive}
+                    className={`flex items-center gap-2 px-2 py-1 rounded cursor-pointer text-left transition-all ${
+                      isActive ? "bg-h-teal/10 text-h-teal-bright" : "text-h-text-dim hover:text-h-text-bright hover:bg-h-surface2"
+                    }`}
+                  >
+                    <span className={`w-2 h-2 rounded-full flex-shrink-0 ${dotColor} ${severity === "critical" ? "animate-live-pulse" : ""}`} />
+                    <span className="font-mono text-[10px] truncate flex-1">{zone}</span>
+                    <span className={`font-mono text-[9px] font-bold ${textColor}`}>{data.total}</span>
+                  </button>
+                );
+              })}
+          </div>
+        </div>
+      </div>
+      <AlertPanel alerts={activeAlerts.slice(0, 10)} isLoading={alertsLoading} />
+      <DetailPanel person={selectedPerson} isLoading={personnelLoading} />
+    </>
+  );
 
   return (
-    <div className="h-screen flex bg-h-bg overflow-hidden" data-testid="dashboard">
-      <nav className="w-[52px] flex-shrink-0 bg-slate-900 flex flex-col items-center justify-between py-3 z-50" data-testid="nav-sidebar">
+    <div className="h-[100dvh] flex bg-h-bg overflow-hidden" data-testid="dashboard">
+
+      {/* ── Desktop left sidebar ── */}
+      <nav className="hidden md:flex w-[52px] flex-shrink-0 bg-slate-900 flex-col items-center justify-between py-3 z-50" data-testid="nav-sidebar">
         <div className="flex flex-col items-center gap-1">
           <div className="w-9 h-9 rounded-full overflow-hidden mb-3 border-2 border-white/30 shadow-[0_2px_12px_rgba(183,28,28,0.4)]" data-testid="logo">
             <img src="/srca-logo.png" alt="Saudi Red Crescent Authority" className="w-full h-full object-cover" />
@@ -133,41 +181,29 @@ export default function Dashboard() {
             </button>
           ))}
         </div>
-
         <div className="flex flex-col items-center gap-1">
           <Link href="/admin">
-            <a
-              data-testid="link-admin"
-              title={t("Admin")}
-              aria-label={t("Admin")}
-              className="w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer transition-all text-amber-400 hover:text-amber-300 hover:bg-slate-800 border border-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+            <a data-testid="link-admin" title={t("Admin")} aria-label={t("Admin")}
+              className="w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer transition-all text-amber-400 hover:text-amber-300 hover:bg-slate-800 border border-transparent"
             >
               <Shield className="w-[18px] h-[18px]" />
             </a>
           </Link>
           <button
-            onClick={async () => {
-              await apiRequest("POST", "/api/auth/logout");
-              window.location.reload();
-            }}
-            data-testid="button-logout"
-            title={t("Logout")}
-            aria-label={t("Logout")}
-            className="w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer transition-all text-rose-400 hover:text-rose-300 hover:bg-slate-800 border border-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+            onClick={async () => { await apiRequest("POST", "/api/auth/logout"); window.location.reload(); }}
+            data-testid="button-logout" title={t("Logout")} aria-label={t("Logout")}
+            className="w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer transition-all text-rose-400 hover:text-rose-300 hover:bg-slate-800 border border-transparent"
           >
             <LogOut className="w-[18px] h-[18px]" />
           </button>
         </div>
       </nav>
 
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <DashboardHeader
-          alertCount={activeAlerts.length}
-          totalPersonnel={stats?.total || 0}
-          onSearch={handleSearch}
-        />
+      {/* ── Main content ── */}
+      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
+        <DashboardHeader alertCount={activeAlerts.length} totalPersonnel={stats?.total || 0} onSearch={handleSearch} />
 
-        <div className="flex flex-1 overflow-hidden">
+        <div className="flex flex-1 overflow-hidden md:pb-0 pb-16">
           {activeTab === "Overview" && (
             <>
               <MapView
@@ -175,93 +211,106 @@ export default function Dashboard() {
                 selectedId={selectedId}
                 onSelect={setSelectedId}
                 onOpenDetail={handleOpenDetail}
-                stats={{
-                  ok: stats?.ok || 0,
-                  warning: stats?.warning || 0,
-                  critical: stats?.critical || 0,
-                  active: stats?.active || 0,
-                }}
+                stats={{ ok: stats?.ok || 0, warning: stats?.warning || 0, critical: stats?.critical || 0, active: stats?.active || 0 }}
               />
-              <aside className="glass-panel-strong border-l border-slate-200 flex flex-col overflow-hidden w-[320px] flex-shrink-0" data-testid="sidebar-right">
-                <div className="px-3 py-2 border-b border-h-border flex-shrink-0 space-y-2">
-                  <div className="flex items-center gap-1.5">
-                    <Filter className="w-3 h-3 flex-shrink-0 text-h-text-dim" />
-                    <span className="font-display font-bold text-[10px] tracking-[2px] uppercase text-h-text-dim">Groups</span>
-                  </div>
-                  <GroupsPanelCompact selectedGroupId={selectedGroupId} onSelectGroup={setSelectedGroupId} />
-                  <div className="pt-1 border-t border-h-border">
-                    <span className="font-display font-bold text-[10px] tracking-[2px] uppercase text-h-text-dim block mb-1.5">Zones</span>
-                    <div className="flex flex-col gap-0.5" data-testid="zone-selector">
-                      <button
-                        onClick={() => setSelectedZone(null)}
-                        data-testid="button-zone-all"
-                        aria-pressed={selectedZone === null}
-                        className={`flex items-center gap-2 px-2 py-1 rounded cursor-pointer text-left transition-all ${
-                          selectedZone === null
-                            ? "bg-h-teal/10 text-h-teal-bright"
-                            : "text-h-text-dim hover:text-h-text-bright hover:bg-h-surface2"
-                        }`}
-                      >
-                        <span className="w-2 h-2 rounded-full bg-slate-400 flex-shrink-0" />
-                        <span className="font-mono text-[10px] uppercase tracking-[1px]">All Zones</span>
-                      </button>
-                      {Array.from(zoneSeverityData.entries())
-                        .sort((a, b) => b[1].critical - a[1].critical || b[1].warning - a[1].warning)
-                        .map(([zone, data]) => {
-                          const severity = data.critical > 0 ? "critical" : data.warning > 0 ? "warning" : "ok";
-                          const dotColor = severity === "critical" ? "bg-rose-500" : severity === "warning" ? "bg-amber-500" : "bg-emerald-500";
-                          const textColor = severity === "critical" ? "text-rose-500" : severity === "warning" ? "text-amber-500" : "text-emerald-500";
-                          const isActive = selectedZone === zone;
-                          return (
-                            <button
-                              key={zone}
-                              onClick={() => setSelectedZone(isActive ? null : zone)}
-                              data-testid={`button-zone-${zone.replace(/\s/g, "-").toLowerCase()}`}
-                              aria-pressed={isActive}
-                              className={`flex items-center gap-2 px-2 py-1 rounded cursor-pointer text-left transition-all ${
-                                isActive
-                                  ? "bg-h-teal/10 text-h-teal-bright"
-                                  : "text-h-text-dim hover:text-h-text-bright hover:bg-h-surface2"
-                              }`}
-                            >
-                              <span className={`w-2 h-2 rounded-full flex-shrink-0 ${dotColor} ${severity === "critical" ? "animate-live-pulse" : ""}`} />
-                              <span className="font-mono text-[10px] truncate flex-1">{zone}</span>
-                              <span className={`font-mono text-[9px] font-bold ${textColor}`}>
-                                {data.total}
-                              </span>
-                            </button>
-                          );
-                        })}
-                    </div>
-                  </div>
-                </div>
-                <AlertPanel alerts={activeAlerts.slice(0, 10)} isLoading={alertsLoading} />
-                <DetailPanel person={selectedPerson} isLoading={personnelLoading} />
+
+              {/* Desktop right sidebar */}
+              <aside className="hidden md:flex glass-panel-strong border-l border-slate-200 flex-col overflow-hidden w-[320px] flex-shrink-0" data-testid="sidebar-right">
+                {RightPanelContent}
               </aside>
+
+              {/* Mobile filter FAB */}
+              <button
+                onClick={() => setMobileRightOpen(true)}
+                data-testid="button-mobile-filters"
+                className="md:hidden fixed bottom-20 right-4 z-40 w-12 h-12 rounded-full flex items-center justify-center shadow-xl border border-[#505050]/40"
+                style={{ background: "#b71c1c" }}
+                aria-label="Open filters and alerts"
+              >
+                <SlidersHorizontal className="w-5 h-5 text-white" />
+                {activeAlerts.length > 0 && (
+                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-amber-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+                    {activeAlerts.length > 9 ? "9+" : activeAlerts.length}
+                  </span>
+                )}
+              </button>
             </>
           )}
 
-          {activeTab === "Personnel" && (
-            <PersonnelTable onSelect={handlePersonnelSelect} selectedId={selectedId} onDoubleClick={handleOpenDetail} />
-          )}
-
+          {activeTab === "Personnel" && <PersonnelTable onSelect={handlePersonnelSelect} selectedId={selectedId} onDoubleClick={handleOpenDetail} />}
           {activeTab === "Alerts" && <EnhancedAlerts />}
-
           {activeTab === "Analytics" && <AnalyticsView />}
-
           {activeTab === "Tickets" && <OutboundTickets />}
-
           {activeTab === "Register" && <RegisterPersonnel />}
-
           {activeTab === "AI Automation" && <N8nWorkflowBlock />}
         </div>
 
         <StatusBar />
       </div>
 
-      {detailPerson && (
-        <PersonDetailPage person={detailPerson} onClose={handleCloseDetail} />
+      {/* ── Mobile bottom navigation ── */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t" style={{ background: "#1a1a1a", borderColor: "rgba(80,80,80,0.5)" }} data-testid="mobile-nav">
+        <div className="flex items-center justify-around px-1 pt-2 pb-3">
+          {MOBILE_NAV.map(({ key, icon: Icon }) => {
+            const isActive = activeTab === key;
+            const hasBadge = key === "Alerts" && activeAlerts.length > 0;
+            return (
+              <button
+                key={key}
+                onClick={() => setActiveTab(key)}
+                data-testid={`mobile-nav-${key.toLowerCase().replace(/\s+/g, "-")}`}
+                aria-label={t(key)}
+                className="relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl cursor-pointer transition-all"
+                style={{ color: isActive ? "#b71c1c" : "rgba(255,255,255,0.4)" }}
+              >
+                {isActive && (
+                  <span className="absolute inset-0 rounded-xl" style={{ background: "rgba(183,28,28,0.12)" }} />
+                )}
+                <Icon className="w-5 h-5 relative" />
+                <span className="font-mono text-[8px] uppercase tracking-wide relative">{t(key)}</span>
+                {hasBadge && (
+                  <span className="absolute top-0 right-1 w-4 h-4 bg-amber-500 text-white text-[8px] font-bold rounded-full flex items-center justify-center">
+                    {activeAlerts.length > 9 ? "9+" : activeAlerts.length}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+          <Link href="/admin">
+            <a className="flex flex-col items-center gap-0.5 px-3 py-1 cursor-pointer" style={{ color: "rgba(251,191,36,0.7)" }} aria-label={t("Admin")}>
+              <Shield className="w-5 h-5" />
+              <span className="font-mono text-[8px] uppercase tracking-wide">Admin</span>
+            </a>
+          </Link>
+        </div>
+      </nav>
+
+      {/* ── Mobile right panel bottom drawer ── */}
+      {mobileRightOpen && (
+        <div className="md:hidden fixed inset-0 z-50 flex items-end" data-testid="mobile-right-drawer">
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setMobileRightOpen(false)}
+          />
+          <div className="relative w-full rounded-t-2xl overflow-hidden flex flex-col" style={{ background: "#c8c8c8", maxHeight: "78vh" }}>
+            <div className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "rgba(80,80,80,0.3)", background: "#b8b8b8" }}>
+              <span className="font-mono text-xs font-bold uppercase tracking-[2px]" style={{ color: "#1f1f1f" }}>Filters & Alerts</span>
+              <button
+                onClick={() => setMobileRightOpen(false)}
+                className="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer"
+                style={{ background: "rgba(80,80,80,0.2)" }}
+              >
+                <X className="w-4 h-4" style={{ color: "#1f1f1f" }} />
+              </button>
+            </div>
+            <div className="overflow-y-auto flex-1">
+              {RightPanelContent}
+            </div>
+          </div>
+        </div>
       )}
+
+      {detailPerson && <PersonDetailPage person={detailPerson} onClose={handleCloseDetail} />}
     </div>
   );
 }

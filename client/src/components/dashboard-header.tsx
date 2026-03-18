@@ -31,28 +31,29 @@ export function DashboardHeader({ alertCount, totalPersonnel, onSearch }: Dashbo
   };
 
   return (
-    <header className="flex items-center justify-between px-5 h-12 glass-panel-strong border-b border-h-border flex-shrink-0 relative z-50" data-testid="header">
+    <header className="flex items-center justify-between px-3 md:px-5 h-12 glass-panel-strong border-b border-h-border flex-shrink-0 relative z-50" data-testid="header">
       <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-red-800 to-transparent opacity-40" />
       <div className="absolute bottom-0 left-0 right-0 h-px overflow-hidden">
         <div className="h-full w-1/3 bg-gradient-to-r from-transparent via-red-700/60 to-transparent animate-scan-line" />
       </div>
 
-      <div className="flex items-center gap-2.5" data-testid="logo">
+      <div className="flex items-center gap-2" data-testid="logo">
         <div className="w-8 h-8 rounded-full overflow-hidden border border-[#505050]/40 shadow-sm flex-shrink-0">
           <img src="/srca-logo.png" alt="SRCA" className="w-full h-full object-cover" />
         </div>
         <div className="flex flex-col">
-          <span className="font-display font-bold text-[14px] tracking-[2px] text-h-text-bright uppercase" data-testid="text-logo-title">
+          <span className="font-display font-bold text-[12px] md:text-[14px] tracking-[2px] text-h-text-bright uppercase" data-testid="text-logo-title">
             {t("Red Crescent")}
           </span>
-          <span className="font-mono text-[8px] text-h-text tracking-[1.5px] uppercase">
+          <span className="hidden md:block font-mono text-[8px] text-h-text tracking-[1.5px] uppercase">
             {t("Hajj Health Command Center")}
           </span>
         </div>
       </div>
 
-      <div className="flex items-center gap-2.5" data-testid="header-right">
-        <div className="relative">
+      <div className="flex items-center gap-1.5 md:gap-2.5" data-testid="header-right">
+        {/* Search — desktop only */}
+        <div className="relative hidden md:block">
           <Search className="w-3.5 h-3.5 text-h-text-dim absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="search"
@@ -64,6 +65,7 @@ export function DashboardHeader({ alertCount, totalPersonnel, onSearch }: Dashbo
           />
         </div>
 
+        {/* Lang toggle */}
         <button
           onClick={toggleLang}
           data-testid="button-lang-toggle"
@@ -71,18 +73,20 @@ export function DashboardHeader({ alertCount, totalPersonnel, onSearch }: Dashbo
           title={lang === "en" ? "Switch to Arabic" : "التبديل إلى الإنجليزية"}
         >
           <Languages className="w-3.5 h-3.5 text-h-teal" />
-          {lang === "en" ? "عربي" : "EN"}
+          <span className="hidden sm:inline">{lang === "en" ? "عربي" : "EN"}</span>
         </button>
 
-        <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1" data-testid="live-badge">
+        {/* Live badge */}
+        <div className="flex items-center gap-1 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1" data-testid="live-badge">
           <div className="relative flex items-center justify-center">
             <div className="w-2 h-2 bg-emerald-500 rounded-full" />
             <div className="absolute w-2 h-2 bg-emerald-400 rounded-full animate-pulse-ring" />
           </div>
-          <span className="font-mono text-[10px] text-emerald-700 font-bold tracking-[1.5px]">{t("LIVE")}</span>
+          <span className="hidden sm:inline font-mono text-[10px] text-emerald-700 font-bold tracking-[1.5px]">{t("LIVE")}</span>
           <Radio className="w-3 h-3 text-emerald-500 animate-subtle-breathe" />
         </div>
 
+        {/* Alert count */}
         {alertCount > 0 && (
           <div className="bg-rose-50 text-rose-700 font-mono text-[11px] font-bold px-2 py-1 rounded-lg animate-alert-glow flex items-center gap-1 border border-rose-200" data-testid="text-alert-counter">
             <Bell className="w-3 h-3" />
@@ -90,19 +94,17 @@ export function DashboardHeader({ alertCount, totalPersonnel, onSearch }: Dashbo
           </div>
         )}
 
-        <div className="flex items-center gap-1 bg-[#b8b8b8] border border-[#505050]/40 rounded-lg px-2 py-1" data-testid="text-personnel-count">
+        {/* Personnel count — desktop only */}
+        <div className="hidden md:flex items-center gap-1 bg-[#b8b8b8] border border-[#505050]/40 rounded-lg px-2 py-1" data-testid="text-personnel-count">
           <Zap className="w-3 h-3 text-h-teal" />
           <span className="font-mono text-[11px] text-h-text font-semibold">{totalPersonnel}</span>
           <span className="font-mono text-[9px] text-h-text-dim uppercase">{t("tracked")}</span>
         </div>
 
-        <div className="flex flex-col items-end" data-testid="text-clock">
-          <span className="font-mono text-[12px] text-h-text-bright font-bold tracking-[1px] leading-tight">
-            {time}
-          </span>
-          <span className="font-mono text-[8px] text-h-text-dim tracking-[1px] uppercase leading-tight">
-            {date} AST
-          </span>
+        {/* Clock — desktop only */}
+        <div className="hidden md:flex flex-col items-end" data-testid="text-clock">
+          <span className="font-mono text-[12px] text-h-text-bright font-bold tracking-[1px] leading-tight">{time}</span>
+          <span className="font-mono text-[8px] text-h-text-dim tracking-[1px] uppercase leading-tight">{date} AST</span>
         </div>
       </div>
     </header>
