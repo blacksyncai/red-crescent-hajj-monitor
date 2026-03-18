@@ -1,7 +1,8 @@
-import { AlertTriangle, CircleAlert, Bell, Check, Clock } from "lucide-react";
+import { AlertTriangle, CircleAlert, Bell, Check, Clock, Phone } from "lucide-react";
 import type { Alert } from "@shared/schema";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface AlertPanelProps {
   alerts: Alert[];
@@ -22,6 +23,7 @@ function getTimeAgo(date: Date | string | null) {
 
 export function AlertPanel({ alerts, isLoading }: AlertPanelProps) {
   const activeCount = alerts.filter((a) => !a.acknowledged).length;
+  const { toast } = useToast();
 
   const ackMutation = useMutation({
     mutationFn: (id: number) => apiRequest("PATCH", `/api/alerts/${id}/acknowledge`),
@@ -30,8 +32,16 @@ export function AlertPanel({ alerts, isLoading }: AlertPanelProps) {
     },
   });
 
+  const handleCall = (a: Alert) => {
+    const label = a.title ? `re: ${a.title}` : "alert";
+    toast({
+      title: `Calling ${label}...`,
+      description: "Dispatching call to responding unit.",
+    });
+  };
+
   return (
-    <div className="border-b border-h-border flex flex-col max-h-[300px]" data-testid="alert-section">
+    <div className="border-b border-h-border flex flex-col flex-1 min-h-0" data-testid="alert-section">
       <div className="px-4 py-3 border-b border-h-border flex items-center justify-between flex-shrink-0">
         <span className="font-display font-bold text-xs tracking-[2px] uppercase text-h-text-dim flex items-center gap-1.5">
           <Bell className="w-3.5 h-3.5 text-h-amber" />
@@ -98,14 +108,24 @@ export function AlertPanel({ alerts, isLoading }: AlertPanelProps) {
                     {getTimeAgo(a.createdAt)}
                   </span>
                   {!a.acknowledged && (
-                    <button
-                      onClick={() => ackMutation.mutate(a.id)}
-                      disabled={ackMutation.isPending}
-                      data-testid={`button-ack-${a.id}`}
-                      className="font-mono text-[9px] px-2 py-0.5 rounded cursor-pointer uppercase tracking-[0.5px] border transition-all bg-teal-50 border-teal-200 text-teal-700 hover-elevate"
-                    >
-                      Acknowledge
-                    </button>
+                    <>
+                      <button
+                        onClick={() => ackMutation.mutate(a.id)}
+                        disabled={ackMutation.isPending}
+                        data-testid={`button-ack-${a.id}`}
+                        className="font-mono text-[9px] px-2 py-0.5 rounded cursor-pointer uppercase tracking-[0.5px] border transition-all bg-teal-50 border-teal-200 text-teal-700 hover-elevate"
+                      >
+                        Acknowledge
+                      </button>
+                      <button
+                        onClick={() => handleCall(a)}
+                        data-testid={`button-call-${a.id}`}
+                        title="Call dispatch"
+                        className="p-0.5 rounded cursor-pointer border transition-all bg-emerald-50 border-emerald-200 text-emerald-700 hover-elevate flex items-center justify-center"
+                      >
+                        <Phone className="w-3 h-3" />
+                      </button>
+                    </>
                   )}
                 </div>
               </div>

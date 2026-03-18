@@ -265,6 +265,28 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
     });
   }, [zoneSeverityData, showZones]);
 
+  const zoneBadgeMarkers = useMemo(() => {
+    if (!showZones) return [];
+    return Array.from(zoneSeverityData.entries()).map(([zone, data]) => {
+      const centerLat = data.lats.reduce((a: number, b: number) => a + b, 0) / data.lats.length;
+      const centerLng = data.lngs.reduce((a: number, b: number) => a + b, 0) / data.lngs.length;
+      const bgColor = data.critical > 0 ? "#e11d48" : data.warning > 0 ? "#d97706" : "#0f172a";
+      const icon = L.divIcon({
+        className: "",
+        html: `<div style="background:${bgColor};color:#fff;font-family:'Share Tech Mono',monospace;font-size:10px;font-weight:700;padding:1px 5px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.4);white-space:nowrap;pointer-events:none;line-height:1.4;">${data.total}</div>`,
+        iconSize: [28, 18],
+        iconAnchor: [14, 9],
+      });
+      return {
+        id: `zone-badge-${zone}`,
+        position: [centerLat, centerLng] as [number, number],
+        icon,
+      };
+    });
+  }, [zoneSeverityData, showZones]);
+
+  const allMarkers = useMemo(() => [...markers, ...zoneBadgeMarkers], [markers, zoneBadgeMarkers]);
+
   const handleControlClick = useCallback((c: string) => {
     setActiveControl(c);
     if (c === "Zones") setShowZones((v) => !v);
@@ -272,10 +294,12 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
   }, []);
 
   const handleMarkerClick = useCallback((marker: any) => {
+    if (typeof marker.id === "string" && marker.id.startsWith("zone-badge-")) return;
     onSelect(marker.id as number);
   }, [onSelect]);
 
   const handleMarkerDblClick = useCallback((marker: any) => {
+    if (typeof marker.id === "string" && marker.id.startsWith("zone-badge-")) return;
     onOpenDetail?.(marker.id as number);
   }, [onOpenDetail]);
 
@@ -350,7 +374,7 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
         <AdvancedMap
           center={[21.4225, 39.8262]}
           zoom={13}
-          markers={markers}
+          markers={allMarkers}
           circles={zoneCircles}
           onMarkerClick={handleMarkerClick}
           onMarkerDblClick={handleMarkerDblClick}
@@ -364,48 +388,20 @@ export function MapView({ personnel, selectedId, onSelect, onOpenDetail, stats }
           <FlyToSelected personnel={personnel} selectedId={selectedId} />
         </AdvancedMap>
 
-        <div className="absolute bottom-5 left-5 glass-panel-strong border border-slate-200 rounded-xl p-4 z-[500] min-w-[240px] max-w-[320px] card-premium" data-testid="ai-overlay">
-          <div className="font-mono text-[9px] tracking-[2px] text-h-teal uppercase mb-2.5 flex items-center gap-1.5">
-            <Hexagon className="w-3.5 h-3.5 animate-subtle-breathe" />
-            {t("AI Health Insight")}
-            <span className="ml-auto flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-live-pulse" />
-              <span className="text-emerald-600 text-[8px]">{t("LIVE")}</span>
+        <div className="absolute bottom-3 left-3 glass-panel-strong border border-slate-200 rounded-lg px-2.5 py-1.5 z-[500] card-premium" data-testid="ai-overlay">
+          <div className="font-mono text-[9px] flex items-center gap-1.5 text-h-text-dim" data-testid="text-ai-insight">
+            <Hexagon className="w-3 h-3 text-h-teal animate-subtle-breathe flex-shrink-0" />
+            <span className="text-h-teal text-[8px] tracking-[1px] uppercase font-semibold">{t("AI")}</span>
+            <span className="text-h-text-dim">·</span>
+            <span>
+              {stats.active} active / {personnel.length > 0 ? new Set(personnel.map(p => p.zone)).size : 0} zones
+              {stats.critical > 0 && <> · <span className="text-rose-600 font-semibold">{stats.critical} critical</span></>}
+              {stats.warning > 0 && <> · <span className="text-amber-600 font-semibold">{stats.warning} warn</span></>}
+              {stats.critical === 0 && stats.warning === 0 && <> · <span className="text-emerald-600 font-semibold">clear</span></>}
             </span>
-          </div>
-          <div className="font-sans text-[11px] text-h-text leading-relaxed border-l-2 border-h-teal pl-2.5" data-testid="text-ai-insight">
-            {t("Monitoring")} <span className="font-semibold text-h-text-bright">{stats.active}</span> {t("active individuals")} — <span className="font-semibold text-h-text-bright">{personnel.length > 0 ? new Set(personnel.map(p => p.zone)).size : 0}</span> {t("Zones").toLowerCase()}.
-            {stats.critical > 0 && <> <span className="text-rose-600 font-semibold">{stats.critical} {t("Critical").toLowerCase()}</span> — {t("Immediate medical review required").toLowerCase()}.</>}
-            {stats.warning > 0 && <> <span className="text-amber-600 font-semibold">{stats.warning} {t("Warning").toLowerCase()}</span>.</>}
-            {stats.critical === 0 && stats.warning === 0 && <> <span className="text-emerald-600 font-semibold">{t("ALL CLEAR")}</span>.</>}
+            <span className="ml-1 w-1.5 h-1.5 rounded-full bg-emerald-500 animate-live-pulse flex-shrink-0" />
           </div>
         </div>
-
-        {showZones && zoneSeverityData.size > 0 && (
-          <div className="absolute top-16 right-4 glass-panel-strong border border-slate-200 rounded-xl p-3 z-[500] min-w-[180px] card-premium" data-testid="zone-legend">
-            <div className="font-mono text-[9px] tracking-[2px] text-h-text-dim uppercase mb-2 font-semibold">
-              {t("Zone Severity")}
-            </div>
-            <div className="space-y-1.5">
-              {Array.from(zoneSeverityData.entries())
-                .sort((a, b) => b[1].critical - a[1].critical || b[1].warning - a[1].warning)
-                .map(([zone, data]) => {
-                  const severity = data.critical > 0 ? "critical" : data.warning > 0 ? "warning" : "ok";
-                  const dotColor = severity === "critical" ? "bg-rose-500" : severity === "warning" ? "bg-amber-500" : "bg-emerald-500";
-                  const textColor = severity === "critical" ? "text-rose-600" : severity === "warning" ? "text-amber-600" : "text-emerald-600";
-                  return (
-                    <div key={zone} className="flex items-center gap-2" data-testid={`zone-legend-${zone.replace(/\s/g, "-").toLowerCase()}`}>
-                      <span className={`w-2 h-2 rounded-full flex-shrink-0 ${dotColor} ${severity === "critical" ? "animate-live-pulse" : ""}`} />
-                      <span className="font-mono text-[10px] text-h-text-bright truncate flex-1">{zone}</span>
-                      <span className={`font-mono text-[9px] font-bold ${textColor}`}>
-                        {data.critical > 0 ? `${data.critical}C` : ""}{data.critical > 0 && data.warning > 0 ? " " : ""}{data.warning > 0 ? `${data.warning}W` : ""}{data.critical === 0 && data.warning === 0 ? `${data.ok}` : ""}
-                      </span>
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

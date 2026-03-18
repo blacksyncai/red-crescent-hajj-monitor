@@ -1,8 +1,8 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import {
-  Map, Users, Bell, BarChart3, UserPlus,
+  Map as MapIcon, Users, Bell, BarChart3, UserPlus,
   Shield, LogOut, PhoneCall, Bot, Filter,
 } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboard-header";
@@ -10,6 +10,7 @@ import { MapView } from "@/components/map-view";
 import { AlertPanel } from "@/components/alert-panel";
 import { DetailPanel } from "@/components/detail-panel";
 import { StatusBar } from "@/components/status-bar";
+import { GroupsPanelCompact } from "@/components/groups-panel-compact";
 import { AnalyticsView } from "@/components/analytics-view";
 import { PersonnelTable } from "@/components/personnel-table";
 import { EnhancedAlerts } from "@/components/enhanced-alerts";
@@ -19,10 +20,10 @@ import { OutboundTickets } from "@/components/outbound-tickets";
 import { N8nWorkflowBlock } from "@/components/ui/n8n-workflow-block-shadcnui";
 import { apiRequest } from "@/lib/queryClient";
 import { useI18n } from "@/lib/i18n";
-import type { Personnel, Alert, Group } from "@shared/schema";
+import type { Personnel, Alert } from "@shared/schema";
 
 const NAV_ITEMS = [
-  { key: "Overview", icon: Map },
+  { key: "Overview", icon: MapIcon },
   { key: "Personnel", icon: Users },
   { key: "Alerts", icon: Bell },
   { key: "Analytics", icon: BarChart3 },
@@ -36,6 +37,7 @@ export default function Dashboard() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [detailPersonId, setDetailPersonId] = useState<number | null>(null);
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
+  const [selectedZone, setSelectedZone] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("Overview");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -62,14 +64,29 @@ export default function Dashboard() {
     queryKey: ["/api/alerts"],
   });
 
-  const { data: groups = [] } = useQuery<Group[]>({
-    queryKey: ["/api/groups"],
-  });
+  const allPersonnel = personnelResult?.data || [];
 
-  const personnelList = personnelResult?.data || [];
-  const personnelTotal = personnelResult?.total || 0;
-  const selectedPerson = personnelList.find((p) => p.id === selectedId) || null;
-  const detailPerson = detailPersonId ? personnelList.find((p) => p.id === detailPersonId) || null : null;
+  const personnelList = useMemo(() => {
+    if (!selectedZone) return allPersonnel;
+    return allPersonnel.filter((p) => p.zone === selectedZone);
+  }, [allPersonnel, selectedZone]);
+
+  const selectedPerson = allPersonnel.find((p) => p.id === selectedId) || null;
+  const detailPerson = detailPersonId ? allPersonnel.find((p) => p.id === detailPersonId) || null : null;
+
+  const zoneSeverityData = useMemo(() => {
+    const zoneMap = new Map<string, { critical: number; warning: number; ok: number; total: number }>();
+    for (const p of allPersonnel) {
+      if (!p.zone) continue;
+      if (!zoneMap.has(p.zone)) zoneMap.set(p.zone, { critical: 0, warning: 0, ok: 0, total: 0 });
+      const z = zoneMap.get(p.zone)!;
+      z.total++;
+      if (p.status === "critical") z.critical++;
+      else if (p.status === "warning") z.warning++;
+      else z.ok++;
+    }
+    return zoneMap;
+  }, [allPersonnel]);
 
   const handleSearch = useCallback((query: string) => {
     setSearchQuery(query);
@@ -166,42 +183,57 @@ export default function Dashboard() {
                 }}
               />
               <aside className="glass-panel-strong border-l border-slate-200 flex flex-col overflow-hidden w-[320px] flex-shrink-0" data-testid="sidebar-right">
-                <div className="px-3 py-2.5 border-b border-[#505050]/30 flex-shrink-0" style={{ background: "#b8b8b8" }}>
-                  <div className="flex items-center gap-2">
-                    <Filter className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "#b71c1c" }} />
-                    <span className="font-mono text-[10px] uppercase tracking-[1.5px] font-bold" style={{ color: "#4a4a4a" }}>Filter Group</span>
+                <div className="px-3 py-2 border-b border-h-border flex-shrink-0 space-y-2">
+                  <div className="flex items-center gap-1.5">
+                    <Filter className="w-3 h-3 flex-shrink-0 text-h-text-dim" />
+                    <span className="font-display font-bold text-[10px] tracking-[2px] uppercase text-h-text-dim">Groups</span>
                   </div>
-                  <div className="relative mt-2">
-                    <select
-                      value={selectedGroupId ?? ""}
-                      onChange={(e) => setSelectedGroupId(e.target.value ? Number(e.target.value) : null)}
-                      data-testid="select-group-filter"
-                      className="w-full rounded-lg px-3 py-1.5 text-[11px] font-mono border appearance-none cursor-pointer pr-7 focus:outline-none"
-                      style={{ background: "#cccccc", borderColor: "rgba(80,80,80,0.45)", color: "#1f1f1f" }}
-                    >
-                      <option value="">All Groups</option>
-                      {groups.map((g) => (
-                        <option key={g.id} value={g.id}>{g.name}</option>
-                      ))}
-                    </select>
-                    <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2">
-                      <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
-                        <path d="M1 1l4 4 4-4" stroke="#4a4a4a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      </svg>
+                  <GroupsPanelCompact selectedGroupId={selectedGroupId} onSelectGroup={setSelectedGroupId} />
+                  <div className="pt-1 border-t border-h-border">
+                    <span className="font-display font-bold text-[10px] tracking-[2px] uppercase text-h-text-dim block mb-1.5">Zones</span>
+                    <div className="flex flex-col gap-0.5" data-testid="zone-selector">
+                      <button
+                        onClick={() => setSelectedZone(null)}
+                        data-testid="button-zone-all"
+                        aria-pressed={selectedZone === null}
+                        className={`flex items-center gap-2 px-2 py-1 rounded cursor-pointer text-left transition-all ${
+                          selectedZone === null
+                            ? "bg-h-teal/10 text-h-teal-bright"
+                            : "text-h-text-dim hover:text-h-text-bright hover:bg-h-surface2"
+                        }`}
+                      >
+                        <span className="w-2 h-2 rounded-full bg-slate-400 flex-shrink-0" />
+                        <span className="font-mono text-[10px] uppercase tracking-[1px]">All Zones</span>
+                      </button>
+                      {Array.from(zoneSeverityData.entries())
+                        .sort((a, b) => b[1].critical - a[1].critical || b[1].warning - a[1].warning)
+                        .map(([zone, data]) => {
+                          const severity = data.critical > 0 ? "critical" : data.warning > 0 ? "warning" : "ok";
+                          const dotColor = severity === "critical" ? "bg-rose-500" : severity === "warning" ? "bg-amber-500" : "bg-emerald-500";
+                          const textColor = severity === "critical" ? "text-rose-500" : severity === "warning" ? "text-amber-500" : "text-emerald-500";
+                          const isActive = selectedZone === zone;
+                          return (
+                            <button
+                              key={zone}
+                              onClick={() => setSelectedZone(isActive ? null : zone)}
+                              data-testid={`button-zone-${zone.replace(/\s/g, "-").toLowerCase()}`}
+                              aria-pressed={isActive}
+                              className={`flex items-center gap-2 px-2 py-1 rounded cursor-pointer text-left transition-all ${
+                                isActive
+                                  ? "bg-h-teal/10 text-h-teal-bright"
+                                  : "text-h-text-dim hover:text-h-text-bright hover:bg-h-surface2"
+                              }`}
+                            >
+                              <span className={`w-2 h-2 rounded-full flex-shrink-0 ${dotColor} ${severity === "critical" ? "animate-live-pulse" : ""}`} />
+                              <span className="font-mono text-[10px] truncate flex-1">{zone}</span>
+                              <span className={`font-mono text-[9px] font-bold ${textColor}`}>
+                                {data.total}
+                              </span>
+                            </button>
+                          );
+                        })}
                     </div>
-                    {selectedGroupId && (
-                      <div className="absolute left-2.5 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full pointer-events-none" style={{ backgroundColor: groups.find(g => g.id === selectedGroupId)?.color || "#b71c1c" }} />
-                    )}
                   </div>
-                  {selectedGroupId && (
-                    <button
-                      onClick={() => setSelectedGroupId(null)}
-                      className="mt-1.5 w-full text-[10px] font-mono cursor-pointer text-center py-0.5 rounded transition-opacity hover:opacity-70"
-                      style={{ color: "#b71c1c" }}
-                    >
-                      Clear filter
-                    </button>
-                  )}
                 </div>
                 <AlertPanel alerts={activeAlerts.slice(0, 10)} isLoading={alertsLoading} />
                 <DetailPanel person={selectedPerson} isLoading={personnelLoading} />
