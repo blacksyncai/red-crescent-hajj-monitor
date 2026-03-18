@@ -10,12 +10,25 @@
     <title>Saudi Red Crescent - Paramedic Command Center</title>
     <meta name="description" content="Real-time paramedic field command center for Saudi Red Crescent Authority" />
     <link rel="stylesheet" href="https://sidewidget.vercel.app/react-widget-uv.css">
+    <script>window.process = { env: {} };</script>
+    <style>
+      react-widget-uv,
+      react-widget-uv * {
+        z-index: 999999 !important;
+      }
+      react-widget-uv {
+        position: fixed !important;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script>window.process = { env: {} };</script>
-    <script src="https://sidewidget.vercel.app/react-widget-uv.iife.js"></script>
+    <script defer src="https://sidewidget.vercel.app/react-widget-uv.iife.js"></script>
     <react-widget-uv agent_id="e58d99f4-e03c-478a-ba4b-1984b3fd7895" schema="9bcda585-d78a-4c47-880d-fa6b7ecd0455" type="thunderemotionlite"></react-widget-uv>
   </body>
 </html>
