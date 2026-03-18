@@ -32,7 +32,7 @@ const NAV_ITEMS = [
   { key: "AI Automation", icon: Bot },
 ];
 
-const MOBILE_NAV = NAV_ITEMS.slice(0, 5);
+const MOBILE_NAV = NAV_ITEMS;
 
 export default function Dashboard() {
   const { t } = useI18n();
@@ -250,7 +250,7 @@ export default function Dashboard() {
 
       {/* ── Mobile bottom navigation ── */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t" style={{ background: "#1a1a1a", borderColor: "rgba(80,80,80,0.5)" }} data-testid="mobile-nav">
-        <div className="flex items-center justify-around px-1 pt-2 pb-3">
+        <div className="flex items-center justify-around px-0.5 pt-1.5 pb-2">
           {MOBILE_NAV.map(({ key, icon: Icon }) => {
             const isActive = activeTab === key;
             const hasBadge = key === "Alerts" && activeAlerts.length > 0;
@@ -260,16 +260,16 @@ export default function Dashboard() {
                 onClick={() => setActiveTab(key)}
                 data-testid={`mobile-nav-${key.toLowerCase().replace(/\s+/g, "-")}`}
                 aria-label={t(key)}
-                className="relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl cursor-pointer transition-all"
-                style={{ color: isActive ? "#b71c1c" : "rgba(255,255,255,0.4)" }}
+                title={t(key)}
+                className="relative flex flex-col items-center justify-center w-10 h-10 rounded-xl cursor-pointer transition-all"
+                style={{ color: isActive ? "#b71c1c" : "rgba(255,255,255,0.45)", background: isActive ? "rgba(183,28,28,0.15)" : "transparent" }}
               >
+                <Icon className="w-[18px] h-[18px]" />
                 {isActive && (
-                  <span className="absolute inset-0 rounded-xl" style={{ background: "rgba(183,28,28,0.12)" }} />
+                  <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full" style={{ background: "#b71c1c" }} />
                 )}
-                <Icon className="w-5 h-5 relative" />
-                <span className="font-mono text-[8px] uppercase tracking-wide relative">{t(key)}</span>
                 {hasBadge && (
-                  <span className="absolute top-0 right-1 w-4 h-4 bg-amber-500 text-white text-[8px] font-bold rounded-full flex items-center justify-center">
+                  <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 bg-amber-500 text-white text-[7px] font-bold rounded-full flex items-center justify-center">
                     {activeAlerts.length > 9 ? "9+" : activeAlerts.length}
                   </span>
                 )}
@@ -277,9 +277,8 @@ export default function Dashboard() {
             );
           })}
           <Link href="/admin">
-            <a className="flex flex-col items-center gap-0.5 px-3 py-1 cursor-pointer" style={{ color: "rgba(251,191,36,0.7)" }} aria-label={t("Admin")}>
-              <Shield className="w-5 h-5" />
-              <span className="font-mono text-[8px] uppercase tracking-wide">Admin</span>
+            <a className="flex flex-col items-center justify-center w-10 h-10 rounded-xl cursor-pointer" style={{ color: "rgba(251,191,36,0.6)" }} aria-label={t("Admin")} title={t("Admin")}>
+              <Shield className="w-[18px] h-[18px]" />
             </a>
           </Link>
         </div>
