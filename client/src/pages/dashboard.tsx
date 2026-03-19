@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import {
   Map as MapIcon, Users, Bell, BarChart3, UserPlus,
-  Shield, LogOut, PhoneCall, Bot, Filter, SlidersHorizontal, X,
+  Shield, LogOut, PhoneCall, Bot, SlidersHorizontal, X,
 } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { MapView } from "@/components/map-view";
@@ -104,50 +104,46 @@ export default function Dashboard() {
 
   const RightPanelContent = (
     <>
-      <div className="px-3 py-2 border-b border-h-border flex-shrink-0 space-y-2">
-        <div className="flex items-center gap-1.5">
-          <Filter className="w-3 h-3 flex-shrink-0 text-h-text-dim" />
-          <span className="font-display font-bold text-[10px] tracking-[2px] uppercase text-h-text-dim">Groups</span>
-        </div>
+      <div className="px-2 py-2 border-b border-h-border flex-shrink-0 space-y-1.5">
+        {/* Group color dots — no header */}
         <GroupsPanelCompact selectedGroupId={selectedGroupId} onSelectGroup={setSelectedGroupId} />
-        <div className="pt-1 border-t border-h-border">
-          <span className="font-display font-bold text-[10px] tracking-[2px] uppercase text-h-text-dim block mb-1.5">Zones</span>
-          <div className="flex flex-col gap-0.5" data-testid="zone-selector">
-            <button
-              onClick={() => setSelectedZone(null)}
-              data-testid="button-zone-all"
-              aria-pressed={selectedZone === null}
-              className={`flex items-center gap-2 px-2 py-1 rounded cursor-pointer text-left transition-all ${
-                selectedZone === null ? "bg-h-teal/10 text-h-teal-bright" : "text-h-text-dim hover:text-h-text-bright hover:bg-h-surface2"
-              }`}
-            >
-              <span className="w-2 h-2 rounded-full bg-slate-400 flex-shrink-0" />
-              <span className="font-mono text-[10px] uppercase tracking-[1px]">All Zones</span>
-            </button>
-            {Array.from(zoneSeverityData.entries())
-              .sort((a, b) => b[1].critical - a[1].critical || b[1].warning - a[1].warning)
-              .map(([zone, data]) => {
-                const severity = data.critical > 0 ? "critical" : data.warning > 0 ? "warning" : "ok";
-                const dotColor = severity === "critical" ? "bg-rose-500" : severity === "warning" ? "bg-amber-500" : "bg-emerald-500";
-                const textColor = severity === "critical" ? "text-rose-500" : severity === "warning" ? "text-amber-500" : "text-emerald-500";
-                const isActive = selectedZone === zone;
-                return (
-                  <button
-                    key={zone}
-                    onClick={() => setSelectedZone(isActive ? null : zone)}
-                    data-testid={`button-zone-${zone.replace(/\s/g, "-").toLowerCase()}`}
-                    aria-pressed={isActive}
-                    className={`flex items-center gap-2 px-2 py-1 rounded cursor-pointer text-left transition-all ${
-                      isActive ? "bg-h-teal/10 text-h-teal-bright" : "text-h-text-dim hover:text-h-text-bright hover:bg-h-surface2"
-                    }`}
-                  >
-                    <span className={`w-2 h-2 rounded-full flex-shrink-0 ${dotColor} ${severity === "critical" ? "animate-live-pulse" : ""}`} />
-                    <span className="font-mono text-[10px] truncate flex-1">{zone}</span>
-                    <span className={`font-mono text-[9px] font-bold ${textColor}`}>{data.total}</span>
-                  </button>
-                );
-              })}
-          </div>
+
+        {/* Zone list — no header, ultra-compact */}
+        <div className="flex flex-col gap-px pt-1 border-t border-h-border" data-testid="zone-selector">
+          <button
+            onClick={() => setSelectedZone(null)}
+            data-testid="button-zone-all"
+            aria-pressed={selectedZone === null}
+            className={`flex items-center gap-1.5 px-1.5 py-0.5 rounded cursor-pointer text-left transition-all ${
+              selectedZone === null ? "bg-h-teal/10 text-h-teal-bright" : "text-h-text-dim hover:text-h-text-bright hover:bg-h-surface2"
+            }`}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-slate-400 flex-shrink-0" />
+            <span className="font-mono text-[9px] uppercase tracking-wide">All</span>
+          </button>
+          {Array.from(zoneSeverityData.entries())
+            .sort((a, b) => b[1].critical - a[1].critical || b[1].warning - a[1].warning)
+            .map(([zone, data]) => {
+              const severity = data.critical > 0 ? "critical" : data.warning > 0 ? "warning" : "ok";
+              const dotColor = severity === "critical" ? "bg-rose-500" : severity === "warning" ? "bg-amber-500" : "bg-emerald-500";
+              const textColor = severity === "critical" ? "text-rose-500" : severity === "warning" ? "text-amber-500" : "text-emerald-500";
+              const isActive = selectedZone === zone;
+              return (
+                <button
+                  key={zone}
+                  onClick={() => setSelectedZone(isActive ? null : zone)}
+                  data-testid={`button-zone-${zone.replace(/\s/g, "-").toLowerCase()}`}
+                  aria-pressed={isActive}
+                  className={`flex items-center gap-1.5 px-1.5 py-0.5 rounded cursor-pointer text-left transition-all ${
+                    isActive ? "bg-h-teal/10 text-h-teal-bright" : "text-h-text-dim hover:text-h-text-bright hover:bg-h-surface2"
+                  }`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${dotColor} ${severity === "critical" ? "animate-live-pulse" : ""}`} />
+                  <span className="font-mono text-[9px] truncate flex-1">{zone}</span>
+                  <span className={`font-mono text-[8px] font-bold flex-shrink-0 ${textColor}`}>{data.total}</span>
+                </button>
+              );
+            })}
         </div>
       </div>
       <AlertPanel alerts={activeAlerts.slice(0, 10)} isLoading={alertsLoading} />
@@ -215,7 +211,7 @@ export default function Dashboard() {
               />
 
               {/* Desktop right sidebar */}
-              <aside className="hidden md:flex glass-panel-strong border-l border-slate-200 flex-col overflow-hidden w-[320px] flex-shrink-0" data-testid="sidebar-right">
+              <aside className="hidden md:flex glass-panel-strong border-l border-slate-200 flex-col overflow-hidden w-[160px] flex-shrink-0" data-testid="sidebar-right">
                 {RightPanelContent}
               </aside>
 
