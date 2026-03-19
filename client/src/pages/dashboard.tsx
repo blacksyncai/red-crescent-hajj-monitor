@@ -7,8 +7,6 @@ import {
 } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { MapView } from "@/components/map-view";
-import { AlertPanel } from "@/components/alert-panel";
-import { DetailPanel } from "@/components/detail-panel";
 import { StatusBar } from "@/components/status-bar";
 import { GroupsPanelCompact } from "@/components/groups-panel-compact";
 import { AnalyticsView } from "@/components/analytics-view";
@@ -54,7 +52,7 @@ export default function Dashboard() {
   if (searchQuery) personnelParams.set("search", searchQuery);
   const personnelUrl = `/api/personnel?${personnelParams}`;
 
-  const { data: personnelResult, isLoading: personnelLoading } = useQuery<{ data: Personnel[]; total: number }>({
+  const { data: personnelResult } = useQuery<{ data: Personnel[]; total: number }>({
     queryKey: ["/api/personnel", selectedGroupId, searchQuery],
     queryFn: async () => {
       const res = await fetch(personnelUrl);
@@ -63,7 +61,7 @@ export default function Dashboard() {
     },
   });
 
-  const { data: alertsList = [], isLoading: alertsLoading } = useQuery<Alert[]>({
+  const { data: alertsList = [] } = useQuery<Alert[]>({
     queryKey: ["/api/alerts"],
   });
 
@@ -74,22 +72,7 @@ export default function Dashboard() {
     return allPersonnel.filter((p) => p.zone === selectedZone);
   }, [allPersonnel, selectedZone]);
 
-  const selectedPerson = allPersonnel.find((p) => p.id === selectedId) || null;
   const detailPerson = detailPersonId ? allPersonnel.find((p) => p.id === detailPersonId) || null : null;
-
-  const zoneSeverityData = useMemo(() => {
-    const zoneMap = new Map<string, { critical: number; warning: number; ok: number; total: number }>();
-    for (const p of allPersonnel) {
-      if (!p.zone) continue;
-      if (!zoneMap.has(p.zone)) zoneMap.set(p.zone, { critical: 0, warning: 0, ok: 0, total: 0 });
-      const z = zoneMap.get(p.zone)!;
-      z.total++;
-      if (p.status === "critical") z.critical++;
-      else if (p.status === "warning") z.warning++;
-      else z.ok++;
-    }
-    return zoneMap;
-  }, [allPersonnel]);
 
   const handleSearch = useCallback((query: string) => setSearchQuery(query), []);
   const activeAlerts = alertsList.filter((a) => !a.acknowledged);
@@ -103,52 +86,9 @@ export default function Dashboard() {
   const handleCloseDetail = useCallback(() => setDetailPersonId(null), []);
 
   const RightPanelContent = (
-    <>
-      <div className="px-2 py-2 border-b border-h-border flex-shrink-0 space-y-1.5">
-        {/* Group color dots — no header */}
-        <GroupsPanelCompact selectedGroupId={selectedGroupId} onSelectGroup={setSelectedGroupId} />
-
-        {/* Zone list — no header, ultra-compact */}
-        <div className="flex flex-col gap-px pt-1 border-t border-h-border" data-testid="zone-selector">
-          <button
-            onClick={() => setSelectedZone(null)}
-            data-testid="button-zone-all"
-            aria-pressed={selectedZone === null}
-            className={`flex items-center gap-1.5 px-1.5 py-0.5 rounded cursor-pointer text-left transition-all ${
-              selectedZone === null ? "bg-h-teal/10 text-h-teal-bright" : "text-h-text-dim hover:text-h-text-bright hover:bg-h-surface2"
-            }`}
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-slate-400 flex-shrink-0" />
-            <span className="font-mono text-[9px] uppercase tracking-wide">All</span>
-          </button>
-          {Array.from(zoneSeverityData.entries())
-            .sort((a, b) => b[1].critical - a[1].critical || b[1].warning - a[1].warning)
-            .map(([zone, data]) => {
-              const severity = data.critical > 0 ? "critical" : data.warning > 0 ? "warning" : "ok";
-              const dotColor = severity === "critical" ? "bg-rose-500" : severity === "warning" ? "bg-amber-500" : "bg-emerald-500";
-              const textColor = severity === "critical" ? "text-rose-500" : severity === "warning" ? "text-amber-500" : "text-emerald-500";
-              const isActive = selectedZone === zone;
-              return (
-                <button
-                  key={zone}
-                  onClick={() => setSelectedZone(isActive ? null : zone)}
-                  data-testid={`button-zone-${zone.replace(/\s/g, "-").toLowerCase()}`}
-                  aria-pressed={isActive}
-                  className={`flex items-center gap-1.5 px-1.5 py-0.5 rounded cursor-pointer text-left transition-all ${
-                    isActive ? "bg-h-teal/10 text-h-teal-bright" : "text-h-text-dim hover:text-h-text-bright hover:bg-h-surface2"
-                  }`}
-                >
-                  <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${dotColor} ${severity === "critical" ? "animate-live-pulse" : ""}`} />
-                  <span className="font-mono text-[9px] truncate flex-1">{zone}</span>
-                  <span className={`font-mono text-[8px] font-bold flex-shrink-0 ${textColor}`}>{data.total}</span>
-                </button>
-              );
-            })}
-        </div>
-      </div>
-      <AlertPanel alerts={activeAlerts.slice(0, 10)} isLoading={alertsLoading} />
-      <DetailPanel person={selectedPerson} isLoading={personnelLoading} />
-    </>
+    <div className="px-1.5 py-2">
+      <GroupsPanelCompact selectedGroupId={selectedGroupId} onSelectGroup={setSelectedGroupId} />
+    </div>
   );
 
   return (
@@ -211,7 +151,7 @@ export default function Dashboard() {
               />
 
               {/* Desktop right sidebar */}
-              <aside className="hidden md:flex glass-panel-strong border-l border-slate-200 flex-col overflow-hidden w-[160px] flex-shrink-0" data-testid="sidebar-right">
+              <aside className="hidden md:flex glass-panel-strong border-l border-slate-200 flex-col overflow-hidden w-[44px] flex-shrink-0" data-testid="sidebar-right">
                 {RightPanelContent}
               </aside>
 

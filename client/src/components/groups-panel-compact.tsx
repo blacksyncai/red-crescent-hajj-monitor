@@ -13,7 +13,7 @@ export function GroupsPanelCompact({ selectedGroupId, onSelectGroup }: GroupsPan
   });
 
   return (
-    <div className="flex items-center gap-1.5 flex-wrap" data-testid="groups-panel-compact">
+    <div className="flex flex-col items-center gap-1.5" data-testid="groups-panel-compact">
       <button
         onClick={() => onSelectGroup(null)}
         data-testid="button-all-groups-compact"
