@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import {
   Map as MapIcon, Users, Bell, BarChart3, UserPlus,
-  Shield, LogOut, PhoneCall, Bot, SlidersHorizontal, X,
+  Shield, LogOut, PhoneCall, Bot, SlidersHorizontal, X, Watch,
 } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { MapView } from "@/components/map-view";
@@ -16,6 +16,7 @@ import { PersonDetailPage } from "@/components/person-detail-page";
 import { RegisterPersonnel } from "@/components/register-personnel";
 import { OutboundTickets } from "@/components/outbound-tickets";
 import { N8nWorkflowBlock } from "@/components/ui/n8n-workflow-block-shadcnui";
+import { WearablesView } from "@/components/wearables-view";
 import { apiRequest } from "@/lib/queryClient";
 import { useI18n } from "@/lib/i18n";
 import type { Personnel, Alert } from "@shared/schema";
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
   { key: "Overview", icon: MapIcon },
   { key: "Personnel", icon: Users },
   { key: "Alerts", icon: Bell },
+  { key: "Wearables", icon: Watch },
   { key: "Analytics", icon: BarChart3 },
   { key: "Tickets", icon: PhoneCall },
   { key: "Register", icon: UserPlus },
@@ -178,6 +180,7 @@ export default function Dashboard() {
           {activeTab === "Analytics" && <AnalyticsView />}
           {activeTab === "Tickets" && <OutboundTickets />}
           {activeTab === "Register" && <RegisterPersonnel />}
+          {activeTab === "Wearables" && <WearablesView />}
           {activeTab === "AI Automation" && <N8nWorkflowBlock />}
         </div>
 

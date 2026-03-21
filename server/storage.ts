@@ -3,6 +3,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import {
   users, groups, personnel, alerts, tickets, leads, leadCalls,
+  watches, watchReadings, webhookConfigs,
   type User, type InsertUser,
   type Group, type InsertGroup,
   type Personnel, type InsertPersonnel,
@@ -10,6 +11,9 @@ import {
   type Ticket, type InsertTicket,
   type Lead, type InsertLead,
   type LeadCall, type InsertLeadCall,
+  type Watch, type InsertWatch,
+  type WatchReading, type InsertWatchReading,
+  type WebhookConfig, type InsertWebhookConfig,
 } from "@shared/schema";
 
 export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
@@ -73,6 +77,19 @@ export interface IStorage {
   createLeadCall(c: InsertLeadCall): Promise<LeadCall>;
   updateLeadCall(id: number, c: Partial<InsertLeadCall>): Promise<LeadCall | undefined>;
   deleteLeadCall(id: number): Promise<boolean>;
+
+  getWatches(): Promise<(Watch & { person: Personnel | null; latestReading: WatchReading | null })[]>;
+  getWatch(id: number): Promise<(Watch & { person: Personnel | null; latestReading: WatchReading | null }) | undefined>;
+  createWatch(w: InsertWatch): Promise<Watch>;
+  updateWatch(id: number, w: Partial<InsertWatch>): Promise<Watch | undefined>;
+  deleteWatch(id: number): Promise<boolean>;
+  getWatchReadings(watchDbId: number, limit?: number): Promise<WatchReading[]>;
+  addWatchReading(r: InsertWatchReading): Promise<WatchReading>;
+
+  getWebhookConfigs(): Promise<WebhookConfig[]>;
+  createWebhookConfig(w: InsertWebhookConfig): Promise<WebhookConfig>;
+  updateWebhookConfig(id: number, w: Partial<InsertWebhookConfig & { lastTriggered: Date }>): Promise<WebhookConfig | undefined>;
+  deleteWebhookConfig(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -545,6 +562,75 @@ export class DatabaseStorage implements IStorage {
 
   async deleteLeadCall(id: number): Promise<boolean> {
     await db.delete(leadCalls).where(eq(leadCalls.id, id));
+    return true;
+  }
+
+  private async enrichWatch(w: Watch): Promise<Watch & { person: Personnel | null; latestReading: WatchReading | null }> {
+    const person = w.personnelId
+      ? (await db.select().from(personnel).where(eq(personnel.id, w.personnelId)).limit(1))[0] ?? null
+      : null;
+    const [latestReading] = await db.select().from(watchReadings)
+      .where(eq(watchReadings.watchDbId, w.id))
+      .orderBy(desc(watchReadings.recordedAt))
+      .limit(1);
+    return { ...w, person: person ?? null, latestReading: latestReading ?? null };
+  }
+
+  async getWatches(): Promise<(Watch & { person: Personnel | null; latestReading: WatchReading | null })[]> {
+    const all = await db.select().from(watches).orderBy(asc(watches.id));
+    return Promise.all(all.map((w) => this.enrichWatch(w)));
+  }
+
+  async getWatch(id: number): Promise<(Watch & { person: Personnel | null; latestReading: WatchReading | null }) | undefined> {
+    const [w] = await db.select().from(watches).where(eq(watches.id, id));
+    if (!w) return undefined;
+    return this.enrichWatch(w);
+  }
+
+  async createWatch(data: InsertWatch): Promise<Watch> {
+    const [created] = await db.insert(watches).values(data).returning();
+    return created;
+  }
+
+  async updateWatch(id: number, data: Partial<InsertWatch>): Promise<Watch | undefined> {
+    const [updated] = await db.update(watches).set({ ...data, lastSync: new Date() }).where(eq(watches.id, id)).returning();
+    return updated;
+  }
+
+  async deleteWatch(id: number): Promise<boolean> {
+    await db.delete(watches).where(eq(watches.id, id));
+    return true;
+  }
+
+  async getWatchReadings(watchDbId: number, limit = 24): Promise<WatchReading[]> {
+    return db.select().from(watchReadings)
+      .where(eq(watchReadings.watchDbId, watchDbId))
+      .orderBy(desc(watchReadings.recordedAt))
+      .limit(limit);
+  }
+
+  async addWatchReading(data: InsertWatchReading): Promise<WatchReading> {
+    const [created] = await db.insert(watchReadings).values(data).returning();
+    await db.update(watches).set({ lastSync: new Date() }).where(eq(watches.id, data.watchDbId));
+    return created;
+  }
+
+  async getWebhookConfigs(): Promise<WebhookConfig[]> {
+    return db.select().from(webhookConfigs).orderBy(asc(webhookConfigs.id));
+  }
+
+  async createWebhookConfig(data: InsertWebhookConfig): Promise<WebhookConfig> {
+    const [created] = await db.insert(webhookConfigs).values(data).returning();
+    return created;
+  }
+
+  async updateWebhookConfig(id: number, data: Partial<InsertWebhookConfig & { lastTriggered: Date }>): Promise<WebhookConfig | undefined> {
+    const [updated] = await db.update(webhookConfigs).set(data).where(eq(webhookConfigs.id, id)).returning();
+    return updated;
+  }
+
+  async deleteWebhookConfig(id: number): Promise<boolean> {
+    await db.delete(webhookConfigs).where(eq(webhookConfigs.id, id));
     return true;
   }
 }

@@ -6,7 +6,7 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 ## Architecture
 - **Frontend**: React + TypeScript with Tailwind CSS, TanStack React Query for data fetching
 - **Backend**: Express.js with full CRUD REST APIs, session-based auth (passport-local + express-session)
-- **Database**: PostgreSQL with Drizzle ORM (users, groups, personnel, alerts tables)
+- **Database**: PostgreSQL with Drizzle ORM (users, groups, personnel, alerts, tickets, leads, lead_calls, watches, watch_readings, webhook_configs tables)
 - **Auth**: Login page gates all access; sessions stored in PostgreSQL via connect-pg-simple
 - **Map**: Leaflet + react-leaflet@4.2.1 (React 18 compatible) for GPS tracking
 - **Charts**: Recharts for vital sign graphs and analytics dashboards
@@ -24,7 +24,8 @@ A scalable health monitoring platform for Hajj pilgrimage operations in Saudi Ar
 - `server/seed.ts` - Idempotent seed: 8 Hajj groups, ~700 personnel (pilgrims + paramedics/doctors/nurses), alerts
 
 ## Frontend Components
-- `client/src/pages/dashboard.tsx` - Main dashboard with vertical icon sidebar (8 tabs: Overview, Personnel, Groups, Alerts, Analytics, Tickets, Register, AI Automation) + content area
+- `client/src/pages/dashboard.tsx` - Main dashboard with vertical icon sidebar (9 tabs: Overview, Personnel, Alerts, Wearables, Analytics, Tickets, Register, AI Automation) + content area
+- `client/src/components/wearables-view.tsx` - Smartwatch integration hub: live vital cards per device, 60-min sparkline trends, webhook automation panel with CRUD + test + toggle + threshold reference table
 - `client/src/components/ui/n8n-workflow-block-shadcnui.tsx` - Interactive n8n-style workflow builder with draggable nodes, animated connections, add/remove nodes, live node/connection counts
 - `client/src/components/dashboard-header.tsx` - Slim top bar: logo text, search, language toggle, LIVE badge, alert count, clock (no tabs — tabs moved to left sidebar)
 - `client/src/components/paramedic-list.tsx` - Left sidebar: personnel list with vitals + role badges (EMT/DR/RN)

@@ -110,6 +110,50 @@ export const leadCalls = pgTable("lead_calls", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const watches = pgTable("watches", {
+  id: serial("id").primaryKey(),
+  watchId: varchar("watch_id", { length: 30 }).notNull().unique(),
+  personnelId: integer("personnel_id").references(() => personnel.id),
+  model: text("model").notNull().default("Generic Smartwatch"),
+  firmware: varchar("firmware", { length: 20 }).default("1.0.0"),
+  batteryLevel: integer("battery_level").notNull().default(100),
+  lastSync: timestamp("last_sync").defaultNow(),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const watchReadings = pgTable("watch_readings", {
+  id: serial("id").primaryKey(),
+  watchDbId: integer("watch_db_id").notNull().references(() => watches.id, { onDelete: "cascade" }),
+  heartRate: integer("heart_rate"),
+  bloodSugar: real("blood_sugar"),
+  spo2: integer("spo2"),
+  temperature: real("temperature"),
+  respirationRate: integer("respiration_rate"),
+  systolic: integer("systolic"),
+  diastolic: integer("diastolic"),
+  steps: integer("steps"),
+  calories: integer("calories"),
+  skinTemp: real("skin_temp"),
+  stressLevel: integer("stress_level"),
+  ecgStatus: varchar("ecg_status", { length: 30 }).default("normal"),
+  fallDetected: boolean("fall_detected").default(false),
+  recordedAt: timestamp("recorded_at").defaultNow(),
+});
+
+export const webhookConfigs = pgTable("webhook_configs", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  url: text("url").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  triggerOnCritical: boolean("trigger_on_critical").notNull().default(true),
+  triggerOnWarning: boolean("trigger_on_warning").notNull().default(false),
+  triggerOnFall: boolean("trigger_on_fall").notNull().default(true),
+  triggerOnBloodSugar: boolean("trigger_on_blood_sugar").notNull().default(true),
+  lastTriggered: timestamp("last_triggered"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertGroupSchema = createInsertSchema(groups).omit({ id: true, createdAt: true });
 export const insertPersonnelSchema = createInsertSchema(personnel).omit({ id: true, lastUpdated: true });
 export const insertAlertSchema = createInsertSchema(alerts).omit({ id: true, createdAt: true });
@@ -129,3 +173,14 @@ export type InsertLead = z.infer<typeof insertLeadSchema>;
 export type Lead = typeof leads.$inferSelect;
 export type InsertLeadCall = z.infer<typeof insertLeadCallSchema>;
 export type LeadCall = typeof leadCalls.$inferSelect;
+
+export const insertWatchSchema = createInsertSchema(watches).omit({ id: true, createdAt: true, lastSync: true });
+export const insertWatchReadingSchema = createInsertSchema(watchReadings).omit({ id: true, recordedAt: true });
+export const insertWebhookConfigSchema = createInsertSchema(webhookConfigs).omit({ id: true, createdAt: true, lastTriggered: true });
+
+export type InsertWatch = z.infer<typeof insertWatchSchema>;
+export type Watch = typeof watches.$inferSelect;
+export type InsertWatchReading = z.infer<typeof insertWatchReadingSchema>;
+export type WatchReading = typeof watchReadings.$inferSelect;
+export type InsertWebhookConfig = z.infer<typeof insertWebhookConfigSchema>;
+export type WebhookConfig = typeof webhookConfigs.$inferSelect;

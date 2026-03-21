@@ -4,9 +4,100 @@ import path from "path";
 import fs from "fs";
 import multer from "multer";
 import { storage } from "./storage";
-import { insertGroupSchema, insertPersonnelSchema, insertAlertSchema, insertTicketSchema, insertLeadSchema, insertLeadCallSchema } from "@shared/schema";
+import { insertGroupSchema, insertPersonnelSchema, insertAlertSchema, insertTicketSchema, insertLeadSchema, insertLeadCallSchema, insertWatchSchema, insertWatchReadingSchema, insertWebhookConfigSchema, type WatchReading, type Personnel } from "@shared/schema";
 import { generateHealthAnalysis } from "./ai-health";
 import { requireAuth } from "./auth";
+
+type VitalStatus = "ok" | "warning" | "critical";
+
+function classifyReading(r: Partial<WatchReading>): { status: VitalStatus; triggers: string[] } {
+  const triggers: string[] = [];
+  let status: VitalStatus = "ok";
+  const warn = (msg: string) => { triggers.push(msg); if (status === "ok") status = "warning"; };
+  const crit = (msg: string) => { triggers.push(msg); status = "critical"; };
+
+  if (r.heartRate != null) {
+    if (r.heartRate > 150 || r.heartRate < 50) crit(`HR ${r.heartRate} bpm`);
+    else if (r.heartRate > 100 || r.heartRate < 60) warn(`HR ${r.heartRate} bpm`);
+  }
+  if (r.bloodSugar != null) {
+    if (r.bloodSugar < 70 || r.bloodSugar > 250) crit(`Blood glucose ${r.bloodSugar} mg/dL`);
+    else if (r.bloodSugar < 80 || r.bloodSugar > 180) warn(`Blood glucose ${r.bloodSugar} mg/dL`);
+  }
+  if (r.spo2 != null) {
+    if (r.spo2 < 90) crit(`SpO₂ ${r.spo2}%`);
+    else if (r.spo2 < 95) warn(`SpO₂ ${r.spo2}%`);
+  }
+  if (r.temperature != null) {
+    if (r.temperature > 39 || r.temperature < 35) crit(`Temp ${r.temperature}°C`);
+    else if (r.temperature > 38 || r.temperature < 36) warn(`Temp ${r.temperature}°C`);
+  }
+  if (r.systolic != null) {
+    if (r.systolic > 180 || r.systolic < 80) crit(`BP ${r.systolic}/${r.diastolic}`);
+    else if (r.systolic > 140 || r.systolic < 90) warn(`BP ${r.systolic}/${r.diastolic}`);
+  }
+  if (r.respirationRate != null) {
+    if (r.respirationRate > 30 || r.respirationRate < 10) crit(`RR ${r.respirationRate}/min`);
+    else if (r.respirationRate > 20) warn(`RR ${r.respirationRate}/min`);
+  }
+  if (r.stressLevel != null) {
+    if (r.stressLevel > 85) crit(`Stress ${r.stressLevel}/100`);
+    else if (r.stressLevel > 65) warn(`Stress ${r.stressLevel}/100`);
+  }
+  if (r.fallDetected) crit("Fall detected");
+  return { status, triggers };
+}
+
+async function fireWebhooks(
+  reading: WatchReading,
+  watchId: string,
+  model: string,
+  person: Personnel | null,
+  status: VitalStatus,
+  triggers: string[]
+) {
+  const configs = await storage.getWebhookConfigs();
+  const active = configs.filter((c) => {
+    if (!c.isActive) return false;
+    if (status === "critical" && c.triggerOnCritical) return true;
+    if (status === "warning" && c.triggerOnWarning) return true;
+    if (reading.fallDetected && c.triggerOnFall) return true;
+    return false;
+  });
+
+  const payload = {
+    event: "vitals_alert",
+    severity: status,
+    watchId,
+    model,
+    timestamp: reading.recordedAt,
+    person: person ? { id: person.id, name: person.name, age: person.age, zone: person.zone, bloodType: person.bloodType } : null,
+    vitals: {
+      heartRate: reading.heartRate,
+      bloodSugar: reading.bloodSugar,
+      spo2: reading.spo2,
+      temperature: reading.temperature,
+      respirationRate: reading.respirationRate,
+      systolic: reading.systolic,
+      diastolic: reading.diastolic,
+      stressLevel: reading.stressLevel,
+      fallDetected: reading.fallDetected,
+    },
+    triggers,
+  };
+
+  for (const cfg of active) {
+    try {
+      await fetch(cfg.url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(5000),
+      });
+      await storage.updateWebhookConfig(cfg.id, { lastTriggered: new Date() });
+    } catch (_e) {}
+  }
+}
 
 const uploadDir = path.resolve("public/uploads");
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
@@ -274,6 +365,108 @@ export async function registerRoutes(
     if (!existing || existing.leadId !== leadId) return res.status(404).json({ message: "Call not found" });
     await storage.deleteLeadCall(callId);
     res.json({ success: true });
+  });
+
+  // ── Watches ──────────────────────────────────────────────────────────────
+  app.get("/api/watches", async (_req, res) => {
+    const list = await storage.getWatches();
+    res.json(list);
+  });
+
+  app.get("/api/watches/:id", async (req, res) => {
+    const w = await storage.getWatch(parseInt(req.params.id));
+    if (!w) return res.status(404).json({ message: "Watch not found" });
+    res.json(w);
+  });
+
+  app.get("/api/watches/:id/readings", async (req, res) => {
+    const limit = req.query.limit ? parseInt(req.query.limit as string) : 24;
+    const readings = await storage.getWatchReadings(parseInt(req.params.id), limit);
+    res.json(readings);
+  });
+
+  app.post("/api/watches", async (req, res) => {
+    const parsed = insertWatchSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+    const w = await storage.createWatch(parsed.data);
+    res.status(201).json(w);
+  });
+
+  app.patch("/api/watches/:id", async (req, res) => {
+    const parsed = insertWatchSchema.partial().safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+    const w = await storage.updateWatch(parseInt(req.params.id), parsed.data);
+    if (!w) return res.status(404).json({ message: "Watch not found" });
+    res.json(w);
+  });
+
+  app.post("/api/watches/:id/readings", async (req, res) => {
+    const watchDbId = parseInt(req.params.id);
+    const parsed = insertWatchReadingSchema.safeParse({ ...req.body, watchDbId });
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+    const reading = await storage.addWatchReading(parsed.data);
+    const watch = await storage.getWatch(watchDbId);
+    if (watch) {
+      const { status, triggers } = classifyReading(reading);
+      if (status !== "ok") {
+        fireWebhooks(reading, watch.watchId, watch.model, watch.person, status, triggers).catch(() => {});
+      }
+    }
+    res.status(201).json(reading);
+  });
+
+  // ── Webhook configs ───────────────────────────────────────────────────────
+  app.get("/api/webhook-configs", async (_req, res) => {
+    const list = await storage.getWebhookConfigs();
+    res.json(list);
+  });
+
+  app.post("/api/webhook-configs", async (req, res) => {
+    const parsed = insertWebhookConfigSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+    const cfg = await storage.createWebhookConfig(parsed.data);
+    res.status(201).json(cfg);
+  });
+
+  app.patch("/api/webhook-configs/:id", async (req, res) => {
+    const parsed = insertWebhookConfigSchema.partial().safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Invalid data", errors: parsed.error.errors });
+    const cfg = await storage.updateWebhookConfig(parseInt(req.params.id), parsed.data);
+    if (!cfg) return res.status(404).json({ message: "Webhook config not found" });
+    res.json(cfg);
+  });
+
+  app.delete("/api/webhook-configs/:id", async (req, res) => {
+    await storage.deleteWebhookConfig(parseInt(req.params.id));
+    res.json({ success: true });
+  });
+
+  app.post("/api/webhook-configs/:id/test", async (req, res) => {
+    const cfgs = await storage.getWebhookConfigs();
+    const cfg = cfgs.find((c) => c.id === parseInt(req.params.id));
+    if (!cfg) return res.status(404).json({ message: "Webhook config not found" });
+    const testPayload = {
+      event: "test_webhook",
+      severity: "critical",
+      watchId: "WATCH-SA-001",
+      model: "Apple Watch Ultra 2",
+      timestamp: new Date(),
+      person: { id: 1378, name: "Badr Al-Balawi", age: 41, zone: "Makkah - Haram", bloodType: "B-" },
+      vitals: { heartRate: 153, bloodSugar: 302, spo2: 84, temperature: 39.4, respirationRate: 27, systolic: 173, diastolic: 107, stressLevel: 90, fallDetected: false },
+      triggers: ["HR 153 bpm", "Blood glucose 302 mg/dL", "SpO₂ 84%", "Temp 39.4°C"],
+    };
+    try {
+      const resp = await fetch(cfg.url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(testPayload),
+        signal: AbortSignal.timeout(8000),
+      });
+      await storage.updateWebhookConfig(cfg.id, { lastTriggered: new Date() });
+      res.json({ success: true, status: resp.status });
+    } catch (err: any) {
+      res.json({ success: false, error: err.message });
+    }
   });
 
   return httpServer;
