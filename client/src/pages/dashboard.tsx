@@ -188,7 +188,7 @@ export default function Dashboard() {
       </div>
 
       {/* ── Mobile bottom navigation ── */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t" style={{ background: "#1a1a1a", borderColor: "rgba(80,80,80,0.5)" }} data-testid="mobile-nav">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t" style={{ background: "#1a1a1a", borderColor: "rgba(255,255,255,0.1)" }} data-testid="mobile-nav">
         <div className="flex items-center justify-around px-0.5 pt-1.5 pb-2">
           {MOBILE_NAV.map(({ key, icon: Icon }) => {
             const isActive = activeTab === key;
@@ -230,13 +230,13 @@ export default function Dashboard() {
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setMobileRightOpen(false)}
           />
-          <div className="relative w-full rounded-t-2xl overflow-hidden flex flex-col" style={{ background: "#c8c8c8", maxHeight: "78vh" }}>
-            <div className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "rgba(80,80,80,0.3)", background: "#b8b8b8" }}>
+          <div className="relative w-full rounded-t-2xl overflow-hidden flex flex-col" style={{ background: "#ffffff", maxHeight: "78vh" }}>
+            <div className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: "#e2e8f0", background: "#f8fafc" }}>
               <span className="font-mono text-xs font-bold uppercase tracking-[2px]" style={{ color: "#1f1f1f" }}>Filters & Alerts</span>
               <button
                 onClick={() => setMobileRightOpen(false)}
                 className="w-7 h-7 rounded-full flex items-center justify-center cursor-pointer"
-                style={{ background: "rgba(80,80,80,0.2)" }}
+                style={{ background: "rgba(0,0,0,0.06)" }}
               >
                 <X className="w-4 h-4" style={{ color: "#1f1f1f" }} />
               </button>

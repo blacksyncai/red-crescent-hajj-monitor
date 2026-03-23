@@ -53,7 +53,7 @@ export default function Login({ onLogin }: LoginProps) {
   };
 
   return (
-    <div className="min-h-screen flex" style={{ background: "#cccccc" }} data-testid="login-page">
+    <div className="min-h-screen flex" style={{ background: "#f8fafc" }} data-testid="login-page">
       <style>{`
         @keyframes map-drift {
           0%   { transform: translate(0, 0) scale(1.08); }
@@ -152,10 +152,10 @@ export default function Login({ onLogin }: LoginProps) {
         <div className="absolute right-0 top-0 bottom-0 w-px" style={{ background: "linear-gradient(to bottom, transparent, rgba(183,28,28,0.4), transparent)" }} />
       </div>
 
-      <div className="flex-1 flex flex-col" style={{ background: "#cccccc" }}>
-        <div className="flex items-center justify-between px-8 py-5 border-b" style={{ borderColor: "rgba(80,80,80,0.3)", background: "rgba(192,192,192,0.8)" }}>
+      <div className="flex-1 flex flex-col" style={{ background: "#f8fafc" }}>
+        <div className="flex items-center justify-between px-8 py-5 border-b" style={{ borderColor: "#e2e8f0", background: "rgba(255,255,255,0.9)" }}>
           <div className="flex items-center gap-3 lg:hidden">
-            <div className="w-8 h-8 rounded-full overflow-hidden border" style={{ borderColor: "rgba(80,80,80,0.4)" }}>
+            <div className="w-8 h-8 rounded-full overflow-hidden border" style={{ borderColor: "#e2e8f0" }}>
               <img src="/srca-logo.png" alt="SRCA" className="w-full h-full object-cover" />
             </div>
             <span className="font-bold text-sm tracking-[2px] uppercase" style={{ color: "#1f1f1f" }}>Red Crescent</span>
@@ -165,7 +165,7 @@ export default function Login({ onLogin }: LoginProps) {
               onClick={toggleLang}
               data-testid="button-landing-lang-toggle"
               className="flex items-center gap-1.5 rounded-lg px-3 py-2 font-mono text-xs font-bold transition-colors cursor-pointer border"
-              style={{ background: "#b0b0b0", borderColor: "rgba(80,80,80,0.4)", color: "#1f1f1f" }}
+              style={{ background: "#ffffff", borderColor: "#e2e8f0", color: "#1f1f1f" }}
             >
               <Languages className="w-3.5 h-3.5" style={{ color: "#b71c1c" }} />
               {lang === "en" ? "عربي" : "EN"}
@@ -183,8 +183,8 @@ export default function Login({ onLogin }: LoginProps) {
               <p className="text-sm mt-1 font-mono" style={{ color: "#4a4a4a" }}>Sign in to the command center</p>
             </div>
 
-            <div className="rounded-2xl p-8 border shadow-md" style={{ background: "#b0b0b0", borderColor: "rgba(80,80,80,0.4)" }}>
-              <div className="flex items-center gap-2 mb-6 pb-5 border-b" style={{ borderColor: "rgba(80,80,80,0.3)" }}>
+            <div className="rounded-2xl p-8 border shadow-md" style={{ background: "#ffffff", borderColor: "#e2e8f0" }}>
+              <div className="flex items-center gap-2 mb-6 pb-5 border-b" style={{ borderColor: "#e2e8f0" }}>
                 <Lock className="w-3.5 h-3.5" style={{ color: "#b71c1c" }} />
                 <span className="font-mono text-[10px] uppercase tracking-[2px]" style={{ color: "#4a4a4a" }}>{t("Operator Login")}</span>
               </div>
@@ -201,7 +201,7 @@ export default function Login({ onLogin }: LoginProps) {
                             {...field}
                             placeholder="Enter username"
                             className="pl-10 h-11 rounded-xl border font-mono text-sm"
-                            style={{ background: "#cccccc", borderColor: "rgba(80,80,80,0.5)", color: "#1f1f1f" }}
+                            style={{ background: "#f8fafc", borderColor: "#e2e8f0", color: "#1f1f1f" }}
                             data-testid="input-username"
                             autoComplete="username"
                           />
@@ -222,7 +222,7 @@ export default function Login({ onLogin }: LoginProps) {
                             type={showPassword ? "text" : "password"}
                             placeholder="Enter password"
                             className="pl-10 pr-10 h-11 rounded-xl border font-mono text-sm"
-                            style={{ background: "#cccccc", borderColor: "rgba(80,80,80,0.5)", color: "#1f1f1f" }}
+                            style={{ background: "#f8fafc", borderColor: "#e2e8f0", color: "#1f1f1f" }}
                             data-testid="input-password"
                             autoComplete="current-password"
                           />
@@ -262,13 +262,13 @@ export default function Login({ onLogin }: LoginProps) {
               </Form>
             </div>
 
-            <div className="mt-5 flex items-center justify-center gap-0 rounded-xl overflow-hidden border" style={{ borderColor: "rgba(80,80,80,0.35)", background: "#b0b0b0" }}>
+            <div className="mt-5 flex items-center justify-center gap-0 rounded-xl overflow-hidden border" style={{ borderColor: "#e2e8f0", background: "#ffffff" }}>
               {[
                 { icon: Activity, label: "AI Dispatch", color: "#b71c1c" },
                 { icon: Wifi, label: "eSIM Voice", color: "#556b2f" },
                 { icon: Navigation, label: "GPS Tracking", color: "#4682b4" },
               ].map(({ icon: Icon, label, color }, i) => (
-                <div key={label} className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 ${i < 2 ? "border-r" : ""}`} style={{ borderColor: "rgba(80,80,80,0.3)" }}>
+                <div key={label} className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 ${i < 2 ? "border-r" : ""}`} style={{ borderColor: "#e2e8f0" }}>
                   <Icon className="w-3 h-3 flex-shrink-0" style={{ color }} />
                   <span className="text-[10px] font-mono font-semibold" style={{ color: "#1f1f1f" }}>{label}</span>
                 </div>

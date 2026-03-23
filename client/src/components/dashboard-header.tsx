@@ -38,7 +38,7 @@ export function DashboardHeader({ alertCount, totalPersonnel, onSearch }: Dashbo
       </div>
 
       <div className="flex items-center gap-2" data-testid="logo">
-        <div className="w-8 h-8 rounded-full overflow-hidden border border-[#505050]/40 shadow-sm flex-shrink-0">
+        <div className="w-8 h-8 rounded-full overflow-hidden border border-slate-200 shadow-sm flex-shrink-0">
           <img src="/srca-logo.png" alt="SRCA" className="w-full h-full object-cover" />
         </div>
         <div className="flex flex-col">
@@ -61,7 +61,7 @@ export function DashboardHeader({ alertCount, totalPersonnel, onSearch }: Dashbo
             value={searchValue}
             onChange={(e) => handleSearchChange(e.target.value)}
             data-testid="input-search"
-            className="bg-[#b8b8b8] border border-[#505050]/40 rounded-lg pl-8 pr-3 py-1.5 text-xs text-h-text-bright placeholder:text-h-text-dim font-mono tracking-wide w-36 focus:outline-none focus:border-h-teal focus:ring-1 focus:ring-h-teal/20 transition-all"
+            className="bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 text-xs text-h-text-bright placeholder:text-h-text-dim font-mono tracking-wide w-36 focus:outline-none focus:border-h-teal focus:ring-1 focus:ring-h-teal/20 transition-all"
           />
         </div>
 
@@ -69,7 +69,7 @@ export function DashboardHeader({ alertCount, totalPersonnel, onSearch }: Dashbo
         <button
           onClick={toggleLang}
           data-testid="button-lang-toggle"
-          className="flex items-center gap-1 bg-[#b8b8b8] border border-[#505050]/40 rounded-lg px-2 py-1.5 font-mono text-[10px] font-bold text-h-text tracking-[1px] cursor-pointer hover:bg-[#aaaaaa] transition-colors"
+          className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 font-mono text-[10px] font-bold text-h-text tracking-[1px] cursor-pointer hover:bg-[#aaaaaa] transition-colors"
           title={lang === "en" ? "Switch to Arabic" : "التبديل إلى الإنجليزية"}
         >
           <Languages className="w-3.5 h-3.5 text-h-teal" />
@@ -95,7 +95,7 @@ export function DashboardHeader({ alertCount, totalPersonnel, onSearch }: Dashbo
         )}
 
         {/* Personnel count — desktop only */}
-        <div className="hidden md:flex items-center gap-1 bg-[#b8b8b8] border border-[#505050]/40 rounded-lg px-2 py-1" data-testid="text-personnel-count">
+        <div className="hidden md:flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1" data-testid="text-personnel-count">
           <Zap className="w-3 h-3 text-h-teal" />
           <span className="font-mono text-[11px] text-h-text font-semibold">{totalPersonnel}</span>
           <span className="font-mono text-[9px] text-h-text-dim uppercase">{t("tracked")}</span>

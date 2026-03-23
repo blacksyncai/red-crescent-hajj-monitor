@@ -70,7 +70,7 @@ function App() {
 
   if (checking) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "#cccccc" }}>
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "#f8fafc" }}>
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 rounded-full overflow-hidden shadow-lg">
             <img src="/srca-logo.png" alt="SRCA" className="w-full h-full object-cover" />
