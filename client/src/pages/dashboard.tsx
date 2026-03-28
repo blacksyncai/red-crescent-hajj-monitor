@@ -99,8 +99,8 @@ export default function Dashboard() {
       {/* ── Desktop left sidebar ── */}
       <nav className="hidden md:flex w-[52px] flex-shrink-0 bg-slate-900 flex-col items-center justify-between py-3 z-50" data-testid="nav-sidebar">
         <div className="flex flex-col items-center gap-1">
-          <div className="w-9 h-9 rounded-full overflow-hidden mb-3 border-2 border-white/30 shadow-[0_2px_12px_rgba(183,28,28,0.4)]" data-testid="logo">
-            <img src="/srca-logo.png" alt="Saudi Red Crescent Authority" className="w-full h-full object-cover" />
+          <div className="w-9 h-9 rounded-full overflow-hidden mb-3 border-2 border-white/30 shadow-[0_2px_12px_rgba(183,28,28,0.4)] mx-auto flex items-center justify-center" data-testid="logo">
+            <img src="/srca-logo.png" alt="Saudi Red Crescent Authority" className="w-full h-full object-cover object-center" />
           </div>
           {NAV_ITEMS.map(({ key, icon: Icon }) => (
             <button
