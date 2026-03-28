@@ -27,34 +27,9 @@ function Router() {
   );
 }
 
-function useSideWidget() {
-  useEffect(() => {
-    if (document.getElementById("sidewidget-script")) return;
-
-    (window as any).process = (window as any).process || { env: {} };
-
-    const script = document.createElement("script");
-    script.id = "sidewidget-script";
-    script.src = "https://sidewidget.vercel.app/react-widget-uv.iife.js";
-    script.onload = () => {
-      if (!document.querySelector("react-widget-uv")) {
-        const el = document.createElement("react-widget-uv");
-        el.setAttribute("agent_id", "e58d99f4-e03c-478a-ba4b-1984b3fd7895");
-        el.setAttribute("schema", "9bcda585-d78a-4c47-880d-fa6b7ecd0455");
-        el.setAttribute("type", "thunderemotionlite");
-        el.style.cssText = "position:fixed;z-index:2147483647;";
-        document.body.appendChild(el);
-      }
-    };
-    document.body.appendChild(script);
-  }, []);
-}
-
 function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [checking, setChecking] = useState(true);
-
-  useSideWidget();
 
   useEffect(() => {
     fetch("/api/auth/me", { credentials: "include" })
